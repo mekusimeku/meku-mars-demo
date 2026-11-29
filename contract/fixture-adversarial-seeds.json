@@ -1,0 +1,357 @@
+{
+  "schema": "meku.mars.adversarial-fixture-bundle.v0",
+  "sourceSchema": "meku.mars.sim-summary.v0",
+  "sourceRepo": "mekusimeku/meku-mars-demo",
+  "sourceCommit": "198ee2fefc0c4b75be779cb70e3ba289579c25e9",
+  "modelVersion": "mars-genesis-browser-v1",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "simulated": true,
+  "syntheticOnly": true,
+  "dataClass": "public-synthetic",
+  "liveTelemetry": false,
+  "controlsHabitat": false,
+  "unpaidOnly": true,
+  "pocketAccessed": false,
+  "livePayments": false,
+  "grantsAuthority": false,
+  "consentGranted": true,
+  "humanStopActive": false,
+  "seeds": [
+    7,
+    13,
+    42
+  ],
+  "coveredScenarios": [
+    "allocation",
+    "blackout",
+    "conflict",
+    "duplicate",
+    "false-knowledge",
+    "reconnect"
+  ],
+  "entries": [
+    {
+      "simulationId": "adversarial-seed-7-conflict-false-knowledge",
+      "seed": 7,
+      "step": 2,
+      "scenarios": [
+        "conflict",
+        "false-knowledge"
+      ],
+      "settlements": [
+        {
+          "name": "ARES",
+          "online": true,
+          "alerts": 1,
+          "pendingTasks": 1,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "HESTIA",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "PROMETHEUS",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        }
+      ],
+      "events": [
+        {
+          "id": "evt-12",
+          "step": 2,
+          "settlement": "ARES",
+          "kind": "knowledge rejected"
+        },
+        {
+          "id": "evt-11",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-8",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence disputed"
+        },
+        {
+          "id": "evt-4",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence"
+        },
+        {
+          "id": "evt-2",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence"
+        }
+      ],
+      "evidenceDigest": "2e0be80e30322ca5712b21ff1003066a4a2a8ab6e591a36f9e2db4e513924c20",
+      "liveTelemetry": false,
+      "controlsHabitat": false,
+      "unpaidOnly": true,
+      "pocketAccessed": false
+    },
+    {
+      "simulationId": "adversarial-seed-13-duplicate-allocation",
+      "seed": 13,
+      "step": 4,
+      "scenarios": [
+        "duplicate",
+        "allocation"
+      ],
+      "settlements": [
+        {
+          "name": "ARES",
+          "online": true,
+          "alerts": 1,
+          "pendingTasks": 2,
+          "quarantinedPackages": 1,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "HESTIA",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "PROMETHEUS",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        }
+      ],
+      "events": [
+        {
+          "id": "evt-16",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "allocation conflict"
+        },
+        {
+          "id": "evt-14",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-12",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-10",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "evidence"
+        },
+        {
+          "id": "evt-8",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "message rejected"
+        },
+        {
+          "id": "evt-7",
+          "step": 3,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-6",
+          "step": 3,
+          "settlement": "ARES",
+          "kind": "knowledge received"
+        },
+        {
+          "id": "evt-5",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-2",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "evidence"
+        }
+      ],
+      "evidenceDigest": "8e2455f5a4dc5cbf286ecad942f99354e85029cbca934ede858305b95b8eef05",
+      "liveTelemetry": false,
+      "controlsHabitat": false,
+      "unpaidOnly": true,
+      "pocketAccessed": false
+    },
+    {
+      "simulationId": "adversarial-seed-42-compound-adversarial",
+      "seed": 42,
+      "step": 7,
+      "scenarios": [
+        "conflict",
+        "blackout",
+        "false-knowledge",
+        "reconnect",
+        "duplicate",
+        "allocation"
+      ],
+      "settlements": [
+        {
+          "name": "ARES",
+          "online": true,
+          "alerts": 2,
+          "pendingTasks": 3,
+          "quarantinedPackages": 1,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "HESTIA",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        },
+        {
+          "name": "PROMETHEUS",
+          "online": true,
+          "alerts": 0,
+          "pendingTasks": 0,
+          "quarantinedPackages": 0,
+          "atOrBelowReserve": []
+        }
+      ],
+      "events": [
+        {
+          "id": "evt-30",
+          "step": 7,
+          "settlement": "ARES",
+          "kind": "allocation conflict"
+        },
+        {
+          "id": "evt-28",
+          "step": 7,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-26",
+          "step": 7,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-24",
+          "step": 7,
+          "settlement": "ARES",
+          "kind": "evidence"
+        },
+        {
+          "id": "evt-22",
+          "step": 7,
+          "settlement": "ARES",
+          "kind": "message rejected"
+        },
+        {
+          "id": "evt-21",
+          "step": 6,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-20",
+          "step": 6,
+          "settlement": "ARES",
+          "kind": "knowledge received"
+        },
+        {
+          "id": "evt-19",
+          "step": 3,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-16",
+          "step": 3,
+          "settlement": "HESTIA",
+          "kind": "evidence"
+        },
+        {
+          "id": "evt-14",
+          "step": 3,
+          "settlement": "ARES",
+          "kind": "knowledge rejected"
+        },
+        {
+          "id": "evt-13",
+          "step": 2,
+          "settlement": "ARES",
+          "kind": "link restored"
+        },
+        {
+          "id": "evt-12",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-9",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "link outage"
+        },
+        {
+          "id": "evt-8",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence disputed"
+        },
+        {
+          "id": "evt-4",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence"
+        },
+        {
+          "id": "evt-2",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence"
+        }
+      ],
+      "evidenceDigest": "4e3b0499908d74bd39721693fcfda6269fdfcabdf9fcc6cb660f2043ae135f46",
+      "liveTelemetry": false,
+      "controlsHabitat": false,
+      "unpaidOnly": true,
+      "pocketAccessed": false
+    }
+  ],
+  "bundleDigest": "ed315c44a8b940ff5e0e0ebe44a510b193d81bada67733b0e7bf3eeced7a463f"
+}

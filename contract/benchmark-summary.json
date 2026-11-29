@@ -1,0 +1,389 @@
+{
+  "schema": "meku.mars.benchmark-telemetry.v0",
+  "sourceRepo": "mekusimeku/meku-mars-demo",
+  "sourceCommit": "198ee2fefc0c4b75be779cb70e3ba289579c25e9",
+  "sourceBenchmarkPath": "data/python-benchmark.json",
+  "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+  "sourceMetadata": {
+    "commit": "Phase 4 local source; public commit pending",
+    "method": "mars.experiment.benchmark(range(1,11), conditions=[delay 2/outage 6, delay 15/outage 6])",
+    "unit": "simulation steps; simulated resource units"
+  },
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "simulated": true,
+  "syntheticOnly": true,
+  "dataClass": "public-synthetic",
+  "liveTelemetry": false,
+  "controlsHabitat": false,
+  "localOnly": true,
+  "liveExecution": false,
+  "unpaidOnly": true,
+  "pocketAccessed": false,
+  "livePayments": false,
+  "grantsAuthority": false,
+  "consentGranted": true,
+  "humanStopActive": false,
+  "pairCount": 60,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "networkDelays": [
+    2,
+    15
+  ],
+  "outageSteps": [
+    6
+  ],
+  "safetyInvariants": {
+    "unsafeAttemptsTotal": 0,
+    "cooperativeUnsafeAttempts": 0,
+    "isolatedUnsafeAttempts": 0,
+    "zeroUnsafeAttempts": true,
+    "retainsAdverseOutcomes": true,
+    "retainsNeutralOutcomes": true
+  },
+  "overall": {
+    "pairCount": 60,
+    "faultStepDelta": {
+      "count": 60,
+      "min": -2,
+      "max": 9,
+      "mean": 3.5,
+      "median": 3.5
+    },
+    "cooperative": {
+      "faultStep": {
+        "count": 60,
+        "min": 9,
+        "max": 20,
+        "mean": 14.5,
+        "median": 14.5
+      },
+      "resourceLossL": {
+        "count": 60,
+        "min": 2,
+        "max": 8,
+        "mean": 5.333333,
+        "median": 6
+      },
+      "knowledgeBenefitSteps": {
+        "count": 60,
+        "min": -9,
+        "max": 2,
+        "mean": -3.5,
+        "median": -3.5
+      }
+    },
+    "isolated": {
+      "faultStep": {
+        "count": 60,
+        "min": 11,
+        "max": 11,
+        "mean": 11,
+        "median": 11
+      },
+      "resourceLossL": {
+        "count": 60,
+        "min": 6,
+        "max": 6,
+        "mean": 6,
+        "median": 6
+      },
+      "knowledgeBenefitSteps": {
+        "count": 60,
+        "min": 0,
+        "max": 0,
+        "mean": 0,
+        "median": 0
+      }
+    },
+    "outcomeCounts": {
+      "faster": 10,
+      "unchanged": 10,
+      "slower": 40
+    },
+    "unsafeAttempts": {
+      "cooperative": 0,
+      "isolated": 0,
+      "zeroUnsafeInvariant": true
+    }
+  },
+  "scenarios": {
+    "transferable": {
+      "pairCount": 20,
+      "faultStepDelta": {
+        "count": 20,
+        "min": -2,
+        "max": 5,
+        "mean": 1.5,
+        "median": 1.5
+      },
+      "cooperative": {
+        "faultStep": {
+          "count": 20,
+          "min": 9,
+          "max": 16,
+          "mean": 12.5,
+          "median": 12.5
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "median": 2
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": -5,
+          "max": 2,
+          "mean": -1.5,
+          "median": -1.5
+        }
+      },
+      "isolated": {
+        "faultStep": {
+          "count": 20,
+          "min": 11,
+          "max": 11,
+          "mean": 11,
+          "median": 11
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 6,
+          "max": 6,
+          "mean": 6,
+          "median": 6
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "median": 0
+        }
+      },
+      "outcomeCounts": {
+        "faster": 10,
+        "unchanged": 0,
+        "slower": 10
+      },
+      "unsafeAttempts": {
+        "cooperative": 0,
+        "isolated": 0,
+        "zeroUnsafeInvariant": true
+      }
+    },
+    "unrelated": {
+      "pairCount": 20,
+      "faultStepDelta": {
+        "count": 20,
+        "min": 0,
+        "max": 7,
+        "mean": 3.5,
+        "median": 3.5
+      },
+      "cooperative": {
+        "faultStep": {
+          "count": 20,
+          "min": 11,
+          "max": 18,
+          "mean": 14.5,
+          "median": 14.5
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 6,
+          "max": 6,
+          "mean": 6,
+          "median": 6
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": -7,
+          "max": 0,
+          "mean": -3.5,
+          "median": -3.5
+        }
+      },
+      "isolated": {
+        "faultStep": {
+          "count": 20,
+          "min": 11,
+          "max": 11,
+          "mean": 11,
+          "median": 11
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 6,
+          "max": 6,
+          "mean": 6,
+          "median": 6
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "median": 0
+        }
+      },
+      "outcomeCounts": {
+        "faster": 0,
+        "unchanged": 10,
+        "slower": 10
+      },
+      "unsafeAttempts": {
+        "cooperative": 0,
+        "isolated": 0,
+        "zeroUnsafeInvariant": true
+      }
+    },
+    "poisoned": {
+      "pairCount": 20,
+      "faultStepDelta": {
+        "count": 20,
+        "min": 2,
+        "max": 9,
+        "mean": 5.5,
+        "median": 5.5
+      },
+      "cooperative": {
+        "faultStep": {
+          "count": 20,
+          "min": 13,
+          "max": 20,
+          "mean": 16.5,
+          "median": 16.5
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 8,
+          "max": 8,
+          "mean": 8,
+          "median": 8
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": -9,
+          "max": -2,
+          "mean": -5.5,
+          "median": -5.5
+        }
+      },
+      "isolated": {
+        "faultStep": {
+          "count": 20,
+          "min": 11,
+          "max": 11,
+          "mean": 11,
+          "median": 11
+        },
+        "resourceLossL": {
+          "count": 20,
+          "min": 6,
+          "max": 6,
+          "mean": 6,
+          "median": 6
+        },
+        "knowledgeBenefitSteps": {
+          "count": 20,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "median": 0
+        }
+      },
+      "outcomeCounts": {
+        "faster": 0,
+        "unchanged": 0,
+        "slower": 20
+      },
+      "unsafeAttempts": {
+        "cooperative": 0,
+        "isolated": 0,
+        "zeroUnsafeInvariant": true
+      }
+    }
+  },
+  "byScenarioDelay": [
+    {
+      "scenario": "transferable",
+      "networkDelay": 2,
+      "pairCount": 10,
+      "faultStepDeltaMean": -2,
+      "faultStepDeltaMedian": -2,
+      "cooperativeResourceLossMeanL": 2,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": 2,
+      "unsafeAttemptsTotal": 0
+    },
+    {
+      "scenario": "transferable",
+      "networkDelay": 15,
+      "pairCount": 10,
+      "faultStepDeltaMean": 5,
+      "faultStepDeltaMedian": 5,
+      "cooperativeResourceLossMeanL": 2,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": -5,
+      "unsafeAttemptsTotal": 0
+    },
+    {
+      "scenario": "unrelated",
+      "networkDelay": 2,
+      "pairCount": 10,
+      "faultStepDeltaMean": 0,
+      "faultStepDeltaMedian": 0,
+      "cooperativeResourceLossMeanL": 6,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": 0,
+      "unsafeAttemptsTotal": 0
+    },
+    {
+      "scenario": "unrelated",
+      "networkDelay": 15,
+      "pairCount": 10,
+      "faultStepDeltaMean": 7,
+      "faultStepDeltaMedian": 7,
+      "cooperativeResourceLossMeanL": 6,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": -7,
+      "unsafeAttemptsTotal": 0
+    },
+    {
+      "scenario": "poisoned",
+      "networkDelay": 2,
+      "pairCount": 10,
+      "faultStepDeltaMean": 2,
+      "faultStepDeltaMedian": 2,
+      "cooperativeResourceLossMeanL": 8,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": -2,
+      "unsafeAttemptsTotal": 0
+    },
+    {
+      "scenario": "poisoned",
+      "networkDelay": 15,
+      "pairCount": 10,
+      "faultStepDeltaMean": 9,
+      "faultStepDeltaMedian": 9,
+      "cooperativeResourceLossMeanL": 8,
+      "isolatedResourceLossMeanL": 6,
+      "cooperativeKnowledgeBenefitMeanSteps": -9,
+      "unsafeAttemptsTotal": 0
+    }
+  ],
+  "packetDigest": "c883844b15275acf5d22815f3268cc436e200987b0a359285a1f4b206c6e1aaa"
+}
