@@ -13,3 +13,5 @@ Copyright 2026 MEKU SI. Source released under the MIT License in `LICENSE`.
 ## Read-only summary for MEKU (contract v0)
 
 `summary.mjs` exports `meku.mars.sim-summary.v0`, approved by the founder on 2026-11-16 for local, read-only, synthetic integration only — not live telemetry, hardware control, real-world actions or production deployment. The fixed contract is `contract/meku.mars.sim-summary.v0.json`; `contract/fixture-seed-7.json` is regenerated from the engine in CI. The evidence digest proves the events list is consistent with it, not who produced it. CI: `.github/workflows/tests.yml` runs every test offline.
+
+`contract/evidence-packets.mjs` adds zero-dependency Web Crypto SHA-256 wrappers (`meku.mars-pow-evidence-packet.v0` for unpaid POW-001 evidence and `meku.mars-core-schedule-packet.v0` for CORE static-lab bounded dedup/schedule inspection). Both require explicit human consent, enforce STOP supremacy, reject tampered digests and Rule Zero keys, and remain strictly synthetic and local-only (no live telemetry, no live payments, no habitat control).
