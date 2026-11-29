@@ -42,5 +42,9 @@ jobs:
         run: node contract/make-blackout-replay-packet.mjs | diff - contract/blackout-replay-packet.json
       - name: Wave 9 human intent & recommendation packet is reproducible
         run: node contract/make-human-intent-recommendation-packet.mjs | diff - contract/human-intent-recommendation-packet.json
-      - name: Verify all 10 static JSON contracts
+      - name: Wave 10 colony resource conservation packet is reproducible
+        run: node contract/make-colony-resource-conservation-packet.mjs | diff - contract/colony-resource-conservation-packet.json
+      - name: Wave 10 seed robustness invariants packet is reproducible
+        run: node contract/make-seed-robustness-invariants-packet.mjs | diff - contract/seed-robustness-invariants-packet.json
+      - name: Verify all 12 static JSON contracts
         run: node contract/verify-contracts.mjs
