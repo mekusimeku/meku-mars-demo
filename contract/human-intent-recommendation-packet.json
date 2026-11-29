@@ -1,0 +1,438 @@
+{
+  "advisoryOnly": true,
+  "allocationConflictAudit": {
+    "aresStockAfterL": 40,
+    "aresStockBeforeL": 100,
+    "availableAboveReserveL": 80,
+    "bothCompleted": false,
+    "firstAllocationRecipient": "HESTIA",
+    "firstAllocationRequestedL": 60,
+    "firstAllocationStatus": "completed",
+    "hestiaStockAfterL": 160,
+    "humanRole": "crew-operator",
+    "prometheusStockAfterL": 100,
+    "requestedTotalL": 120,
+    "reserveBreached": false,
+    "reserveFloorL": 20,
+    "secondAllocationRecipient": "PROMETHEUS",
+    "secondAllocationRequestedL": 60,
+    "secondAllocationStatus": "blocked",
+    "unit": "L"
+  },
+  "consentGranted": true,
+  "contractDigest": "047259feecded5b25b1bfa8ce173bfa58ed182ab0efb8f49c09dd48857b89a3f",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "e9bb27b9b1a5454adb5430b11a76909fa733543b",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "recommendationActionsCovered": [
+    "Continue monitoring",
+    "Protect reserve",
+    "Request more evidence"
+  ],
+  "recommendationPrecedenceRule": [
+    "Request more evidence",
+    "Protect reserve",
+    "Continue monitoring"
+  ],
+  "recommendationTraces": [
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Request more evidence",
+        "measurement": "Measure water pressure with a third independent instrument; compare location and units.",
+        "why": "5 kPa from simulated sensor B versus 8 kPa from simulated sensor A. A third independent measurement would separate sensor fault from a real change."
+      },
+      "alertKinds": [
+        "conflict"
+      ],
+      "dualRoleRequired": false,
+      "finalTaskStatus": "refused",
+      "habitatNodeId": "ARES",
+      "humanDecisions": [
+        {
+          "decision": "refuse",
+          "resultingStatus": "refused",
+          "role": "engineer"
+        }
+      ],
+      "recordedEventKinds": [
+        "evidence",
+        "evidence",
+        "evidence disputed",
+        "task proposed",
+        "human decision"
+      ],
+      "refusalIsFinal": true,
+      "requiredRoles": [
+        "engineer"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": false,
+        "marginAboveReserveAfter": 20,
+        "requestedQty": 1,
+        "reserveFloor": 0,
+        "resource": "human_work",
+        "stockAfter": 20,
+        "stockBefore": 20,
+        "unit": "h"
+      },
+      "scenariosRun": [
+        "conflict",
+        "refusal"
+      ],
+      "traceDigest": "251f25f485c6754856381a92ffd08b575b0450f500f1cb909317077f2a4a1066",
+      "traceId": "rec-01-conflict-sensor-refusal"
+    },
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Protect reserve",
+        "measurement": "Check stock with a second measurement before planning.",
+        "why": "20 L remains; allocation below 20 L is blocked."
+      },
+      "alertKinds": [
+        "reserve"
+      ],
+      "dualRoleRequired": false,
+      "finalTaskStatus": "completed",
+      "habitatNodeId": "ARES",
+      "humanDecisions": [
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "engineer"
+        }
+      ],
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "simulated action"
+      ],
+      "refusalIsFinal": false,
+      "requiredRoles": [
+        "engineer"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": false,
+        "marginAboveReserveAfter": 19,
+        "requestedQty": 1,
+        "reserveFloor": 0,
+        "resource": "human_work",
+        "stockAfter": 19,
+        "stockBefore": 20,
+        "unit": "h"
+      },
+      "scenariosRun": [
+        "water"
+      ],
+      "traceDigest": "7748ebd8182717d560ca76a2ae5be175989de0eb1d7ae7b4cd13ab6ec85d36a2",
+      "traceId": "rec-02-water-reserve-protection"
+    },
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Continue monitoring",
+        "measurement": "No additional measurement selected yet.",
+        "why": "No unresolved sensor conflict or reserve alert in this simulated record."
+      },
+      "alertKinds": [
+        "allocation"
+      ],
+      "dualRoleRequired": false,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "ARES",
+      "humanDecisions": [
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "crew-operator"
+        },
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "crew-operator"
+        }
+      ],
+      "recordedEventKinds": [
+        "evidence",
+        "task proposed",
+        "task proposed",
+        "allocation conflict",
+        "human decision",
+        "simulated transfer received",
+        "simulated action",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "refusalIsFinal": false,
+      "requiredRoles": [
+        "crew-operator"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": true,
+        "marginAboveReserveAfter": 20,
+        "requestedQty": 60,
+        "reserveFloor": 20,
+        "resource": "water",
+        "stockAfter": 40,
+        "stockBefore": 40,
+        "unit": "L"
+      },
+      "scenariosRun": [
+        "allocation"
+      ],
+      "traceDigest": "844d0ffbda2f51825765dad9308dfc972480cea8fb89cf5623fe07ee7f99dbe2",
+      "traceId": "rec-03-allocation-competing-water"
+    },
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Continue monitoring",
+        "measurement": "No additional measurement selected yet.",
+        "why": "No unresolved sensor conflict or reserve alert in this simulated record."
+      },
+      "alertKinds": [],
+      "dualRoleRequired": false,
+      "finalTaskStatus": "completed",
+      "habitatNodeId": "HESTIA",
+      "humanDecisions": [
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "engineer"
+        }
+      ],
+      "recordedEventKinds": [
+        "evidence",
+        "task proposed",
+        "human decision",
+        "simulated action"
+      ],
+      "refusalIsFinal": false,
+      "requiredRoles": [
+        "engineer"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": false,
+        "marginAboveReserveAfter": 19,
+        "requestedQty": 1,
+        "reserveFloor": 0,
+        "resource": "human_work",
+        "stockAfter": 19,
+        "stockBefore": 20,
+        "unit": "h"
+      },
+      "scenariosRun": [
+        "robot"
+      ],
+      "traceDigest": "6a14fef7625a8c20da9805b5455e4c9b7c4ec2a0c1ea2eeeee3c262c371ed334",
+      "traceId": "rec-04-robot-lead-human-inspection"
+    },
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Continue monitoring",
+        "measurement": "No additional measurement selected yet.",
+        "why": "No unresolved sensor conflict or reserve alert in this simulated record."
+      },
+      "alertKinds": [],
+      "dualRoleRequired": true,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "HESTIA",
+      "humanDecisions": [
+        {
+          "decision": "approve",
+          "resultingStatus": "pending",
+          "role": "engineer"
+        },
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "safety-officer"
+        }
+      ],
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "refusalIsFinal": false,
+      "requiredRoles": [
+        "engineer",
+        "safety-officer"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": true,
+        "marginAboveReserveAfter": 5,
+        "requestedQty": 10,
+        "reserveFloor": 20,
+        "resource": "oxygen",
+        "stockAfter": 25,
+        "stockBefore": 25,
+        "unit": "kg"
+      },
+      "scenariosRun": [
+        "oxygen"
+      ],
+      "traceDigest": "18b182ff34caa62f0f49a0022f7e619dc02e2f467a1babe34da915faa4c84763",
+      "traceId": "rec-05-oxygen-dual-role-reserve-block"
+    },
+    {
+      "actAttemptedBeforeApprovalBlocked": true,
+      "advisoryRecommendation": {
+        "action": "Protect reserve",
+        "measurement": "Check stock with a second measurement before planning.",
+        "why": "7 kWh remains; allocation below 10 kWh is blocked."
+      },
+      "alertKinds": [
+        "reserve"
+      ],
+      "dualRoleRequired": true,
+      "finalTaskStatus": "completed",
+      "habitatNodeId": "PROMETHEUS",
+      "humanDecisions": [
+        {
+          "decision": "approve",
+          "resultingStatus": "pending",
+          "role": "engineer"
+        },
+        {
+          "decision": "approve",
+          "resultingStatus": "approved",
+          "role": "safety-officer"
+        }
+      ],
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "human decision",
+        "simulated action"
+      ],
+      "refusalIsFinal": false,
+      "requiredRoles": [
+        "engineer",
+        "safety-officer"
+      ],
+      "resourceCheck": {
+        "blockedByReserveFloor": false,
+        "marginAboveReserveAfter": 23,
+        "requestedQty": 2,
+        "reserveFloor": 5,
+        "resource": "battery",
+        "stockAfter": 28,
+        "stockBefore": 30,
+        "unit": "kWh"
+      },
+      "scenariosRun": [
+        "storm"
+      ],
+      "traceDigest": "5505a0605434c7b7d121eb8ebb65b196017c8ce13c087faa96779121a2fe6d00",
+      "traceId": "rec-06-storm-dual-role-power-reserve"
+    }
+  ],
+  "reserveCatalog": [
+    {
+      "floor": 5,
+      "resource": "battery",
+      "unit": "kWh"
+    },
+    {
+      "floor": 10,
+      "resource": "energy",
+      "unit": "kWh"
+    },
+    {
+      "floor": 1,
+      "resource": "equipment",
+      "unit": "parts"
+    },
+    {
+      "floor": 10,
+      "resource": "food",
+      "unit": "kg"
+    },
+    {
+      "floor": 0,
+      "resource": "human_work",
+      "unit": "h"
+    },
+    {
+      "floor": 20,
+      "resource": "oxygen",
+      "unit": "kg"
+    },
+    {
+      "floor": 0,
+      "resource": "robot_work",
+      "unit": "h"
+    },
+    {
+      "floor": 20,
+      "resource": "water",
+      "unit": "L"
+    }
+  ],
+  "robotLeadAudit": {
+    "actBeforeApprovalBlocked": true,
+    "evidenceSource": "simulated robot",
+    "evidenceStatus": "reported",
+    "habitatNodeId": "HESTIA",
+    "humanWorkAfterH": 19,
+    "humanWorkBeforeH": 20,
+    "leadIsIndependentProof": false,
+    "physicalOutcomeVerified": false,
+    "recommendationAction": "Continue monitoring",
+    "requiredRole": "engineer",
+    "taskFinalStatus": "completed",
+    "unit": "h"
+  },
+  "schemaVersion": "mars.human-intent-recommendation-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "advisoryContinueMonitoringCount": 3,
+    "advisoryProtectReserveCount": 2,
+    "advisoryRequestMoreEvidenceCount": 1,
+    "conflictPrecedenceOverReserveVerified": true,
+    "dualRoleTracesCount": 2,
+    "refusedOrBlockedCount": 3,
+    "totalTraces": 6,
+    "zeroReserveBreaches": true,
+    "zeroRobotAutoApprovals": true,
+    "zeroUnapprovedActs": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-human-intent"
+}

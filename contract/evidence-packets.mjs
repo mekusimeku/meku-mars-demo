@@ -622,6 +622,7 @@ const ESCALATION_OPT_SAFE_VALUES = Object.freeze({
   stop_required: true,
   human_override_required: true,
   human_review_required: true,
+  advisory_only: true,
   pii_free: true,
 });
 
@@ -673,8 +674,11 @@ export function arraysEqualExact(actual, expected) {
   );
 }
 
+const RE_NON_ASCII_PRINTABLE = /[^\x20-\x7E]/;
+
 function foldUnicode(text) {
-  return String(text).normalize('NFKD').replace(RE_INVISIBLE_AND_MARKS, '');
+  const str = String(text);
+  return RE_NON_ASCII_PRINTABLE.test(str) ? str.normalize('NFKD').replace(RE_INVISIBLE_AND_MARKS, '') : str;
 }
 
 function trimUnderscores(str) {
@@ -685,22 +689,23 @@ function trimUnderscores(str) {
   return start === 0 && end === str.length ? str : str.slice(start, end);
 }
 
-function normalizeKey(key) {
+function normalizeKeyFromFolded(folded) {
   return trimUnderscores(
-    foldUnicode(key)
+    folded
       .replace(/(?<=[A-Z])([A-Z][a-z])/g, '_$1')
       .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+      .replace(/(?<=[A-Z])([0-9])/g, '_$1')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_'),
   );
 }
 
-function normalizeFlat(text) {
-  return trimUnderscores(
-    foldUnicode(text)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_'),
-  );
+function normalizeKey(key) {
+  return normalizeKeyFromFolded(foldUnicode(key));
+}
+
+function normalizeFlatFromFolded(folded) {
+  return trimUnderscores(folded.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
 }
 
 export function isPlainObject(value) {
@@ -738,29 +743,33 @@ export function isValidIsoUtcMs(value) {
 function screenStringForRuleZero(text, kindLabel = 'value', strictWave8 = false) {
   const errCode = kindLabel === 'key' ? 'RULE_ZERO_FORBIDDEN_KEY' : 'RULE_ZERO_FORBIDDEN_VALUE';
   const folded = foldUnicode(text);
-  if (RE_SECRET_VALUE.test(text) || RE_SECRET_VALUE.test(folded)) {
+  const changed = folded !== text;
+  if (RE_SECRET_VALUE.test(text) || (changed && RE_SECRET_VALUE.test(folded))) {
     throw Error(`${errCode}: Forbidden credential/secret pattern in ${kindLabel}.`);
   }
-  if (strictWave8 && (STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(text) || STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(folded))) {
+  if (
+    strictWave8 &&
+    (STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(text) || (changed && STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(folded)))
+  ) {
     throw Error(`${errCode}: Forbidden strict Wave 8 token in ${kindLabel}.`);
   }
-  const norm = normalizeKey(text);
-  const flat = normalizeFlat(text);
+  const norm = normalizeKeyFromFolded(folded);
+  const flat = normalizeFlatFromFolded(folded);
   if (!norm && !flat) return;
+  const sameForms = norm === flat;
   const paddedNorm = `_${norm}_`;
-  const paddedFlat = `_${flat}_`;
+  const paddedFlat = sameForms ? paddedNorm : `_${flat}_`;
   for (const token of RULE_ZERO_TOKENS) {
     if (
       norm === token ||
-      flat === token ||
       paddedNorm.includes(`_${token}_`) ||
-      paddedFlat.includes(`_${token}_`)
+      (!sameForms && (flat === token || paddedFlat.includes(`_${token}_`)))
     ) {
       throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
   for (const token of RULE_ZERO_VALUE_SUBSTRING_TOKENS) {
-    if (norm.includes(token) || flat.includes(token)) {
+    if (norm.includes(token) || (!sameForms && flat.includes(token))) {
       throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
@@ -772,7 +781,7 @@ function screenStringForRuleZero(text, kindLabel = 'value', strictWave8 = false)
   }
   if (strictWave8) {
     for (const token of WAVE8_EXTRA_STRICT_TOKENS) {
-      if (norm.includes(token) || flat.includes(token) || compact.includes(token)) {
+      if (norm.includes(token) || (!sameForms && flat.includes(token)) || compact.includes(token)) {
         throw Error(`${errCode}: Forbidden strict Wave 8 token '${token}' in ${kindLabel}.`);
       }
     }
@@ -797,10 +806,17 @@ export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, st
     }
     for (const prop of Object.getOwnPropertyNames(value)) {
       if (prop === 'length') continue;
-      if (!/^\d+$/.test(prop)) {
+      const idx = Number(prop);
+      if (
+        !/^\d+$/.test(prop) ||
+        String(idx) !== prop ||
+        !Number.isInteger(idx) ||
+        idx < 0 ||
+        idx >= value.length
+      ) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unexpected array property '${prop}' is refused.`);
       }
-      assertNoRuleZeroKeys(value[Number(prop)], { allowSafeBoundaryBools: effectiveAllowSafe, strictWave8, depth: depth + 1 });
+      assertNoRuleZeroKeys(value[idx], { allowSafeBoundaryBools: effectiveAllowSafe, strictWave8, depth: depth + 1 });
     }
     return;
   }

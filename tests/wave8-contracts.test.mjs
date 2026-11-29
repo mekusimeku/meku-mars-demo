@@ -72,7 +72,7 @@ test('W8 backward compatibility: all 6 prior contracts remain 100% byte-identica
     'pow-evidence-packet.json',
     'decision-trace-matrix.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 6), expectedFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -757,10 +757,10 @@ test('W8 STOP supremacy, consent gate, camelCase/snake_case escalation guards, a
   assert.equal((await verifyMarsNeuraCalibrationBundle(neuraOk)).ok, true);
 });
 
-test('W8 unified verifier CLI, CI workflow, and UI links wire all 8 static contracts cleanly', async () => {
+test('W8 unified verifier CLI, CI workflow, and UI links wire all 8 Wave 1-8 static contracts cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 8);
+  assert.ok(report.contractCount >= 8);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -769,9 +769,9 @@ test('W8 unified verifier CLI, CI workflow, and UI links wire all 8 static contr
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 8);
+  assert.ok(parsed.contractCount >= 8);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 8).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -793,7 +793,7 @@ test('W8 unified verifier CLI, CI workflow, and UI links wire all 8 static contr
   assert.match(html, /<a href="\.\/contract\/neura-calibration-bundle\.json" target="_blank" rel="noopener noreferrer">/);
   assert.match(html, /<option\s+value="mycelium-spore">mars\.mycelium-spore-packet\.v1/);
   assert.match(html, /<option\s+value="neura-calibration">mars\.neura-calibration-bundle\.v1/);
-  assert.match(html, /8 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:8|10) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsMyceliumSporePacket\b/);

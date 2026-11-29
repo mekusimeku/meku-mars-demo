@@ -38,5 +38,9 @@ jobs:
         run: node contract/make-mycelium-spore-packet.mjs | diff - contract/mycelium-spore-packet.json
       - name: Wave 8 NEURA calibration bundle is reproducible
         run: node contract/make-neura-calibration-bundle.mjs | diff - contract/neura-calibration-bundle.json
-      - name: Verify all 8 static JSON contracts
+      - name: Wave 9 blackout & replay packet is reproducible
+        run: node contract/make-blackout-replay-packet.mjs | diff - contract/blackout-replay-packet.json
+      - name: Wave 9 human intent & recommendation packet is reproducible
+        run: node contract/make-human-intent-recommendation-packet.mjs | diff - contract/human-intent-recommendation-packet.json
+      - name: Verify all 10 static JSON contracts
         run: node contract/verify-contracts.mjs
