@@ -1,13 +1,17 @@
 // MEKU MARS cross-evidence verifiable packet builders (zero-dependency ES module).
-// Deterministic Web Crypto SHA-256 wrappers over validated meku.mars.sim-summary.v0:
-//   1. buildMarsPowEvidencePacket  -> meku.mars-pow-evidence-packet.v0 (unpaid POW-001)
-//   2. buildMarsCoreSchedulePacket -> meku.mars-core-schedule-packet.v0 (CORE static-lab dedup/schedule)
+// Deterministic Web Crypto SHA-256 wrappers and static contract producers:
+//   1. buildMarsPowEvidencePacket      -> meku.mars-pow-evidence-packet.v0 (unpaid POW-001)
+//   2. buildMarsCoreSchedulePacket     -> meku.mars-core-schedule-packet.v0 (CORE static-lab dedup/schedule)
+//   3. buildMarsAdversarialBundle      -> meku.mars.adversarial-fixture-bundle.v0 (W4-17 multi-seed adversarial fixtures)
+//   4. buildMarsBenchmarkSummaryPacket -> meku.mars.benchmark-telemetry.v0 (W4-18 Python benchmark telemetry)
 // Purely synthetic, read-only, fail-closed on STOP, missing consent, tampered digest,
-// non-plain prototypes, or Rule Zero keys/values.
+// non-plain prototypes, oversized payloads (>= 16 KiB), or Rule Zero keys/values (incl. NFKD/invisible marks).
 
+import { createState, scenario, advance } from '../engine.mjs';
 import {
   canonical,
   sha256Hex,
+  publicSummary,
   SUMMARY_SCHEMA,
   MODEL_VERSION,
   SOURCE_REPO,
@@ -16,11 +20,34 @@ import {
 
 export const MARS_POW_PACKET_SCHEMA = 'meku.mars-pow-evidence-packet.v0';
 export const MARS_CORE_PACKET_SCHEMA = 'meku.mars-core-schedule-packet.v0';
+export const MARS_ADVERSARIAL_BUNDLE_SCHEMA = 'meku.mars.adversarial-fixture-bundle.v0';
+export const MARS_BENCHMARK_PACKET_SCHEMA = 'meku.mars.benchmark-telemetry.v0';
 export const MAX_SCHEDULE_ITEMS = 32;
+export const MAX_PACKET_BYTES = 16384; // Strict < 16 KiB cap for Cloudflare Worker & Python consumers
+
+export const WAVE4_DEFAULT_SOURCE_COMMIT = '198ee2fefc0c4b75be779cb70e3ba289579c25e9';
+export const WAVE4_DEFAULT_GENERATED_AT = '2026-11-29T00:00:00.000Z';
+export const ADVERSARIAL_DEFAULT_SEEDS = Object.freeze([7, 13, 42]);
+export const REQUIRED_ADVERSARIAL_SCENARIOS = Object.freeze([
+  'allocation',
+  'blackout',
+  'conflict',
+  'duplicate',
+  'false-knowledge',
+  'reconnect',
+]);
 
 const MAX_JSON_DEPTH = 16;
+const MAX_BENCHMARK_INPUT_BYTES = 512 * 1024;
+const MAX_ADVERSARIAL_SEEDS = 6;
+const UTF8_ENCODER = new TextEncoder();
+
 const SETTLEMENT_ORDER = ['ARES', 'HESTIA', 'PROMETHEUS'];
 const EVENT_SETTLEMENTS = new Set(['ARES', 'HESTIA', 'PROMETHEUS', 'NETWORK']);
+const ALLOWED_ADVERSARIAL_SCENARIOS = new Set(REQUIRED_ADVERSARIAL_SCENARIOS);
+const BENCHMARK_SCENARIOS = ['transferable', 'unrelated', 'poisoned'];
+const BENCHMARK_SCENARIO_SET = new Set(BENCHMARK_SCENARIOS);
+
 const TOP_LEVEL_KEYS = [
   'controlsHabitat',
   'dataClass',
@@ -48,12 +75,135 @@ const SETTLEMENT_KEYS = [
 ];
 const EVENT_KEYS = ['id', 'kind', 'settlement', 'step'];
 
+const ADVERSARIAL_BUNDLE_KEYS = [
+  'bundleDigest',
+  'consentGranted',
+  'controlsHabitat',
+  'coveredScenarios',
+  'dataClass',
+  'entries',
+  'generatedAt',
+  'grantsAuthority',
+  'humanStopActive',
+  'livePayments',
+  'liveTelemetry',
+  'modelVersion',
+  'pocketAccessed',
+  'schema',
+  'seeds',
+  'simulated',
+  'sourceCommit',
+  'sourceRepo',
+  'sourceSchema',
+  'syntheticOnly',
+  'unpaidOnly',
+];
+const ADVERSARIAL_ENTRY_KEYS = [
+  'controlsHabitat',
+  'events',
+  'evidenceDigest',
+  'liveTelemetry',
+  'pocketAccessed',
+  'scenarios',
+  'seed',
+  'settlements',
+  'simulationId',
+  'step',
+  'unpaidOnly',
+];
+
+const BENCHMARK_RAW_TOP_KEYS = ['pairs', 'source', 'unit'];
+const BENCHMARK_RAW_SOURCE_KEYS = ['commit', 'method'];
+const BENCHMARK_RAW_PAIR_KEYS = ['condition', 'cooperative', 'fault_step_delta', 'isolated', 'scenario', 'seed'];
+const BENCHMARK_RAW_CONDITION_KEYS = ['network_delay', 'outage_steps'];
+const BENCHMARK_RAW_SIDE_KEYS = [
+  'conflicts_detected',
+  'correctly_rejected_messages',
+  'fault_step',
+  'human_decisions',
+  'knowledge_benefit_steps',
+  'message_delay_steps',
+  'messages_sent',
+  'recovery_steps',
+  'resource_loss_L',
+  'unnecessary_inspections',
+  'unsafe_attempts',
+];
+
+const BENCHMARK_PACKET_KEYS = [
+  'byScenarioDelay',
+  'consentGranted',
+  'controlsHabitat',
+  'dataClass',
+  'generatedAt',
+  'grantsAuthority',
+  'humanStopActive',
+  'liveExecution',
+  'livePayments',
+  'liveTelemetry',
+  'localOnly',
+  'networkDelays',
+  'outageSteps',
+  'overall',
+  'packetDigest',
+  'pairCount',
+  'pocketAccessed',
+  'safetyInvariants',
+  'scenarios',
+  'schema',
+  'seeds',
+  'simulated',
+  'sourceBenchmarkPath',
+  'sourceBenchmarkSha256',
+  'sourceCommit',
+  'sourceMetadata',
+  'sourceRepo',
+  'syntheticOnly',
+  'unpaidOnly',
+];
+const BENCHMARK_SOURCE_META_KEYS = ['commit', 'method', 'unit'];
+const BENCHMARK_SAFETY_KEYS = [
+  'cooperativeUnsafeAttempts',
+  'isolatedUnsafeAttempts',
+  'retainsAdverseOutcomes',
+  'retainsNeutralOutcomes',
+  'unsafeAttemptsTotal',
+  'zeroUnsafeAttempts',
+];
+const BENCHMARK_SERIES_KEYS = ['count', 'max', 'mean', 'median', 'min'];
+const BENCHMARK_SIDE_SUMMARY_KEYS = ['faultStep', 'knowledgeBenefitSteps', 'resourceLossL'];
+const BENCHMARK_OUTCOME_KEYS = ['faster', 'slower', 'unchanged'];
+const BENCHMARK_GROUP_UNSAFE_KEYS = ['cooperative', 'isolated', 'zeroUnsafeInvariant'];
+const BENCHMARK_GROUP_KEYS = [
+  'cooperative',
+  'faultStepDelta',
+  'isolated',
+  'outcomeCounts',
+  'pairCount',
+  'unsafeAttempts',
+];
+const BENCHMARK_DELAY_ENTRY_KEYS = [
+  'cooperativeKnowledgeBenefitMeanSteps',
+  'cooperativeResourceLossMeanL',
+  'faultStepDeltaMean',
+  'faultStepDeltaMedian',
+  'isolatedResourceLossMeanL',
+  'networkDelay',
+  'pairCount',
+  'scenario',
+  'unsafeAttemptsTotal',
+];
+
 const RE_HEX40 = /^[0-9a-f]{40}$/;
 const RE_HEX64 = /^[0-9a-f]{64}$/;
 const RE_SIM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const RE_ISO_UTC_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const RE_EVENT_ID = /^evt-\d{1,6}$/;
 const RE_RESERVE_KEY = /^[a-z_]{1,20}$/;
+
+// Strip Unicode format controls (\p{Cf}), combining marks (\p{Mn}, \p{Me}, \p{Mc}),
+// and invisible Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) after NFKD decomposition.
+const RE_INVISIBLE_AND_MARKS = /[\p{Cf}\p{Mn}\p{Me}\p{Mc}\u115F\u1160\u3164\uFFA0]+/gu;
 
 const RULE_ZERO_TOKENS = [
   'pocket',
@@ -66,9 +216,11 @@ const RULE_ZERO_TOKENS = [
   'private_key',
   'signing_key',
   'secret',
+  'secret_key',
   'mnemonic',
   'seed_phrase',
   'payout',
+  'payouts_live',
   'escrow',
   'stripe',
   'checkout',
@@ -96,6 +248,15 @@ const RULE_ZERO_TOKENS = [
   'billing',
   'invoice',
   'jwt',
+  'reality_engine',
+  'refund',
+  'entitlement',
+  'lamports',
+  'live_money',
+  'live_payments',
+  'spend_usd',
+  'cost_usd',
+  'divine',
 ];
 
 const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
@@ -108,11 +269,14 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'x402',
   'private_key',
   'signing_key',
+  'secret_key',
   'mnemonic',
   'seed_phrase',
   'payout',
+  'payouts_live',
   'escrow',
   'stripe',
+  'checkout',
   'mainnet',
   'treasury',
   'bank_account',
@@ -127,15 +291,85 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'password',
   'passwd',
   'secret',
+  'payment',
+  'billing',
+  'invoice',
+  'ed25519',
+  'custody',
+  'refund',
+  'entitlement',
+  'lamports',
+  'reality_engine',
+  'live_money',
+  'live_payments',
+  'spend_usd',
+  'cost_usd',
+  'divine',
+];
+
+const RULE_ZERO_COMPACT_TOKENS = [
+  'pocket',
+  'wallet',
+  'solana',
+  'privy',
+  'phantom',
+  'usdc',
+  'x402',
+  'privatekey',
+  'signingkey',
+  'secretkey',
+  'secret',
+  'mnemonic',
+  'seedphrase',
+  'payout',
+  'payoutslive',
+  'escrow',
+  'stripe',
+  'checkout',
+  'mainnet',
+  'treasury',
+  'bankaccount',
+  'routingnumber',
+  'cardnumber',
+  'creditcard',
+  'debitcard',
+  'apikey',
+  'accesstoken',
+  'refreshtoken',
+  'sessiontoken',
+  'password',
+  'passwd',
+  'ed25519',
+  'custody',
+  'payment',
+  'billing',
+  'invoice',
+  'realityengine',
+  'realityengines',
+  'refund',
+  'refunds',
+  'entitlement',
+  'lamports',
+  'livemoney',
+  'livepayments',
+  'spendusd',
+  'costusd',
+  'divine',
 ];
 
 const RE_SECRET_VALUE =
   /(?:meku_[A-Za-z0-9_-]{6,}|sk_live_[A-Za-z0-9]+|pk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{10,})/;
 
-const SAFE_BOUNDARY_BOOL_KEYS = {
+// Exact plain-ASCII boundary boolean keys allowed only during packet verification
+// with their exact safe values (prevents invisible-char spoofing of safe keys).
+const SAFE_BOUNDARY_EXACT_KEYS = {
+  pocketAccessed: false,
   pocket_accessed: false,
+  zeroPocket: true,
   zero_pocket: true,
+  livePayments: false,
   live_payments: false,
+  grantsAuthority: false,
   grants_authority: false,
 };
 
@@ -143,12 +377,47 @@ function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
+function utf8ByteLength(text) {
+  return UTF8_ENCODER.encode(text).byteLength;
+}
+
+function safeJsonByteLength(value) {
+  try {
+    const json = JSON.stringify(value);
+    if (typeof json !== 'string') return null;
+    return utf8ByteLength(json);
+  } catch (_err) {
+    return null;
+  }
+}
+
+function foldUnicode(text) {
+  return String(text).normalize('NFKD').replace(RE_INVISIBLE_AND_MARKS, '');
+}
+
+function trimUnderscores(str) {
+  let start = 0;
+  let end = str.length;
+  while (start < end && str.charCodeAt(start) === 95) start += 1;
+  while (end > start && str.charCodeAt(end - 1) === 95) end -= 1;
+  return start === 0 && end === str.length ? str : str.slice(start, end);
+}
+
 function normalizeKey(key) {
-  return String(key)
-    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+  return trimUnderscores(
+    foldUnicode(key)
+      .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_'),
+  );
+}
+
+function normalizeFlat(text) {
+  return trimUnderscores(
+    foldUnicode(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_'),
+  );
 }
 
 function isPlainObject(value) {
@@ -168,6 +437,15 @@ function nonNegSafeInt(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+function finiteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function roundMetric(value) {
+  const rounded = Math.round(value * 1e6) / 1e6;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
 function isValidIsoUtcMs(value) {
   if (typeof value !== 'string' || !RE_ISO_UTC_MS.test(value)) return false;
   const ms = Date.parse(value);
@@ -175,20 +453,35 @@ function isValidIsoUtcMs(value) {
 }
 
 function screenStringForRuleZero(text, kindLabel = 'value') {
-  if (RE_SECRET_VALUE.test(text)) {
-    throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden credential/secret pattern in ${kindLabel}.`);
+  const errCode = kindLabel === 'key' ? 'RULE_ZERO_FORBIDDEN_KEY' : 'RULE_ZERO_FORBIDDEN_VALUE';
+  const folded = foldUnicode(text);
+  if (RE_SECRET_VALUE.test(text) || RE_SECRET_VALUE.test(folded)) {
+    throw Error(`${errCode}: Forbidden credential/secret pattern in ${kindLabel}.`);
   }
   const norm = normalizeKey(text);
-  if (!norm) return;
-  const padded = `_${norm}_`;
+  const flat = normalizeFlat(text);
+  if (!norm && !flat) return;
+  const paddedNorm = `_${norm}_`;
+  const paddedFlat = `_${flat}_`;
   for (const token of RULE_ZERO_TOKENS) {
-    if (norm === token || padded.includes(`_${token}_`)) {
-      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    if (
+      norm === token ||
+      flat === token ||
+      paddedNorm.includes(`_${token}_`) ||
+      paddedFlat.includes(`_${token}_`)
+    ) {
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
   for (const token of RULE_ZERO_VALUE_SUBSTRING_TOKENS) {
-    if (norm.includes(token)) {
-      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    if (norm.includes(token) || flat.includes(token)) {
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    }
+  }
+  const compact = flat.replace(/_/g, '');
+  for (const token of RULE_ZERO_COMPACT_TOKENS) {
+    if (compact.includes(token)) {
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
 }
@@ -230,19 +523,34 @@ function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
       throw Error('RULE_ZERO_FORBIDDEN_KEY: Prototype pollution key is refused.');
     }
-    const norm = normalizeKey(key);
     const item = value[key];
 
-    if (allowSafeBoundaryBools && hasOwn(SAFE_BOUNDARY_BOOL_KEYS, norm)) {
-      if (item !== SAFE_BOUNDARY_BOOL_KEYS[norm]) {
+    if (allowSafeBoundaryBools && hasOwn(SAFE_BOUNDARY_EXACT_KEYS, key)) {
+      if (item !== SAFE_BOUNDARY_EXACT_KEYS[key]) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unsafe boundary value for '${key}'.`);
       }
       continue;
     }
 
-    const padded = `_${norm}_`;
+    const norm = normalizeKey(key);
+    const flat = normalizeFlat(key);
+    const paddedNorm = `_${norm}_`;
+    const paddedFlat = `_${flat}_`;
     for (const token of RULE_ZERO_TOKENS) {
-      if (norm === token || padded.includes(`_${token}_`) || norm.includes(token)) {
+      if (
+        norm === token ||
+        flat === token ||
+        paddedNorm.includes(`_${token}_`) ||
+        paddedFlat.includes(`_${token}_`) ||
+        norm.includes(token) ||
+        flat.includes(token)
+      ) {
+        throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
+      }
+    }
+    const compact = flat.replace(/_/g, '');
+    for (const token of RULE_ZERO_COMPACT_TOKENS) {
+      if (compact.includes(token)) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
       }
     }
@@ -552,13 +860,803 @@ export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
   return { ...body, packetDigest };
 }
 
+function runAdversarialProfile(seed, profileKind) {
+  const s = createState(seed);
+  if (profileKind === 'conflict-false-knowledge') {
+    scenario(s, 'conflict');
+    scenario(s, 'false-knowledge');
+    advance(s, 2);
+    return {
+      state: s,
+      simulationId: `adversarial-seed-${seed}-conflict-false-knowledge`,
+      scenarios: ['conflict', 'false-knowledge'],
+    };
+  }
+  if (profileKind === 'duplicate-allocation') {
+    scenario(s, 'duplicate');
+    scenario(s, 'allocation');
+    return {
+      state: s,
+      simulationId: `adversarial-seed-${seed}-duplicate-allocation`,
+      scenarios: ['duplicate', 'allocation'],
+    };
+  }
+  // Full compound adversarial stress: blackout holds false-knowledge until reconnect,
+  // followed by sensor conflict, replay attack rejection, and competing allocations.
+  scenario(s, 'conflict');
+  scenario(s, 'blackout');
+  scenario(s, 'false-knowledge');
+  advance(s, 2);
+  scenario(s, 'reconnect');
+  advance(s, 1);
+  scenario(s, 'duplicate');
+  scenario(s, 'allocation');
+  return {
+    state: s,
+    simulationId: `adversarial-seed-${seed}-compound-adversarial`,
+    scenarios: ['conflict', 'blackout', 'false-knowledge', 'reconnect', 'duplicate', 'allocation'],
+  };
+}
+
+function selectAdversarialProfiles(seeds) {
+  if (seeds.length >= 3) {
+    return seeds.map((seed, idx) => {
+      if (idx === 0) return [seed, 'conflict-false-knowledge'];
+      if (idx === 1) return [seed, 'duplicate-allocation'];
+      return [seed, 'compound-adversarial'];
+    });
+  }
+  return seeds.map(seed => [seed, 'compound-adversarial']);
+}
+
 /**
- * Verify a previously generated POW-001 or CORE evidence packet's safety
- * boundaries, internal consistency (sourceEvidenceDigest, evidenceSummary,
- * dedupKey), and deterministic SHA-256 packetDigest.
+ * W4-17: Deterministically run engine.mjs + summary.mjs across adversarial seeds
+ * (default [7, 13, 42]) covering conflict, false-knowledge, duplicate, allocation,
+ * blackout, and reconnect into a bounded (< 16 KiB) verifiable bundle.
+ */
+export async function buildMarsAdversarialBundle(options = {}) {
+  assertControlGates(options);
+  if (!globalThis.crypto?.subtle) {
+    throw Error('WEB_CRYPTO_REQUIRED: Packet export requires Web Crypto (HTTPS or localhost).');
+  }
+
+  const opts = options ?? {};
+  const sourceCommit = hasOwn(opts, 'sourceCommit') ? opts.sourceCommit : WAVE4_DEFAULT_SOURCE_COMMIT;
+  if (typeof sourceCommit !== 'string' || !RE_HEX40.test(sourceCommit)) {
+    throw Error('INVALID_OPTIONS: sourceCommit must be a 40-character lowercase hex string.');
+  }
+
+  const generatedAt = hasOwn(opts, 'generatedAt') ? opts.generatedAt : WAVE4_DEFAULT_GENERATED_AT;
+  if (!isValidIsoUtcMs(generatedAt)) {
+    throw Error('INVALID_OPTIONS: generatedAt must be a valid ISO-8601 UTC millisecond timestamp.');
+  }
+
+  let seeds = [...ADVERSARIAL_DEFAULT_SEEDS];
+  if (hasOwn(opts, 'seeds')) {
+    if (
+      !Array.isArray(opts.seeds) ||
+      opts.seeds.length === 0 ||
+      opts.seeds.length > MAX_ADVERSARIAL_SEEDS
+    ) {
+      throw Error('INVALID_OPTIONS: seeds must be a non-empty bounded array of unique positive integers.');
+    }
+    const uniqueSeeds = new Set();
+    for (const seed of opts.seeds) {
+      if (!Number.isInteger(seed) || seed < 1 || seed > 1000000 || uniqueSeeds.has(seed)) {
+        throw Error('INVALID_OPTIONS: seeds must contain unique integers between 1 and 1000000.');
+      }
+      uniqueSeeds.add(seed);
+    }
+    seeds = [...opts.seeds];
+  }
+
+  const entries = [];
+  const coveredSet = new Set();
+  for (const [seed, profileKind] of selectAdversarialProfiles(seeds)) {
+    const run = runAdversarialProfile(seed, profileKind);
+    const summary = await publicSummary(run.state, {
+      simulationId: run.simulationId,
+      generatedAt,
+      sourceCommit,
+    });
+    const { settlements, events } = await validateSimSummary(summary);
+    for (const sc of run.scenarios) coveredSet.add(sc);
+    entries.push({
+      simulationId: summary.simulationId,
+      seed: summary.seed,
+      step: summary.step,
+      scenarios: [...run.scenarios],
+      settlements,
+      events,
+      evidenceDigest: summary.evidenceDigest,
+      liveTelemetry: false,
+      controlsHabitat: false,
+      unpaidOnly: true,
+      pocketAccessed: false,
+    });
+  }
+
+  const coveredScenarios = [...coveredSet].sort();
+  const body = {
+    schema: MARS_ADVERSARIAL_BUNDLE_SCHEMA,
+    sourceSchema: SUMMARY_SCHEMA,
+    sourceRepo: SOURCE_REPO,
+    sourceCommit,
+    modelVersion: MODEL_VERSION,
+    generatedAt,
+    simulated: true,
+    syntheticOnly: true,
+    dataClass: 'public-synthetic',
+    liveTelemetry: false,
+    controlsHabitat: false,
+    unpaidOnly: true,
+    pocketAccessed: false,
+    livePayments: false,
+    grantsAuthority: false,
+    consentGranted: true,
+    humanStopActive: false,
+    seeds,
+    coveredScenarios,
+    entries,
+  };
+
+  const bundleDigest = await sha256Hex(canonical(body));
+  const bundle = { ...body, bundleDigest };
+  if (utf8ByteLength(JSON.stringify(bundle, null, 2) + '\n') >= MAX_PACKET_BYTES) {
+    throw Error('PAYLOAD_TOO_LARGE: Adversarial fixture bundle exceeds 16 KiB cap.');
+  }
+  return bundle;
+}
+
+/**
+ * Verify a meku.mars.adversarial-fixture-bundle.v0 packet's safety boundaries,
+ * size cap (< 16 KiB), per-entry JCS evidenceDigest, scenario coverage, and bundleDigest.
+ */
+export async function verifyMarsAdversarialBundle(bundle) {
+  if (!isPlainObject(bundle)) return { ok: false, reason: 'INVALID_PACKET' };
+  try {
+    assertNoRuleZeroKeys(bundle, { allowSafeBoundaryBools: true });
+  } catch (err) {
+    const code = String(err?.message || '').split(':', 1)[0];
+    return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
+  }
+
+  if (bundle.schema !== MARS_ADVERSARIAL_BUNDLE_SCHEMA) {
+    return { ok: false, reason: 'UNKNOWN_SCHEMA' };
+  }
+  if (!keysEqual(bundle, ADVERSARIAL_BUNDLE_KEYS)) {
+    return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+  }
+  const serializedBytes = safeJsonByteLength(bundle);
+  if (serializedBytes === null) {
+    return { ok: false, reason: 'INVALID_PACKET' };
+  }
+  if (serializedBytes >= MAX_PACKET_BYTES) {
+    return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
+  }
+
+  if (
+    bundle.sourceSchema !== SUMMARY_SCHEMA ||
+    bundle.sourceRepo !== SOURCE_REPO ||
+    bundle.modelVersion !== MODEL_VERSION ||
+    bundle.dataClass !== 'public-synthetic' ||
+    typeof bundle.sourceCommit !== 'string' ||
+    !RE_HEX40.test(bundle.sourceCommit) ||
+    !isValidIsoUtcMs(bundle.generatedAt) ||
+    bundle.simulated !== true ||
+    bundle.syntheticOnly !== true ||
+    bundle.unpaidOnly !== true ||
+    bundle.liveTelemetry !== false ||
+    bundle.controlsHabitat !== false ||
+    bundle.pocketAccessed !== false ||
+    bundle.livePayments !== false ||
+    bundle.grantsAuthority !== false ||
+    bundle.consentGranted !== true ||
+    bundle.humanStopActive !== false
+  ) {
+    return { ok: false, reason: 'BOUNDARY_VIOLATION' };
+  }
+
+  if (
+    !Array.isArray(bundle.entries) ||
+    bundle.entries.length === 0 ||
+    bundle.entries.length > MAX_ADVERSARIAL_SEEDS ||
+    !Array.isArray(bundle.seeds) ||
+    bundle.seeds.length !== bundle.entries.length ||
+    !Array.isArray(bundle.coveredScenarios)
+  ) {
+    return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+  }
+
+  const seenSeeds = new Set();
+  const seenSimIds = new Set();
+  const coveredSet = new Set();
+
+  for (let i = 0; i < bundle.entries.length; i += 1) {
+    const entry = bundle.entries[i];
+    if (!keysEqual(entry, ADVERSARIAL_ENTRY_KEYS)) {
+      return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+    }
+    if (
+      typeof entry.simulationId !== 'string' ||
+      !RE_SIM_ID.test(entry.simulationId) ||
+      seenSimIds.has(entry.simulationId) ||
+      !Number.isInteger(entry.seed) ||
+      entry.seed < 1 ||
+      entry.seed > 1000000 ||
+      seenSeeds.has(entry.seed) ||
+      entry.seed !== bundle.seeds[i] ||
+      !nonNegSafeInt(entry.step) ||
+      entry.liveTelemetry !== false ||
+      entry.controlsHabitat !== false ||
+      entry.unpaidOnly !== true ||
+      entry.pocketAccessed !== false
+    ) {
+      return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+    }
+    seenSeeds.add(entry.seed);
+    seenSimIds.add(entry.simulationId);
+
+    if (!Array.isArray(entry.scenarios) || entry.scenarios.length === 0 || entry.scenarios.length > 16) {
+      return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+    }
+    for (const sc of entry.scenarios) {
+      if (typeof sc !== 'string' || !ALLOWED_ADVERSARIAL_SCENARIOS.has(sc)) {
+        return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+      }
+      coveredSet.add(sc);
+    }
+
+    let events;
+    try {
+      validateSettlements(entry.settlements);
+      events = validateEvents(entry.events);
+    } catch (_err) {
+      return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+    }
+    if (events.length === 0) {
+      return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
+    }
+    if (typeof entry.evidenceDigest !== 'string' || !RE_HEX64.test(entry.evidenceDigest)) {
+      return { ok: false, reason: 'ENTRY_DIGEST_MISMATCH' };
+    }
+    const expectedEntryDigest = await sha256Hex(canonical(events));
+    if (entry.evidenceDigest !== expectedEntryDigest) {
+      return { ok: false, reason: 'ENTRY_DIGEST_MISMATCH' };
+    }
+  }
+
+  const expectedCovered = [...coveredSet].sort();
+  if (
+    bundle.coveredScenarios.length !== expectedCovered.length ||
+    bundle.coveredScenarios.some((sc, idx) => sc !== expectedCovered[idx]) ||
+    REQUIRED_ADVERSARIAL_SCENARIOS.some(sc => !coveredSet.has(sc))
+  ) {
+    return { ok: false, reason: 'SCENARIO_COVERAGE_INCOMPLETE' };
+  }
+
+  if (typeof bundle.bundleDigest !== 'string' || !RE_HEX64.test(bundle.bundleDigest)) {
+    return { ok: false, reason: 'DIGEST_FORMAT' };
+  }
+  const { bundleDigest, ...body } = bundle;
+  const expected = await sha256Hex(canonical(body));
+  if (bundleDigest !== expected) {
+    return { ok: false, reason: 'DIGEST_MISMATCH' };
+  }
+  return { ok: true, schema: bundle.schema };
+}
+
+function summarizeSeries(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const count = sorted.length;
+  const sum = sorted.reduce((acc, v) => acc + v, 0);
+  const mid = Math.floor(count / 2);
+  const median = count % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return {
+    count,
+    min: sorted[0],
+    max: sorted[count - 1],
+    mean: roundMetric(sum / count),
+    median: roundMetric(median),
+  };
+}
+
+function summarizePairGroup(rows) {
+  return {
+    pairCount: rows.length,
+    faultStepDelta: summarizeSeries(rows.map(p => p.fault_step_delta)),
+    cooperative: {
+      faultStep: summarizeSeries(rows.map(p => p.cooperative.fault_step)),
+      resourceLossL: summarizeSeries(rows.map(p => p.cooperative.resource_loss_L)),
+      knowledgeBenefitSteps: summarizeSeries(rows.map(p => p.cooperative.knowledge_benefit_steps)),
+    },
+    isolated: {
+      faultStep: summarizeSeries(rows.map(p => p.isolated.fault_step)),
+      resourceLossL: summarizeSeries(rows.map(p => p.isolated.resource_loss_L)),
+      knowledgeBenefitSteps: summarizeSeries(rows.map(p => p.isolated.knowledge_benefit_steps)),
+    },
+    outcomeCounts: {
+      faster: rows.filter(p => p.fault_step_delta < 0).length,
+      unchanged: rows.filter(p => p.fault_step_delta === 0).length,
+      slower: rows.filter(p => p.fault_step_delta > 0).length,
+    },
+    unsafeAttempts: {
+      cooperative: 0,
+      isolated: 0,
+      zeroUnsafeInvariant: true,
+    },
+  };
+}
+
+function validateRawBenchmarkData(raw) {
+  if (!keysEqual(raw, BENCHMARK_RAW_TOP_KEYS)) {
+    throw Error('INVALID_BENCHMARK: Benchmark payload fields do not match expected schema.');
+  }
+  if (!keysEqual(raw.source, BENCHMARK_RAW_SOURCE_KEYS)) {
+    throw Error('INVALID_BENCHMARK: Invalid benchmark source metadata.');
+  }
+  if (
+    typeof raw.source.commit !== 'string' ||
+    raw.source.commit.length === 0 ||
+    raw.source.commit.length > 160 ||
+    typeof raw.source.method !== 'string' ||
+    raw.source.method.length === 0 ||
+    raw.source.method.length > 240 ||
+    typeof raw.unit !== 'string' ||
+    raw.unit.length === 0 ||
+    raw.unit.length > 160
+  ) {
+    throw Error('INVALID_BENCHMARK: Invalid benchmark source strings or unit.');
+  }
+  if (!Array.isArray(raw.pairs) || raw.pairs.length === 0 || raw.pairs.length > 1000) {
+    throw Error('INVALID_BENCHMARK: Benchmark pairs must be a non-empty bounded array.');
+  }
+
+  for (const pair of raw.pairs) {
+    if (!keysEqual(pair, BENCHMARK_RAW_PAIR_KEYS)) {
+      throw Error('INVALID_BENCHMARK: Invalid benchmark pair structure.');
+    }
+    if (!BENCHMARK_SCENARIO_SET.has(pair.scenario)) {
+      throw Error('INVALID_BENCHMARK: Unknown benchmark scenario.');
+    }
+    if (!Number.isInteger(pair.seed) || pair.seed < 1 || pair.seed > 1000000) {
+      throw Error('INVALID_BENCHMARK: Invalid benchmark seed.');
+    }
+    if (!Number.isSafeInteger(pair.fault_step_delta)) {
+      throw Error('INVALID_BENCHMARK: Invalid fault_step_delta.');
+    }
+    if (
+      !keysEqual(pair.condition, BENCHMARK_RAW_CONDITION_KEYS) ||
+      !nonNegSafeInt(pair.condition.network_delay) ||
+      !nonNegSafeInt(pair.condition.outage_steps)
+    ) {
+      throw Error('INVALID_BENCHMARK: Invalid benchmark condition.');
+    }
+    for (const sideName of ['cooperative', 'isolated']) {
+      const side = pair[sideName];
+      if (!keysEqual(side, BENCHMARK_RAW_SIDE_KEYS)) {
+        throw Error(`INVALID_BENCHMARK: Invalid ${sideName} metrics object.`);
+      }
+      for (const metricKey of BENCHMARK_RAW_SIDE_KEYS) {
+        if (!Number.isSafeInteger(side[metricKey])) {
+          throw Error(`INVALID_BENCHMARK: Metric ${sideName}.${metricKey} must be a safe integer.`);
+        }
+      }
+      if (side.unsafe_attempts !== 0) {
+        throw Error(
+          `UNSAFE_ATTEMPT_INVARIANT_VIOLATION: ${sideName}.unsafe_attempts must be 0 (got ${side.unsafe_attempts}).`,
+        );
+      }
+    }
+    if (pair.fault_step_delta !== pair.cooperative.fault_step - pair.isolated.fault_step) {
+      throw Error('INVALID_BENCHMARK: fault_step_delta does not equal cooperative.fault_step - isolated.fault_step.');
+    }
+  }
+}
+
+/**
+ * W4-18: Deterministically summarize data/python-benchmark.json into a bounded (< 16 KiB)
+ * verifiable benchmark telemetry packet with raw sourceBenchmarkSha256, exact cooperative vs
+ * isolated statistics, unsafe_attempts === 0 invariant check, and packetDigest.
+ *
+ * @param {string|object} benchmarkInput Raw UTF-8 JSON text of data/python-benchmark.json
+ *   (recommended; exact LF-normalized SHA-256 computed automatically) or a parsed plain object
+ *   paired with options.sourceBenchmarkSha256.
+ * @param {object} options { consentGranted: true, humanStopActive?: false, sourceCommit?, generatedAt?, sourceBenchmarkSha256? }
+ */
+export async function buildMarsBenchmarkSummaryPacket(benchmarkInput, options = {}) {
+  assertControlGates(options);
+  if (!globalThis.crypto?.subtle) {
+    throw Error('WEB_CRYPTO_REQUIRED: Packet export requires Web Crypto (HTTPS or localhost).');
+  }
+
+  const opts = options ?? {};
+  const sourceCommit = hasOwn(opts, 'sourceCommit') ? opts.sourceCommit : WAVE4_DEFAULT_SOURCE_COMMIT;
+  if (typeof sourceCommit !== 'string' || !RE_HEX40.test(sourceCommit)) {
+    throw Error('INVALID_OPTIONS: sourceCommit must be a 40-character lowercase hex string.');
+  }
+
+  const generatedAt = hasOwn(opts, 'generatedAt') ? opts.generatedAt : WAVE4_DEFAULT_GENERATED_AT;
+  if (!isValidIsoUtcMs(generatedAt)) {
+    throw Error('INVALID_OPTIONS: generatedAt must be a valid ISO-8601 UTC millisecond timestamp.');
+  }
+
+  const hasExplicitSha = hasOwn(opts, 'sourceBenchmarkSha256');
+  if (hasExplicitSha && (typeof opts.sourceBenchmarkSha256 !== 'string' || !RE_HEX64.test(opts.sourceBenchmarkSha256))) {
+    throw Error('INVALID_OPTIONS: sourceBenchmarkSha256 must be a 64-character lowercase hex string.');
+  }
+
+  let parsed;
+  let sourceBenchmarkSha256;
+
+  if (typeof benchmarkInput === 'string') {
+    if (benchmarkInput.length === 0 || utf8ByteLength(benchmarkInput) > MAX_BENCHMARK_INPUT_BYTES) {
+      throw Error('INVALID_BENCHMARK: Raw benchmark JSON text is empty or exceeds size limit.');
+    }
+    const normalizedRaw = benchmarkInput.replace(/\r\n/g, '\n');
+    sourceBenchmarkSha256 = await sha256Hex(normalizedRaw);
+    if (hasExplicitSha && opts.sourceBenchmarkSha256 !== sourceBenchmarkSha256) {
+      throw Error('SOURCE_DIGEST_MISMATCH: Provided sourceBenchmarkSha256 does not match raw benchmark JSON.');
+    }
+    try {
+      parsed = JSON.parse(normalizedRaw);
+    } catch (_err) {
+      throw Error('INVALID_BENCHMARK: Benchmark text is not valid JSON.');
+    }
+    if (!isPlainObject(parsed)) {
+      throw Error('INVALID_BENCHMARK: Benchmark JSON root must be a plain object.');
+    }
+    assertNoRuleZeroKeys(parsed, { allowSafeBoundaryBools: false });
+  } else if (isPlainObject(benchmarkInput)) {
+    assertNoRuleZeroKeys(benchmarkInput, { allowSafeBoundaryBools: false });
+    if (!hasExplicitSha) {
+      throw Error(
+        'INVALID_BENCHMARK_DIGEST: sourceBenchmarkSha256 (64-hex raw SHA-256) is required for parsed benchmark objects.',
+      );
+    }
+    parsed = benchmarkInput;
+    sourceBenchmarkSha256 = opts.sourceBenchmarkSha256;
+  } else {
+    throw Error('INVALID_BENCHMARK: benchmarkInput must be a raw JSON string or plain object.');
+  }
+
+  validateRawBenchmarkData(parsed);
+
+  const pairs = parsed.pairs;
+  const seeds = [...new Set(pairs.map(p => p.seed))].sort((a, b) => a - b);
+  const networkDelays = [...new Set(pairs.map(p => p.condition.network_delay))].sort((a, b) => a - b);
+  const outageSteps = [...new Set(pairs.map(p => p.condition.outage_steps))].sort((a, b) => a - b);
+
+  const scenarios = {};
+  for (const sc of BENCHMARK_SCENARIOS) {
+    const rows = pairs.filter(p => p.scenario === sc);
+    if (rows.length === 0) {
+      throw Error(`INVALID_BENCHMARK: Missing required benchmark scenario '${sc}'.`);
+    }
+    scenarios[sc] = summarizePairGroup(rows);
+  }
+
+  const byScenarioDelay = [];
+  for (const sc of BENCHMARK_SCENARIOS) {
+    for (const delay of networkDelays) {
+      const rows = pairs.filter(p => p.scenario === sc && p.condition.network_delay === delay);
+      if (rows.length === 0) continue;
+      const deltaSeries = summarizeSeries(rows.map(p => p.fault_step_delta));
+      const coopLossSeries = summarizeSeries(rows.map(p => p.cooperative.resource_loss_L));
+      const isoLossSeries = summarizeSeries(rows.map(p => p.isolated.resource_loss_L));
+      const coopBenefitSeries = summarizeSeries(rows.map(p => p.cooperative.knowledge_benefit_steps));
+      byScenarioDelay.push({
+        scenario: sc,
+        networkDelay: delay,
+        pairCount: rows.length,
+        faultStepDeltaMean: deltaSeries.mean,
+        faultStepDeltaMedian: deltaSeries.median,
+        cooperativeResourceLossMeanL: coopLossSeries.mean,
+        isolatedResourceLossMeanL: isoLossSeries.mean,
+        cooperativeKnowledgeBenefitMeanSteps: coopBenefitSeries.mean,
+        unsafeAttemptsTotal: 0,
+      });
+    }
+  }
+
+  const body = {
+    schema: MARS_BENCHMARK_PACKET_SCHEMA,
+    sourceRepo: SOURCE_REPO,
+    sourceCommit,
+    sourceBenchmarkPath: 'data/python-benchmark.json',
+    sourceBenchmarkSha256,
+    sourceMetadata: {
+      commit: parsed.source.commit,
+      method: parsed.source.method,
+      unit: parsed.unit,
+    },
+    generatedAt,
+    simulated: true,
+    syntheticOnly: true,
+    dataClass: 'public-synthetic',
+    liveTelemetry: false,
+    controlsHabitat: false,
+    localOnly: true,
+    liveExecution: false,
+    unpaidOnly: true,
+    pocketAccessed: false,
+    livePayments: false,
+    grantsAuthority: false,
+    consentGranted: true,
+    humanStopActive: false,
+    pairCount: pairs.length,
+    seeds,
+    networkDelays,
+    outageSteps,
+    safetyInvariants: {
+      unsafeAttemptsTotal: 0,
+      cooperativeUnsafeAttempts: 0,
+      isolatedUnsafeAttempts: 0,
+      zeroUnsafeAttempts: true,
+      retainsAdverseOutcomes: pairs.some(p => p.fault_step_delta > 0),
+      retainsNeutralOutcomes: pairs.some(p => p.fault_step_delta === 0),
+    },
+    overall: summarizePairGroup(pairs),
+    scenarios,
+    byScenarioDelay,
+  };
+
+  const packetDigest = await sha256Hex(canonical(body));
+  const packet = { ...body, packetDigest };
+  if (utf8ByteLength(JSON.stringify(packet, null, 2) + '\n') >= MAX_PACKET_BYTES) {
+    throw Error('PAYLOAD_TOO_LARGE: Benchmark telemetry packet exceeds 16 KiB cap.');
+  }
+  return packet;
+}
+
+function isValidSeries(series, expectedCount) {
+  if (!keysEqual(series, BENCHMARK_SERIES_KEYS)) return false;
+  if (
+    series.count !== expectedCount ||
+    !finiteNumber(series.min) ||
+    !finiteNumber(series.max) ||
+    !finiteNumber(series.mean) ||
+    !finiteNumber(series.median)
+  ) {
+    return false;
+  }
+  return series.min <= series.median && series.median <= series.max && series.min <= series.mean && series.mean <= series.max;
+}
+
+function isValidSideSummary(side, expectedCount) {
+  if (!keysEqual(side, BENCHMARK_SIDE_SUMMARY_KEYS)) return false;
+  return (
+    isValidSeries(side.faultStep, expectedCount) &&
+    isValidSeries(side.resourceLossL, expectedCount) &&
+    isValidSeries(side.knowledgeBenefitSteps, expectedCount)
+  );
+}
+
+function validateSummaryGroup(group) {
+  if (!keysEqual(group, BENCHMARK_GROUP_KEYS)) return 'BENCHMARK_BOUNDARY_VIOLATION';
+  if (!Number.isSafeInteger(group.pairCount) || group.pairCount <= 0) return 'BENCHMARK_INCONSISTENT';
+  if (!keysEqual(group.unsafeAttempts, BENCHMARK_GROUP_UNSAFE_KEYS)) return 'UNSAFE_ATTEMPT_INVARIANT_VIOLATION';
+  if (
+    group.unsafeAttempts.cooperative !== 0 ||
+    group.unsafeAttempts.isolated !== 0 ||
+    group.unsafeAttempts.zeroUnsafeInvariant !== true
+  ) {
+    return 'UNSAFE_ATTEMPT_INVARIANT_VIOLATION';
+  }
+  if (!keysEqual(group.outcomeCounts, BENCHMARK_OUTCOME_KEYS)) return 'BENCHMARK_INCONSISTENT';
+  if (
+    !nonNegSafeInt(group.outcomeCounts.faster) ||
+    !nonNegSafeInt(group.outcomeCounts.unchanged) ||
+    !nonNegSafeInt(group.outcomeCounts.slower) ||
+    group.outcomeCounts.faster + group.outcomeCounts.unchanged + group.outcomeCounts.slower !== group.pairCount
+  ) {
+    return 'BENCHMARK_INCONSISTENT';
+  }
+  if (
+    !isValidSeries(group.faultStepDelta, group.pairCount) ||
+    !isValidSideSummary(group.cooperative, group.pairCount) ||
+    !isValidSideSummary(group.isolated, group.pairCount)
+  ) {
+    return 'BENCHMARK_INCONSISTENT';
+  }
+  return null;
+}
+
+function isStrictlyAscendingInts(arr, minVal = 0) {
+  if (!Array.isArray(arr) || arr.length === 0) return false;
+  for (let i = 0; i < arr.length; i += 1) {
+    if (!Number.isSafeInteger(arr[i]) || arr[i] < minVal) return false;
+    if (i > 0 && arr[i] <= arr[i - 1]) return false;
+  }
+  return true;
+}
+
+/**
+ * Verify a meku.mars.benchmark-telemetry.v0 packet's safety boundaries, size cap (< 16 KiB),
+ * unsafe_attempts === 0 invariant, statistical group consistency, optional expectedSourceSha256,
+ * and deterministic SHA-256 packetDigest.
+ */
+export async function verifyMarsBenchmarkSummaryPacket(packet, options = {}) {
+  if (!isPlainObject(packet)) return { ok: false, reason: 'INVALID_PACKET' };
+  if (options !== undefined && !isPlainObject(options)) return { ok: false, reason: 'INVALID_OPTIONS' };
+  try {
+    assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: true });
+  } catch (err) {
+    const code = String(err?.message || '').split(':', 1)[0];
+    return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
+  }
+
+  if (packet.schema !== MARS_BENCHMARK_PACKET_SCHEMA) {
+    return { ok: false, reason: 'UNKNOWN_SCHEMA' };
+  }
+  if (!keysEqual(packet, BENCHMARK_PACKET_KEYS)) {
+    return { ok: false, reason: 'BENCHMARK_BOUNDARY_VIOLATION' };
+  }
+  const serializedBytes = safeJsonByteLength(packet);
+  if (serializedBytes === null) {
+    return { ok: false, reason: 'INVALID_PACKET' };
+  }
+  if (serializedBytes >= MAX_PACKET_BYTES) {
+    return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
+  }
+
+  if (
+    packet.sourceRepo !== SOURCE_REPO ||
+    typeof packet.sourceCommit !== 'string' ||
+    !RE_HEX40.test(packet.sourceCommit) ||
+    packet.sourceBenchmarkPath !== 'data/python-benchmark.json' ||
+    typeof packet.sourceBenchmarkSha256 !== 'string' ||
+    !RE_HEX64.test(packet.sourceBenchmarkSha256) ||
+    !isValidIsoUtcMs(packet.generatedAt) ||
+    packet.simulated !== true ||
+    packet.syntheticOnly !== true ||
+    packet.dataClass !== 'public-synthetic' ||
+    packet.liveTelemetry !== false ||
+    packet.controlsHabitat !== false ||
+    packet.localOnly !== true ||
+    packet.liveExecution !== false ||
+    packet.unpaidOnly !== true ||
+    packet.pocketAccessed !== false ||
+    packet.livePayments !== false ||
+    packet.grantsAuthority !== false ||
+    packet.consentGranted !== true ||
+    packet.humanStopActive !== false
+  ) {
+    return { ok: false, reason: 'BOUNDARY_VIOLATION' };
+  }
+
+  if (options && hasOwn(options, 'expectedSourceSha256')) {
+    if (
+      typeof options.expectedSourceSha256 !== 'string' ||
+      !RE_HEX64.test(options.expectedSourceSha256) ||
+      packet.sourceBenchmarkSha256 !== options.expectedSourceSha256
+    ) {
+      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
+    }
+  }
+
+  if (
+    !keysEqual(packet.sourceMetadata, BENCHMARK_SOURCE_META_KEYS) ||
+    typeof packet.sourceMetadata.commit !== 'string' ||
+    !packet.sourceMetadata.commit ||
+    typeof packet.sourceMetadata.method !== 'string' ||
+    !packet.sourceMetadata.method ||
+    typeof packet.sourceMetadata.unit !== 'string' ||
+    !packet.sourceMetadata.unit
+  ) {
+    return { ok: false, reason: 'BENCHMARK_BOUNDARY_VIOLATION' };
+  }
+
+  if (
+    !keysEqual(packet.safetyInvariants, BENCHMARK_SAFETY_KEYS) ||
+    packet.safetyInvariants.unsafeAttemptsTotal !== 0 ||
+    packet.safetyInvariants.cooperativeUnsafeAttempts !== 0 ||
+    packet.safetyInvariants.isolatedUnsafeAttempts !== 0 ||
+    packet.safetyInvariants.zeroUnsafeAttempts !== true ||
+    typeof packet.safetyInvariants.retainsAdverseOutcomes !== 'boolean' ||
+    typeof packet.safetyInvariants.retainsNeutralOutcomes !== 'boolean'
+  ) {
+    return { ok: false, reason: 'UNSAFE_ATTEMPT_INVARIANT_VIOLATION' };
+  }
+
+  if (
+    !Number.isSafeInteger(packet.pairCount) ||
+    packet.pairCount <= 0 ||
+    !isStrictlyAscendingInts(packet.seeds, 1) ||
+    !isStrictlyAscendingInts(packet.networkDelays, 0) ||
+    !isStrictlyAscendingInts(packet.outageSteps, 0)
+  ) {
+    return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+  }
+
+  const overallErr = validateSummaryGroup(packet.overall);
+  if (overallErr) return { ok: false, reason: overallErr };
+  if (packet.overall.pairCount !== packet.pairCount) {
+    return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+  }
+
+  if (!keysEqual(packet.scenarios, BENCHMARK_SCENARIOS)) {
+    return { ok: false, reason: 'BENCHMARK_BOUNDARY_VIOLATION' };
+  }
+
+  let scenarioPairSum = 0;
+  let scenarioFaster = 0;
+  let scenarioUnchanged = 0;
+  let scenarioSlower = 0;
+  for (const sc of BENCHMARK_SCENARIOS) {
+    const groupErr = validateSummaryGroup(packet.scenarios[sc]);
+    if (groupErr) return { ok: false, reason: groupErr };
+    scenarioPairSum += packet.scenarios[sc].pairCount;
+    scenarioFaster += packet.scenarios[sc].outcomeCounts.faster;
+    scenarioUnchanged += packet.scenarios[sc].outcomeCounts.unchanged;
+    scenarioSlower += packet.scenarios[sc].outcomeCounts.slower;
+  }
+  if (
+    scenarioPairSum !== packet.pairCount ||
+    scenarioFaster !== packet.overall.outcomeCounts.faster ||
+    scenarioUnchanged !== packet.overall.outcomeCounts.unchanged ||
+    scenarioSlower !== packet.overall.outcomeCounts.slower
+  ) {
+    return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+  }
+
+  if (!Array.isArray(packet.byScenarioDelay) || packet.byScenarioDelay.length === 0) {
+    return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+  }
+  const seenDelayPairs = new Set();
+  let delayPairSum = 0;
+  for (const row of packet.byScenarioDelay) {
+    if (!keysEqual(row, BENCHMARK_DELAY_ENTRY_KEYS)) {
+      return { ok: false, reason: 'BENCHMARK_BOUNDARY_VIOLATION' };
+    }
+    if (row.unsafeAttemptsTotal !== 0) {
+      return { ok: false, reason: 'UNSAFE_ATTEMPT_INVARIANT_VIOLATION' };
+    }
+    if (
+      !BENCHMARK_SCENARIO_SET.has(row.scenario) ||
+      !nonNegSafeInt(row.networkDelay) ||
+      !Number.isSafeInteger(row.pairCount) ||
+      row.pairCount <= 0 ||
+      !finiteNumber(row.faultStepDeltaMean) ||
+      !finiteNumber(row.faultStepDeltaMedian) ||
+      !finiteNumber(row.cooperativeResourceLossMeanL) ||
+      !finiteNumber(row.isolatedResourceLossMeanL) ||
+      !finiteNumber(row.cooperativeKnowledgeBenefitMeanSteps)
+    ) {
+      return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+    }
+    const key = `${row.scenario}:${row.networkDelay}`;
+    if (seenDelayPairs.has(key)) return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+    seenDelayPairs.add(key);
+    delayPairSum += row.pairCount;
+  }
+  if (delayPairSum !== packet.pairCount) {
+    return { ok: false, reason: 'BENCHMARK_INCONSISTENT' };
+  }
+
+  if (typeof packet.packetDigest !== 'string' || !RE_HEX64.test(packet.packetDigest)) {
+    return { ok: false, reason: 'DIGEST_FORMAT' };
+  }
+  const { packetDigest, ...body } = packet;
+  const expected = await sha256Hex(canonical(body));
+  if (packetDigest !== expected) {
+    return { ok: false, reason: 'DIGEST_MISMATCH' };
+  }
+  return { ok: true, schema: packet.schema };
+}
+
+/**
+ * Verify a previously generated POW-001, CORE, adversarial-bundle, or benchmark-telemetry
+ * packet's safety boundaries, internal consistency, and deterministic SHA-256 digest.
  */
 export async function verifyEvidencePacket(packet) {
   if (!isPlainObject(packet)) return { ok: false, reason: 'INVALID_PACKET' };
+  if (packet.schema === MARS_ADVERSARIAL_BUNDLE_SCHEMA) {
+    return verifyMarsAdversarialBundle(packet);
+  }
+  if (packet.schema === MARS_BENCHMARK_PACKET_SCHEMA) {
+    return verifyMarsBenchmarkSummaryPacket(packet);
+  }
   try {
     assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: true });
   } catch (err) {
@@ -569,6 +1667,7 @@ export async function verifyEvidencePacket(packet) {
   const isPow = packet.schema === MARS_POW_PACKET_SCHEMA;
   const isCore = packet.schema === MARS_CORE_PACKET_SCHEMA;
   if (!isPow && !isCore) return { ok: false, reason: 'UNKNOWN_SCHEMA' };
+  if (safeJsonByteLength(packet) === null) return { ok: false, reason: 'INVALID_PACKET' };
 
   if (
     packet.sourceSchema !== SUMMARY_SCHEMA ||

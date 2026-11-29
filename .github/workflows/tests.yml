@@ -24,3 +24,7 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Fixture is reproducible from the engine
         run: node contract/make-fixture.mjs | diff - contract/fixture-seed-7.json
+      - name: Wave 4 adversarial fixture bundle is reproducible
+        run: node contract/make-adversarial-fixture.mjs | diff - contract/fixture-adversarial-seeds.json
+      - name: Wave 4 benchmark telemetry summary is reproducible
+        run: node contract/make-benchmark-summary.mjs | diff - contract/benchmark-summary.json

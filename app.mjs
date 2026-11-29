@@ -1,10 +1,10 @@
 import {createState,scenario,advance,decide,act,review,recommend,RESOURCE_UNITS,RESERVES,SETTLEMENTS} from './engine.mjs';
 import { publicSummary } from './summary.mjs';
-import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket } from './contract/evidence-packets.mjs';
+import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket, buildMarsAdversarialBundle, buildMarsBenchmarkSummaryPacket } from './contract/evidence-packets.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
-let state=createState(1),selected='ARES',timer=null,lastSummaryJson='',summarySeq=0;
+let state=createState(1),selected='ARES',timer=null,lastSummaryJson='',summarySeq=0,benchmarkRawText='';
 const scenarioList=[['water','Greenhouse water shortage'],['conflict','Conflicting sensors'],['storm','Dust storm power loss'],['robot','Robot inspection request'],['refusal','Human refusal'],['blackout','Communication blackout'],['reconnect','Reconnect the network'],['share','Share tested repair'],['false-knowledge','False knowledge package'],['allocation','Competing water requests'],['duplicate','Replay a message']];
 const status=(text,error=false)=>{$('status').textContent=text;$('status').style.color=error?'#a33d26':'#566367';};
 function stop(){state.running=false;clearInterval(timer);timer=null;}
@@ -33,20 +33,41 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
-    const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
-    if(seq!==summarySeq)return;
-    if(doc.schema!=='meku.mars.sim-summary.v0'||doc.simulated!==true||doc.liveTelemetry!==false||doc.controlsHabitat!==false||!/^[0-9a-f]{64}$/.test(doc.evidenceDigest))throw Error('Invalid simulated summary payload.');
-    let exported=doc,summaryLine=`Exported ${doc.schema} · step ${doc.step} · ${doc.events.length} events · sha256 ${doc.evidenceDigest.slice(0,12)}… (simulated: true, liveTelemetry: false, controlsHabitat: false).`;
-    if(format==='pow'){
-      exported=await buildMarsPowEvidencePacket(doc,{consentGranted,humanStopActive:false});
+    let exported,summaryLine;
+    if(format==='adversarial'){
+      exported=await buildMarsAdversarialBundle({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString()});
       if(seq!==summarySeq)return;
-      summaryLine=`Exported ${exported.schema} · step ${exported.step} · unpaidOnly: true · pocketAccessed: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
-    }else if(format==='core'){
-      exported=await buildMarsCoreSchedulePacket(doc,{consentGranted,humanStopActive:false});
+      summaryLine=`Exported ${exported.schema} · ${exported.entries.length} seeds (${exported.seeds.join(', ')}) · unpaidOnly: true · pocketAccessed: false · sha256 ${exported.bundleDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='benchmark'){
+      let raw=benchmarkRawText;
+      if(!raw){
+        const res=await fetch('./data/python-benchmark.json');
+        if(seq!==summarySeq)return;
+        if(!res.ok)throw Error(`Benchmark file HTTP ${res.status}`);
+        raw=await res.text();
+        if(seq!==summarySeq)return;
+        benchmarkRawText=raw;
+      }
+      exported=await buildMarsBenchmarkSummaryPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString()});
       if(seq!==summarySeq)return;
-      summaryLine=`Exported ${exported.schema} · step ${exported.step} · ${exported.scheduleItems.length} schedule items · localOnly: true · liveExecution: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+      summaryLine=`Exported ${exported.schema} · ${exported.pairCount} paired runs · localOnly: true · liveExecution: false · pocketAccessed: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else{
+      const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
+      if(seq!==summarySeq)return;
+      if(doc.schema!=='meku.mars.sim-summary.v0'||doc.simulated!==true||doc.liveTelemetry!==false||doc.controlsHabitat!==false||!/^[0-9a-f]{64}$/.test(doc.evidenceDigest))throw Error('Invalid simulated summary payload.');
+      exported=doc;
+      summaryLine=`Exported ${doc.schema} · step ${doc.step} · ${doc.events.length} events · sha256 ${doc.evidenceDigest.slice(0,12)}… (simulated: true, liveTelemetry: false, controlsHabitat: false).`;
+      if(format==='pow'){
+        exported=await buildMarsPowEvidencePacket(doc,{consentGranted,humanStopActive:false});
+        if(seq!==summarySeq)return;
+        summaryLine=`Exported ${exported.schema} · step ${exported.step} · unpaidOnly: true · pocketAccessed: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+      }else if(format==='core'){
+        exported=await buildMarsCoreSchedulePacket(doc,{consentGranted,humanStopActive:false});
+        if(seq!==summarySeq)return;
+        summaryLine=`Exported ${exported.schema} · step ${exported.step} · ${exported.scheduleItems.length} schedule items · localOnly: true · liveExecution: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+      }
     }
     lastSummaryJson=JSON.stringify(exported,null,2);
     if(pre){pre.textContent=lastSummaryJson;pre.hidden=false;}
@@ -129,5 +150,5 @@ async function copySummary(){
 }
 document.addEventListener('change',e=>{if(e.target?.id==='export-format'||e.target?.id==='export-consent')clearSummaryPreview();});
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;try{if(el.dataset.select){selected=el.dataset.select;render();return;}if(el.dataset.action){if(el.dataset.action==='export-summary'){exportSummary();return;}if(el.dataset.action==='copy-summary'){copySummary();return;}switch(el.dataset.action){case 'start':begin();break;case 'pause':stop();render();break;case 'advance':tick();break;case 'reset':stop();state=createState(1);selected='ARES';clearSummaryPreview();render();break;}status(`${el.dataset.action} recorded in browser simulation.`);return;}if(el.dataset.scenario){scenario(state,el.dataset.scenario);render();status(`Scenario: ${scenarioList.find(x=>x[0]===el.dataset.scenario)[1]}. Inspect the records below.`);return;}if(el.dataset.decision){decide(state,selected,el.dataset.task,el.dataset.role,el.dataset.decision);render();status(`Simulated ${el.dataset.role} ${el.dataset.decision} recorded.`);return;}if(el.dataset.act){act(state,selected,el.dataset.act);render();status('Safety gate and simulated outcome recorded.');return;}if(el.dataset.review){review(state,selected,el.dataset.package,el.dataset.review);render();status('Simulated verifier decision recorded.');}}catch(err){status(err.message,true);}});
-async function loadBenchmark(){try{const response=await fetch('./data/python-benchmark.json');if(!response.ok)throw Error(`Benchmark file HTTP ${response.status}`);const data=await response.json();const names=[['transferable','Useful shared repair'],['unrelated','Unrelated knowledge'],['poisoned','Misleading signed note']];const delays=[...new Set(data.pairs.map(p=>p.condition.network_delay))].sort((a,b)=>a-b);const average=(rows,fn)=>rows.reduce((n,p)=>n+fn(p),0)/rows.length;$('experiment-cards').innerHTML=names.map(([key,label])=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delays[0]);const avg=average(rows,p=>p.fault_step_delta);return `<div class="experiment-card"><h3>${label}</h3><div class="big ${avg<0?'good':avg>0?'bad':''}">${avg>0?'+':''}${avg.toFixed(1)}</div><p>Mean detection-step change versus isolation, ${rows.length} fixed seeds at ${delays[0]}-step message delay. ${avg<0?'Faster':avg>0?'Slower':'No difference'} in this scripted case. Longer delays appear below.</p></div>`;}).join('');$('benchmark-table').querySelector('tbody').innerHTML=names.flatMap(([key,label])=>delays.map(delay=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delay);const avg=fn=>average(rows,fn).toFixed(1);const delta=Number(avg(p=>p.fault_step_delta));return `<tr><td>${label} · delay ${delay}</td><td>${avg(p=>p.isolated.fault_step)}</td><td>${avg(p=>p.cooperative.fault_step)}</td><td class="${delta<0?'good':delta>0?'bad':''}">${delta>0?'+':''}${delta.toFixed(1)}</td><td>${avg(p=>p.cooperative.messages_sent)}</td></tr>`;})).join('');$('benchmark-source').textContent=`Source: ${data.source.method}, commit ${data.source.commit}. ${data.pairs.length} paired runs; results are precomputed Python simulation data, not live telemetry or statistical proof.`;}catch(err){$('experiment-cards').textContent='Benchmark data unavailable: '+err.message;}}
+async function loadBenchmark(){try{const response=await fetch('./data/python-benchmark.json');if(!response.ok)throw Error(`Benchmark file HTTP ${response.status}`);benchmarkRawText=await response.text();const data=JSON.parse(benchmarkRawText);const names=[['transferable','Useful shared repair'],['unrelated','Unrelated knowledge'],['poisoned','Misleading signed note']];const delays=[...new Set(data.pairs.map(p=>p.condition.network_delay))].sort((a,b)=>a-b);const average=(rows,fn)=>rows.reduce((n,p)=>n+fn(p),0)/rows.length;$('experiment-cards').innerHTML=names.map(([key,label])=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delays[0]);const avg=average(rows,p=>p.fault_step_delta);return `<div class="experiment-card"><h3>${esc(label)}</h3><div class="big ${avg<0?'good':avg>0?'bad':''}">${avg>0?'+':''}${avg.toFixed(1)}</div><p>Mean detection-step change versus isolation, ${esc(rows.length)} fixed seeds at ${esc(delays[0])}-step message delay. ${avg<0?'Faster':avg>0?'Slower':'No difference'} in this scripted case. Longer delays appear below.</p></div>`;}).join('');$('benchmark-table').querySelector('tbody').innerHTML=names.flatMap(([key,label])=>delays.map(delay=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delay);const avg=fn=>average(rows,fn).toFixed(1);const delta=Number(avg(p=>p.fault_step_delta));return `<tr><td>${esc(label)} · delay ${esc(delay)}</td><td>${avg(p=>p.isolated.fault_step)}</td><td>${avg(p=>p.cooperative.fault_step)}</td><td class="${delta<0?'good':delta>0?'bad':''}">${delta>0?'+':''}${delta.toFixed(1)}</td><td>${avg(p=>p.cooperative.messages_sent)}</td></tr>`;})).join('');$('benchmark-source').textContent=`Source: ${data.source.method}, commit ${data.source.commit}. ${data.pairs.length} paired runs; results are precomputed Python simulation data, not live telemetry or statistical proof.`;}catch(err){$('experiment-cards').textContent='Benchmark data unavailable: '+err.message;}}
 render();loadBenchmark();
