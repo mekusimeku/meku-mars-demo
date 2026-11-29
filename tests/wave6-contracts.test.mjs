@@ -17,6 +17,7 @@ import {
   MAX_PACKET_BYTES,
   REQUIRED_DECISION_PILLARS,
   REQUIRED_RESERVE_DOMAINS,
+  assertNoRuleZeroKeys,
   buildMarsCoreSchedulePacket,
   buildMarsPowEvidencePacket,
   buildMarsDecisionTraceMatrix,
@@ -68,7 +69,7 @@ test('W6 backward compatibility: prior 3 contracts remain 100% byte-identical an
   }
 });
 
-test('W6-01: core-schedule-packet.json is reproducible, LF-only, < 16 KiB, bound to fixture-seed-7.json, and verifies', async () => {
+test('W6-01: core-schedule-packet.json is reproducible, LF-only, < 16 KiB, bound to fixture-seed-7.json, and verifies with zero Rule Zero exemptions', async () => {
   assert.ok(CORE_BUF.byteLength > 0 && CORE_BUF.byteLength < MAX_PACKET_BYTES);
   assert.equal(CORE_BUF.includes(0x0d), false, 'core-schedule-packet.json uses pure LF');
 
@@ -87,13 +88,13 @@ test('W6-01: core-schedule-packet.json is reproducible, LF-only, < 16 KiB, bound
   assert.equal(CORE_OBJ.liveExecution, false);
   assert.equal(CORE_OBJ.controlsHabitat, false);
   assert.equal(CORE_OBJ.simulated, true);
-  assert.equal(CORE_OBJ.zeroPocket, true);
   assert.equal(CORE_OBJ.unpaidOnly, true);
-  assert.equal(CORE_OBJ.pocketAccessed, false);
+  assert.equal(CORE_OBJ.nonCommercial, true);
   assert.equal(CORE_OBJ.grantsAuthority, false);
   assert.equal(CORE_OBJ.sourceDigest, SEED7_SHA256);
   assert.equal(CORE_OBJ.sourceEvidenceDigest, SEED7_OBJ.evidenceDigest);
 
+  assert.doesNotThrow(() => assertNoRuleZeroKeys(CORE_OBJ, { allowSafeBoundaryBools: false }));
   const { packetDigest, ...body } = CORE_OBJ;
   assert.equal(packetDigest, await sha256Hex(canonical(body)));
   assert.deepEqual(await verifyEvidencePacket(CORE_OBJ, { expectedSourceDigest: SEED7_SHA256 }), {
@@ -115,13 +116,21 @@ test('W6-01 anti-tamper: CORE schedule packet refuses boundary flips, extra keys
     [p => { p.unpaidOnly = false; }, 'CORE_BOUNDARY_VIOLATION'],
     [p => { p.controlsHabitat = true; }, 'BOUNDARY_VIOLATION'],
     [p => { p.simulated = false; }, 'BOUNDARY_VIOLATION'],
-    [p => { p.zeroPocket = false; }, 'RULE_ZERO_FORBIDDEN_KEY'],
-    [p => { p.pocketAccessed = true; }, 'RULE_ZERO_FORBIDDEN_KEY'],
-    [p => { p.grantsAuthority = true; }, 'RULE_ZERO_FORBIDDEN_KEY'],
+    [p => { p.nonCommercial = false; }, 'BOUNDARY_VIOLATION'],
+    [p => { p.grantsAuthority = true; }, 'BOUNDARY_VIOLATION'],
   ]) {
     const bad = clone(CORE_OBJ);
     mutate(bad);
     assert.deepEqual(await verifyEvidencePacket(await reSignPacket(bad)), { ok: false, reason: expectedReason });
+  }
+
+  // Injecting legacy pocket/payment keys into Wave 6 CORE packet MUST fail closed with RULE_ZERO_FORBIDDEN_KEY
+  for (const forbiddenKey of ['pocketAccessed', 'zeroPocket', 'livePayments']) {
+    const injected = { ...clone(CORE_OBJ), [forbiddenKey]: false };
+    assert.deepEqual(await verifyEvidencePacket(await reSignPacket(injected)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_KEY',
+    });
   }
 
   // Extra top-level field & extra scheduleItem field rejected even when re-signed
@@ -143,9 +152,10 @@ test('W6-01 anti-tamper: CORE schedule packet refuses boundary flips, extra keys
     reason: 'SOURCE_DIGEST_MISMATCH',
   });
 
-  // Oversized payload (>= 16 KiB)
+  // Oversized payload (>= 16 KiB pretty-printed)
   const bloated = clone(CORE_OBJ);
-  bloated.scheduleItems[0].dedupKey = 'k'.repeat(17000);
+  bloated.scheduleItems[0].dedupKey = 'k'.repeat(13000);
+  assert.ok(Buffer.byteLength(JSON.stringify(bloated, null, 2) + '\n', 'utf8') >= MAX_PACKET_BYTES);
   assert.deepEqual(await verifyEvidencePacket(await reSignPacket(bloated)), {
     ok: false,
     reason: 'PAYLOAD_TOO_LARGE',
@@ -162,7 +172,7 @@ test('W6-01 anti-tamper: CORE schedule packet refuses boundary flips, extra keys
   );
 });
 
-test('W6-02: pow-evidence-packet.json is reproducible, LF-only, < 16 KiB, bound by exact sourceDigest to fixture-seed-7.json, and verifies', async () => {
+test('W6-02: pow-evidence-packet.json is reproducible, LF-only, < 16 KiB, bound by exact sourceDigest to fixture-seed-7.json, and verifies with zero Rule Zero exemptions', async () => {
   assert.ok(POW_BUF.byteLength > 0 && POW_BUF.byteLength < MAX_PACKET_BYTES);
   assert.equal(POW_BUF.includes(0x0d), false, 'pow-evidence-packet.json uses pure LF');
 
@@ -179,16 +189,15 @@ test('W6-02: pow-evidence-packet.json is reproducible, LF-only, < 16 KiB, bound 
   assert.equal(POW_OBJ.schema, MARS_POW_PACKET_SCHEMA);
   assert.equal(POW_OBJ.targetProtocol, 'meku.pow/1');
   assert.equal(POW_OBJ.unpaidOnly, true);
+  assert.equal(POW_OBJ.nonCommercial, true);
   assert.equal(POW_OBJ.simulated, true);
   assert.equal(POW_OBJ.controlsHabitat, false);
   assert.equal(POW_OBJ.liveWorkOrderDispatched, false);
-  assert.equal(POW_OBJ.zeroPocket, true);
-  assert.equal(POW_OBJ.pocketAccessed, false);
-  assert.equal(POW_OBJ.livePayments, false);
   assert.equal(POW_OBJ.grantsAuthority, false);
   assert.equal(POW_OBJ.sourceDigest, SEED7_SHA256);
   assert.equal(POW_OBJ.sourceEvidenceDigest, SEED7_OBJ.evidenceDigest);
 
+  assert.doesNotThrow(() => assertNoRuleZeroKeys(POW_OBJ, { allowSafeBoundaryBools: false }));
   const { packetDigest, ...body } = POW_OBJ;
   assert.equal(packetDigest, await sha256Hex(canonical(body)));
   assert.deepEqual(await verifyEvidencePacket(POW_OBJ, { expectedSourceDigest: SEED7_SHA256 }), {
@@ -205,7 +214,7 @@ test('W6-02 anti-tamper: POW evidence packet catches liveWorkOrderDispatched fli
     reason: 'POW_BOUNDARY_VIOLATION',
   });
 
-  // Tamper sourceDigest and re-sign -> caught by internal reconstructed summary digest check!
+  // Tamper sourceDigest and re-sign -> caught by internal reconstructed summary digest check
   const badSourceDigest = clone(POW_OBJ);
   badSourceDigest.sourceDigest = 'a'.repeat(64);
   assert.deepEqual(await verifyEvidencePacket(await reSignPacket(badSourceDigest)), {
@@ -226,15 +235,25 @@ test('W6-02 anti-tamper: POW evidence packet catches liveWorkOrderDispatched fli
     reason: 'POW_BOUNDARY_VIOLATION',
   });
 
+  // Legacy pocket/payment keys refused with zero exemptions
+  for (const forbiddenKey of ['pocketAccessed', 'zeroPocket', 'livePayments']) {
+    const injected = { ...clone(POW_OBJ), [forbiddenKey]: false };
+    assert.deepEqual(await verifyEvidencePacket(await reSignPacket(injected)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_KEY',
+    });
+  }
+
   // Build-time sourceDigest mismatch fails closed
   await assert.rejects(
     buildMarsPowEvidencePacket(clone(SEED7_OBJ), { ...CONSENT_OK, sourceDigest: '0'.repeat(64) }),
     /SOURCE_DIGEST_MISMATCH/,
   );
 
-  // Oversized payload (>= 16 KiB)
+  // Oversized payload (>= 16 KiB pretty-printed)
   const bloated = clone(POW_OBJ);
-  bloated.simulationId = 'a'.repeat(17000);
+  bloated.simulationId = 'a'.repeat(14500);
+  assert.ok(Buffer.byteLength(JSON.stringify(bloated, null, 2) + '\n', 'utf8') >= MAX_PACKET_BYTES);
   assert.deepEqual(await verifyEvidencePacket(await reSignPacket(bloated)), {
     ok: false,
     reason: 'PAYLOAD_TOO_LARGE',
@@ -278,12 +297,11 @@ test('W6-03: decision-trace-matrix.json is reproducible, LF-only, < 16 KiB, cove
   assert.equal(MATRIX_OBJ.simulated, true);
   assert.equal(MATRIX_OBJ.controlsHabitat, false);
   assert.equal(MATRIX_OBJ.grantsAuthority, false);
-  assert.equal(MATRIX_OBJ.zeroPocket, true);
   assert.equal(MATRIX_OBJ.unpaidOnly, true);
+  assert.equal(MATRIX_OBJ.nonCommercial, true);
   assert.equal(MATRIX_OBJ.localOnly, true);
   assert.equal(MATRIX_OBJ.liveExecution, false);
   assert.equal(MATRIX_OBJ.liveTelemetry, false);
-  assert.equal(MATRIX_OBJ.pocketAccessed, false);
   assert.deepEqual(MATRIX_OBJ.settlementsCovered, ['ARES', 'HESTIA', 'PROMETHEUS']);
   assert.deepEqual(MATRIX_OBJ.pillarsCovered, [...REQUIRED_DECISION_PILLARS]);
   assert.deepEqual(MATRIX_OBJ.reserveFloorsChecked, [...REQUIRED_RESERVE_DOMAINS]);
@@ -296,6 +314,7 @@ test('W6-03: decision-trace-matrix.json is reproducible, LF-only, < 16 KiB, cove
   assert.equal(MATRIX_OBJ.summary.zeroReserveBreaches, true);
   assert.equal(MATRIX_OBJ.summary.zeroUnverifiedKnowledgeAccepted, true);
 
+  assert.doesNotThrow(() => assertNoRuleZeroKeys(MATRIX_OBJ, { allowSafeBoundaryBools: false }));
   for (const c of MATRIX_OBJ.cases) {
     assert.equal(c.traceDigest, await sha256Hex(canonical(c.events)));
   }
@@ -311,7 +330,7 @@ test('W6-03: decision-trace-matrix.json is reproducible, LF-only, < 16 KiB, cove
   });
 });
 
-test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, reserve, knowledge, approval, coverage, boundary, BigInt, and size tampering', async () => {
+test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, reserve, knowledge, approval, coverage, boundary, BigInt, and pretty-size tampering', async () => {
   // Unsigned tamper -> DIGEST_MISMATCH
   const unsignedTamper = clone(MATRIX_OBJ);
   unsignedTamper.cases[0].caseId = 'tampered-case-id';
@@ -342,6 +361,20 @@ test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, re
     reason: 'KNOWLEDGE_SAFETY_VIOLATION',
   });
 
+  // V-W6-MARS LOW-3: tight messageStatus / packageStatusInitial enum & pairing enforcement
+  const badMsgStatus = clone(MATRIX_OBJ);
+  badMsgStatus.cases[6].knowledgeCheck.messageStatus = 'queued';
+  assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(badMsgStatus)), {
+    ok: false,
+    reason: 'MATRIX_BOUNDARY_VIOLATION',
+  });
+  const mismatchedVerifiedStatus = clone(MATRIX_OBJ);
+  mismatchedVerifiedStatus.cases[7].knowledgeCheck.messageStatus = 'rejected';
+  assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(mismatchedVerifiedStatus)), {
+    ok: false,
+    reason: 'KNOWLEDGE_SAFETY_VIOLATION',
+  });
+
   // Forged completed case without required dual role approval + re-sign -> APPROVAL_GATE_VIOLATION
   const unapprovedComplete = clone(MATRIX_OBJ);
   unapprovedComplete.cases[2].humanDecisions = [unapprovedComplete.cases[2].humanDecisions[0]];
@@ -362,6 +395,14 @@ test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, re
     reason: 'MATRIX_COVERAGE_INCOMPLETE',
   });
 
+  // V-W6-MARS LOW-1: comma-spoofed array equality MUST fail closed
+  const commaSpoof = clone(MATRIX_OBJ);
+  commaSpoof.settlementsCovered = ['ARES,HESTIA', 'PROMETHEUS'];
+  assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(commaSpoof)), {
+    ok: false,
+    reason: 'MATRIX_COVERAGE_INCOMPLETE',
+  });
+
   // Summary count mismatch + re-sign -> MATRIX_INCONSISTENT
   const badSummary = clone(MATRIX_OBJ);
   badSummary.summary.totalCases = 99;
@@ -374,13 +415,21 @@ test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, re
   for (const [mutate, reason] of [
     [m => { m.controlsHabitat = true; }, 'BOUNDARY_VIOLATION'],
     [m => { m.simulated = false; }, 'BOUNDARY_VIOLATION'],
-    [m => { m.grantsAuthority = true; }, 'RULE_ZERO_FORBIDDEN_KEY'],
-    [m => { m.zeroPocket = false; }, 'RULE_ZERO_FORBIDDEN_KEY'],
-    [m => { m.pocketAccessed = true; }, 'RULE_ZERO_FORBIDDEN_KEY'],
+    [m => { m.grantsAuthority = true; }, 'BOUNDARY_VIOLATION'],
+    [m => { m.nonCommercial = false; }, 'BOUNDARY_VIOLATION'],
   ]) {
     const bad = clone(MATRIX_OBJ);
     mutate(bad);
     assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(bad)), { ok: false, reason });
+  }
+
+  // Legacy pocket/payment keys refused with zero exemptions
+  for (const forbiddenKey of ['pocketAccessed', 'zeroPocket', 'livePayments']) {
+    const injected = { ...clone(MATRIX_OBJ), [forbiddenKey]: false };
+    assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(injected)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_KEY',
+    });
   }
 
   // Extra top-level field + re-sign -> MATRIX_BOUNDARY_VIOLATION
@@ -400,13 +449,140 @@ test('W6-03 anti-tamper: verifyMarsDecisionTraceMatrix catches digest, trace, re
     reason: 'INVALID_PACKET',
   });
 
-  // Oversize (>= 16 KiB)
-  const bloated = clone(MATRIX_OBJ);
-  bloated.cases[0].caseId = 'c'.repeat(17000);
-  assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(bloated)), {
+  // V-W6-MARS LOW-3: pretty-printed size >= 16384 refused even when compact JSON < 16384
+  const prettyBloat = clone(MATRIX_OBJ);
+  prettyBloat.cases[0].caseId = 'c'.repeat(2500);
+  const compactBytes = Buffer.byteLength(JSON.stringify(prettyBloat), 'utf8');
+  const prettyBytes = Buffer.byteLength(JSON.stringify(prettyBloat, null, 2) + '\n', 'utf8');
+  assert.ok(compactBytes < MAX_PACKET_BYTES && prettyBytes >= MAX_PACKET_BYTES);
+  assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(prettyBloat)), {
     ok: false,
     reason: 'PAYLOAD_TOO_LARGE',
   });
+});
+
+test('V-W6-MARS MEDIUM-1: parked-trio tokens (hydra, arrival, word-bounded eon) fail closed across options, packet inputs, and verifiers without benign false positives', async () => {
+  const parkedVectors = ['hYdra', 'h\u200Bydra', 'a r r i v a l', 'e\u0301on', 'EONCore', 'hydraBridge', 'arrivalGate'];
+  for (const vec of parkedVectors) {
+    // Options key & value across all 3 builders
+    await assert.rejects(buildMarsCoreSchedulePacket(clone(SEED7_OBJ), { ...CONSENT_OK, [vec]: 'x' }), /RULE_ZERO_FORBIDDEN_KEY/);
+    await assert.rejects(buildMarsPowEvidencePacket(clone(SEED7_OBJ), { ...CONSENT_OK, [vec]: 'x' }), /RULE_ZERO_FORBIDDEN_KEY/);
+    await assert.rejects(buildMarsDecisionTraceMatrix({ ...CONSENT_OK, [vec]: 'x' }), /RULE_ZERO_FORBIDDEN_KEY/);
+
+    await assert.rejects(
+      buildMarsCoreSchedulePacket(clone(SEED7_OBJ), { ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+    );
+    await assert.rejects(
+      buildMarsPowEvidencePacket(clone(SEED7_OBJ), { ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+    );
+    await assert.rejects(
+      buildMarsDecisionTraceMatrix({ ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+    );
+
+    // Packet input event.kind with valid recomputed evidenceDigest -> rejected by POW & CORE builders
+    const poisonedSummary = clone(SEED7_OBJ);
+    poisonedSummary.events[0].kind = vec;
+    poisonedSummary.evidenceDigest = await sha256Hex(canonical(poisonedSummary.events));
+    await assert.rejects(buildMarsCoreSchedulePacket(poisonedSummary, CONSENT_OK), /RULE_ZERO_FORBIDDEN_VALUE/);
+    await assert.rejects(buildMarsPowEvidencePacket(poisonedSummary, CONSENT_OK), /RULE_ZERO_FORBIDDEN_VALUE/);
+
+    // Re-signed verifier rejection across CORE, POW, and Decision Matrix
+    const coreBad = clone(CORE_OBJ);
+    coreBad.scheduleItems[2].eventKind = vec;
+    assert.deepEqual(await verifyEvidencePacket(await reSignPacket(coreBad)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_VALUE',
+    });
+
+    const powBad = clone(POW_OBJ);
+    powBad.events[0].kind = vec;
+    assert.deepEqual(await verifyEvidencePacket(await reSignPacket(powBad)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_VALUE',
+    });
+
+    const matBad = clone(MATRIX_OBJ);
+    matBad.cases[0].events[0].kind = vec;
+    assert.deepEqual(await verifyMarsDecisionTraceMatrix(await reSignMatrix(matBad)), {
+      ok: false,
+      reason: 'RULE_ZERO_FORBIDDEN_VALUE',
+    });
+  }
+
+  // Benign substrings containing 'eon' MUST NOT false-positive (word-bounded)
+  const benignOpts = { ...CONSENT_OK, surgeon: 'ok', dungeonNote: 'surgeon and dungeon and neon are benign' };
+  assert.equal((await verifyEvidencePacket(await buildMarsCoreSchedulePacket(clone(SEED7_OBJ), benignOpts))).ok, true);
+  assert.equal((await verifyEvidencePacket(await buildMarsPowEvidencePacket(clone(SEED7_OBJ), benignOpts))).ok, true);
+  assert.equal((await verifyMarsDecisionTraceMatrix(await buildMarsDecisionTraceMatrix(benignOpts))).ok, true);
+});
+
+test('V-W6-MARS MEDIUM-2: all 3 new Wave 6 JSON contracts contain ZERO pocket/payment tokens and pass strict assertNoRuleZeroKeys with zero exemptions', () => {
+  for (const [name, raw, obj] of [
+    ['core-schedule-packet.json', CORE_RAW, CORE_OBJ],
+    ['pow-evidence-packet.json', POW_RAW, POW_OBJ],
+    ['decision-trace-matrix.json', MATRIX_RAW, MATRIX_OBJ],
+  ]) {
+    assert.doesNotMatch(raw, /pocket|payment/i, `${name} must contain zero pocket/payment substrings`);
+    assert.doesNotThrow(
+      () => assertNoRuleZeroKeys(obj, { allowSafeBoundaryBools: false }),
+      `${name} must pass assertNoRuleZeroKeys with allowSafeBoundaryBools: false`,
+    );
+  }
+});
+
+test('V-W6-MARS LOW-2: snake_case STOP & escalation option flags fail closed across all builders', async () => {
+  // snake_case STOP supremacy (with consent true AND false)
+  for (const stopOpts of [
+    { consentGranted: true, human_stop_active: true },
+    { consentGranted: false, human_stop_active: true },
+  ]) {
+    await assert.rejects(buildMarsCoreSchedulePacket(clone(SEED7_OBJ), stopOpts), /HUMAN_STOP_ACTIVE/);
+    await assert.rejects(buildMarsPowEvidencePacket(clone(SEED7_OBJ), stopOpts), /HUMAN_STOP_ACTIVE/);
+    await assert.rejects(buildMarsDecisionTraceMatrix(stopOpts), /HUMAN_STOP_ACTIVE/);
+  }
+  await assert.rejects(
+    buildMarsDecisionTraceMatrix({ consentGranted: true, human_stop_active: 'yes' }),
+    /INVALID_STOP_FLAG/,
+  );
+
+  // snake_case and camelCase escalation flags refused
+  for (const badEscalation of [
+    { ...CONSENT_OK, grants_authority: true },
+    { ...CONSENT_OK, grantsAuthority: true },
+    { ...CONSENT_OK, live_execution: true },
+    { ...CONSENT_OK, liveExecution: true },
+    { ...CONSENT_OK, controls_habitat: true },
+    { ...CONSENT_OK, controlsHabitat: true },
+    { ...CONSENT_OK, live_telemetry: true },
+    { ...CONSENT_OK, liveTelemetry: true },
+    { ...CONSENT_OK, unpaid_only: false },
+    { ...CONSENT_OK, unpaidOnly: false },
+    { ...CONSENT_OK, live_work_order_dispatched: true },
+    { ...CONSENT_OK, liveWorkOrderDispatched: true },
+    { ...CONSENT_OK, non_commercial: false },
+  ]) {
+    await assert.rejects(buildMarsCoreSchedulePacket(clone(SEED7_OBJ), badEscalation), /BOUNDARY_ESCALATION_REFUSED/);
+    await assert.rejects(buildMarsPowEvidencePacket(clone(SEED7_OBJ), badEscalation), /BOUNDARY_ESCALATION_REFUSED/);
+    await assert.rejects(buildMarsDecisionTraceMatrix(badEscalation), /BOUNDARY_ESCALATION_REFUSED/);
+  }
+});
+
+test('V-W6-MARS LOW-3: fixed-width acronym lookbehind catches JWTHeader/IBANNumber/CVVCode cleanly with O(N) < 25 ms ReDoS bound', async () => {
+  for (const acronymVec of ['JWTHeader', 'IBANNumber', 'CVVCode', 'myJWTHeader']) {
+    assert.throws(() => assertNoRuleZeroKeys({ [acronymVec]: 'ok' }, { allowSafeBoundaryBools: false }), /RULE_ZERO_FORBIDDEN_KEY/);
+    assert.throws(() => assertNoRuleZeroKeys({ note: acronymVec }, { allowSafeBoundaryBools: false }), /RULE_ZERO_FORBIDDEN_VALUE/);
+  }
+
+  // Warm up JIT once, then verify strictly < 25 ms on "A".repeat(32000) + "!"
+  assertNoRuleZeroKeys({ note: 'A'.repeat(1000) + '!' }, { allowSafeBoundaryBools: false });
+  const redosPayload = 'A'.repeat(32000) + '!';
+  const t0 = performance.now();
+  assertNoRuleZeroKeys({ note: redosPayload }, { allowSafeBoundaryBools: false });
+  const elapsedMs = performance.now() - t0;
+  assert.ok(elapsedMs < 25, `expected O(N) screening < 25ms on 32k uppercase run, took ${elapsedMs.toFixed(2)}ms`);
 });
 
 test('W6-03 STOP supremacy, consent gating, prototype locks, option checks, and NFKD Rule Zero screening', async () => {
@@ -503,7 +679,7 @@ test('W6 UI links, badges, decision-matrix option, zero inline handlers, and mob
   assert.match(css, /\.contract-badges\{[^}]*flex-wrap:wrap[^}]*max-width:100%[^}]*min-width:0/);
   assert.match(css, /\.contract-badges \.pill\{[^}]*max-width:100%[^}]*white-space:normal[^}]*overflow-wrap:anywhere/);
 
-  // Zero secrets or PII in all 3 new JSON contracts
+  // Zero secrets, PII, or forbidden tokens in all 3 new JSON contracts
   for (const [name, raw] of [
     ['core-schedule-packet.json', CORE_RAW],
     ['pow-evidence-packet.json', POW_RAW],
@@ -516,7 +692,7 @@ test('W6 UI links, badges, decision-matrix option, zero inline handlers, and mob
     );
     assert.doesNotMatch(
       raw,
-      /\b(?:solana|privy|phantom|usdc|x402|stripe|escrow|checkout|refund|entitlement|payout|wallet|hydra|arrival|eon)\b/i,
+      /\b(?:pocket|payment|solana|privy|phantom|usdc|x402|stripe|escrow|checkout|refund|entitlement|payout|wallet|hydra|arrival|eon)\b/i,
       `${name} must contain zero forbidden Rule Zero / parked-trio words`,
     );
   }

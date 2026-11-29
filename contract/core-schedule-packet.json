@@ -17,8 +17,7 @@
   "liveTelemetry": false,
   "controlsHabitat": false,
   "unpaidOnly": true,
-  "zeroPocket": true,
-  "pocketAccessed": false,
+  "nonCommercial": true,
   "grantsAuthority": false,
   "consentGranted": true,
   "humanStopActive": false,
@@ -148,5 +147,5 @@
       "requiresHumanApproval": true
     }
   ],
-  "packetDigest": "84d4a0b2b29e4c5d073c066cf54b7c3241c1dc04cbeef92b0b1d3379d628cf5a"
+  "packetDigest": "a1728651d61a79826a4e3fafdedee3f25378979b5781997dc64388b66c3daccf"
 }

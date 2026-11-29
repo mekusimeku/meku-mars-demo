@@ -66,7 +66,7 @@ async function exportSummary(){
       if(format==='pow'){
         exported=await buildMarsPowEvidencePacket(doc,{consentGranted,humanStopActive:false});
         if(seq!==summarySeq)return;
-        summaryLine=`Exported ${exported.schema} · step ${exported.step} · unpaidOnly: true · pocketAccessed: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+        summaryLine=`Exported ${exported.schema} · step ${exported.step} · unpaidOnly: true · nonCommercial: true · liveWorkOrderDispatched: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
       }else if(format==='core'){
         exported=await buildMarsCoreSchedulePacket(doc,{consentGranted,humanStopActive:false});
         if(seq!==summarySeq)return;

@@ -13,12 +13,10 @@
   "syntheticOnly": true,
   "dataClass": "public-synthetic",
   "unpaidOnly": true,
-  "zeroPocket": true,
+  "nonCommercial": true,
   "liveTelemetry": false,
   "controlsHabitat": false,
   "liveWorkOrderDispatched": false,
-  "pocketAccessed": false,
-  "livePayments": false,
   "grantsAuthority": false,
   "consentGranted": true,
   "humanStopActive": false,
@@ -125,5 +123,5 @@
       "kind": "external simulated loss"
     }
   ],
-  "packetDigest": "8080edccd7ac31348920e4f1db596dd0f880d1447005305b7fb1d94928521414"
+  "packetDigest": "f6cb5d6e963dfdc19fe270bd6446a221bbcbefbc80567a07561173b5edc2f9cd"
 }

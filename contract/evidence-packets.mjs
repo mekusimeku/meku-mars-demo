@@ -225,12 +225,11 @@ const POW_PACKET_KEYS = [
   'generatedAt',
   'grantsAuthority',
   'humanStopActive',
-  'livePayments',
   'liveTelemetry',
   'liveWorkOrderDispatched',
   'modelVersion',
+  'nonCommercial',
   'packetDigest',
-  'pocketAccessed',
   'schema',
   'seed',
   'settlements',
@@ -245,7 +244,6 @@ const POW_PACKET_KEYS = [
   'syntheticOnly',
   'targetProtocol',
   'unpaidOnly',
-  'zeroPocket',
 ];
 
 const CORE_PACKET_KEYS = [
@@ -261,8 +259,8 @@ const CORE_PACKET_KEYS = [
   'localOnly',
   'maxScheduleItems',
   'modelVersion',
+  'nonCommercial',
   'packetDigest',
-  'pocketAccessed',
   'scheduleItems',
   'schema',
   'seed',
@@ -277,7 +275,6 @@ const CORE_PACKET_KEYS = [
   'syntheticOnly',
   'targetLab',
   'unpaidOnly',
-  'zeroPocket',
 ];
 
 const CORE_SETTLEMENT_ITEM_KEYS = [
@@ -318,8 +315,8 @@ const DECISION_MATRIX_KEYS = [
   'localOnly',
   'matrixDigest',
   'modelVersion',
+  'nonCommercial',
   'pillarsCovered',
-  'pocketAccessed',
   'reserveFloorsChecked',
   'schema',
   'seed',
@@ -330,7 +327,6 @@ const DECISION_MATRIX_KEYS = [
   'summary',
   'syntheticOnly',
   'unpaidOnly',
-  'zeroPocket',
 ];
 
 const DECISION_SUMMARY_KEYS = [
@@ -408,6 +404,9 @@ const ALLOWED_DECISION_SCENARIOS = new Set([
   'duplicate',
   'oxygen',
 ]);
+const ALLOWED_KNOWLEDGE_MESSAGE_STATUSES = new Set(['delivered', 'rejected']);
+const ALLOWED_KNOWLEDGE_INITIAL_STATUSES = new Set(['quarantined', 'rejected']);
+const ALLOWED_KNOWLEDGE_VERIFICATIONS = new Set(['prediction only', 'verified simulated outcome']);
 
 const RE_HEX40 = /^[0-9a-f]{40}$/;
 const RE_HEX64 = /^[0-9a-f]{64}$/;
@@ -473,6 +472,9 @@ const RULE_ZERO_TOKENS = [
   'spend_usd',
   'cost_usd',
   'divine',
+  'hydra',
+  'arrival',
+  'eon',
 ];
 
 const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
@@ -521,6 +523,8 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'spend_usd',
   'cost_usd',
   'divine',
+  'hydra',
+  'arrival',
 ];
 
 const RULE_ZERO_COMPACT_TOKENS = [
@@ -571,12 +575,14 @@ const RULE_ZERO_COMPACT_TOKENS = [
   'spendusd',
   'costusd',
   'divine',
+  'hydra',
+  'arrival',
 ];
 
 const RE_SECRET_VALUE =
   /(?:meku_[A-Za-z0-9_-]{6,}|sk_live_[A-Za-z0-9]+|pk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{10,})/;
 
-// Exact plain-ASCII boundary boolean keys allowed only during packet verification
+// Exact plain-ASCII boundary boolean keys allowed only when verifying legacy Wave 4 packets
 // with their exact safe values (prevents invisible-char spoofing of safe keys).
 const SAFE_BOUNDARY_EXACT_KEYS = {
   pocketAccessed: false,
@@ -588,6 +594,19 @@ const SAFE_BOUNDARY_EXACT_KEYS = {
   grantsAuthority: false,
   grants_authority: false,
 };
+
+const ESCALATION_OPT_SAFE_VALUES = Object.freeze({
+  grants_authority: false,
+  live_execution: false,
+  controls_habitat: false,
+  live_telemetry: false,
+  live_work_order_dispatched: false,
+  unpaid_only: true,
+  local_only: true,
+  simulated: true,
+  synthetic_only: true,
+  non_commercial: true,
+});
 
 function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
@@ -607,6 +626,24 @@ function safeJsonByteLength(value) {
   }
 }
 
+function safePrettyJsonByteLength(value) {
+  try {
+    const json = JSON.stringify(value, null, 2);
+    if (typeof json !== 'string') return null;
+    return utf8ByteLength(json + '\n');
+  } catch (_err) {
+    return null;
+  }
+}
+
+function arraysEqualExact(actual, expected) {
+  return (
+    Array.isArray(actual) &&
+    actual.length === expected.length &&
+    actual.every((v, i) => v === expected[i])
+  );
+}
+
 function foldUnicode(text) {
   return String(text).normalize('NFKD').replace(RE_INVISIBLE_AND_MARKS, '');
 }
@@ -622,6 +659,7 @@ function trimUnderscores(str) {
 function normalizeKey(key) {
   return trimUnderscores(
     foldUnicode(key)
+      .replace(/(?<=[A-Z])([A-Z][a-z])/g, '_$1')
       .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_'),
@@ -646,7 +684,7 @@ function keysEqual(obj, expectedKeys) {
   if (!isPlainObject(obj)) return false;
   const own = Object.getOwnPropertyNames(obj);
   if (own.length !== expectedKeys.length || Object.getOwnPropertySymbols(obj).length > 0) return false;
-  return own.sort().join(',') === [...expectedKeys].sort().join(',');
+  return arraysEqualExact([...own].sort(), [...expectedKeys].sort());
 }
 
 function nonNegSafeInt(value) {
@@ -702,7 +740,7 @@ function screenStringForRuleZero(text, kindLabel = 'value') {
   }
 }
 
-function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0 } = {}) {
+export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0 } = {}) {
   if (depth > MAX_JSON_DEPTH) {
     throw Error('CONTRACT_VIOLATION: Input nesting exceeded safety depth.');
   }
@@ -748,29 +786,6 @@ function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0
       continue;
     }
 
-    const norm = normalizeKey(key);
-    const flat = normalizeFlat(key);
-    const paddedNorm = `_${norm}_`;
-    const paddedFlat = `_${flat}_`;
-    for (const token of RULE_ZERO_TOKENS) {
-      if (
-        norm === token ||
-        flat === token ||
-        paddedNorm.includes(`_${token}_`) ||
-        paddedFlat.includes(`_${token}_`) ||
-        norm.includes(token) ||
-        flat.includes(token)
-      ) {
-        throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
-      }
-    }
-    const compact = flat.replace(/_/g, '');
-    for (const token of RULE_ZERO_COMPACT_TOKENS) {
-      if (compact.includes(token)) {
-        throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
-      }
-    }
-
     screenStringForRuleZero(key, 'key');
     assertNoRuleZeroKeys(item, { allowSafeBoundaryBools, depth: depth + 1 });
   }
@@ -783,14 +798,27 @@ function assertControlGates(options) {
   const opts = options ?? {};
   assertNoRuleZeroKeys(opts, { allowSafeBoundaryBools: false });
 
-  // STOP supremacy: checked first, reading ONLY own properties.
-  const hasStop = hasOwn(opts, 'humanStopActive');
-  if (hasStop && typeof opts.humanStopActive !== 'boolean') {
-    throw Error('INVALID_STOP_FLAG: humanStopActive must be a boolean.');
+  // STOP supremacy: checked first across BOTH camelCase and snake_case own properties.
+  for (const key of Object.getOwnPropertyNames(opts)) {
+    if (normalizeKey(key) === 'human_stop_active') {
+      const val = opts[key];
+      if (typeof val !== 'boolean') {
+        throw Error('INVALID_STOP_FLAG: humanStopActive must be a boolean.');
+      }
+      if (val === true) {
+        throw Error('HUMAN_STOP_ACTIVE: Export refused while human STOP is active.');
+      }
+    }
   }
-  if (hasStop && opts.humanStopActive === true) {
-    throw Error('HUMAN_STOP_ACTIVE: Export refused while human STOP is active.');
+
+  // Reject any camelCase or snake_case escalation/boundary-override option flags.
+  for (const key of Object.getOwnPropertyNames(opts)) {
+    const norm = normalizeKey(key);
+    if (hasOwn(ESCALATION_OPT_SAFE_VALUES, norm) && opts[key] !== ESCALATION_OPT_SAFE_VALUES[norm]) {
+      throw Error(`BOUNDARY_ESCALATION_REFUSED: Option '${key}' cannot override safety boundary.`);
+    }
   }
+
   if (!hasOwn(opts, 'consentGranted') || opts.consentGranted !== true) {
     throw Error('CONSENT_REQUIRED: Explicit human consent (consentGranted: true) is required.');
   }
@@ -998,12 +1026,10 @@ export async function buildMarsPowEvidencePacket(simSummary, options = {}) {
     syntheticOnly: true,
     dataClass: 'public-synthetic',
     unpaidOnly: true,
-    zeroPocket: true,
+    nonCommercial: true,
     liveTelemetry: false,
     controlsHabitat: false,
     liveWorkOrderDispatched: false,
-    pocketAccessed: false,
-    livePayments: false,
     grantsAuthority: false,
     consentGranted: true,
     humanStopActive: false,
@@ -1108,8 +1134,7 @@ export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
     liveTelemetry: false,
     controlsHabitat: false,
     unpaidOnly: true,
-    zeroPocket: true,
-    pocketAccessed: false,
+    nonCommercial: true,
     grantsAuthority: false,
     consentGranted: true,
     humanStopActive: false,
@@ -2397,8 +2422,7 @@ export async function buildMarsDecisionTraceMatrix(options = {}) {
     liveTelemetry: false,
     controlsHabitat: false,
     unpaidOnly: true,
-    zeroPocket: true,
-    pocketAccessed: false,
+    nonCommercial: true,
     grantsAuthority: false,
     consentGranted: true,
     humanStopActive: false,
@@ -2425,7 +2449,7 @@ export async function buildMarsDecisionTraceMatrix(options = {}) {
 export async function verifyMarsDecisionTraceMatrix(matrix) {
   if (!isPlainObject(matrix)) return { ok: false, reason: 'INVALID_PACKET' };
   try {
-    assertNoRuleZeroKeys(matrix, { allowSafeBoundaryBools: true });
+    assertNoRuleZeroKeys(matrix, { allowSafeBoundaryBools: false });
   } catch (err) {
     const code = String(err?.message || '').split(':', 1)[0];
     return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
@@ -2437,7 +2461,7 @@ export async function verifyMarsDecisionTraceMatrix(matrix) {
   if (!keysEqual(matrix, DECISION_MATRIX_KEYS)) {
     return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
   }
-  const serializedBytes = safeJsonByteLength(matrix);
+  const serializedBytes = safePrettyJsonByteLength(matrix);
   if (serializedBytes === null) {
     return { ok: false, reason: 'INVALID_PACKET' };
   }
@@ -2462,8 +2486,7 @@ export async function verifyMarsDecisionTraceMatrix(matrix) {
     matrix.liveTelemetry !== false ||
     matrix.controlsHabitat !== false ||
     matrix.unpaidOnly !== true ||
-    matrix.zeroPocket !== true ||
-    matrix.pocketAccessed !== false ||
+    matrix.nonCommercial !== true ||
     matrix.grantsAuthority !== false ||
     matrix.consentGranted !== true ||
     matrix.humanStopActive !== false
@@ -2472,12 +2495,9 @@ export async function verifyMarsDecisionTraceMatrix(matrix) {
   }
 
   if (
-    !Array.isArray(matrix.settlementsCovered) ||
-    matrix.settlementsCovered.join(',') !== SETTLEMENT_ORDER.join(',') ||
-    !Array.isArray(matrix.pillarsCovered) ||
-    matrix.pillarsCovered.join(',') !== REQUIRED_DECISION_PILLARS.join(',') ||
-    !Array.isArray(matrix.reserveFloorsChecked) ||
-    matrix.reserveFloorsChecked.join(',') !== REQUIRED_RESERVE_DOMAINS.join(',')
+    !arraysEqualExact(matrix.settlementsCovered, SETTLEMENT_ORDER) ||
+    !arraysEqualExact(matrix.pillarsCovered, REQUIRED_DECISION_PILLARS) ||
+    !arraysEqualExact(matrix.reserveFloorsChecked, REQUIRED_RESERVE_DOMAINS)
   ) {
     return { ok: false, reason: 'MATRIX_COVERAGE_INCOMPLETE' };
   }
@@ -2595,11 +2615,9 @@ export async function verifyMarsDecisionTraceMatrix(matrix) {
         typeof kc.topic !== 'string' ||
         kc.topic.length === 0 ||
         kc.topic.length > 40 ||
-        typeof kc.verification !== 'string' ||
-        kc.verification.length === 0 ||
-        kc.verification.length > 40 ||
-        typeof kc.messageStatus !== 'string' ||
-        typeof kc.packageStatusInitial !== 'string' ||
+        !ALLOWED_KNOWLEDGE_VERIFICATIONS.has(kc.verification) ||
+        !ALLOWED_KNOWLEDGE_MESSAGE_STATUSES.has(kc.messageStatus) ||
+        !ALLOWED_KNOWLEDGE_INITIAL_STATUSES.has(kc.packageStatusInitial) ||
         typeof kc.packageStatusFinal !== 'string' ||
         !nonNegSafeInt(kc.acceptedCount) ||
         typeof kc.duplicateRejected !== 'boolean'
@@ -2610,7 +2628,9 @@ export async function verifyMarsDecisionTraceMatrix(matrix) {
         kc.acceptedCount !== 0 ||
         kc.packageStatusFinal !== 'rejected' ||
         (kc.verification === 'prediction only' &&
-          (kc.messageStatus !== 'rejected' || kc.packageStatusInitial !== 'rejected'))
+          (kc.messageStatus !== 'rejected' || kc.packageStatusInitial !== 'rejected')) ||
+        (kc.verification === 'verified simulated outcome' &&
+          (kc.messageStatus !== 'delivered' || kc.packageStatusInitial !== 'quarantined'))
       ) {
         return { ok: false, reason: 'KNOWLEDGE_SAFETY_VIOLATION' };
       }
@@ -2790,7 +2810,7 @@ export async function verifyEvidencePacket(packet, options = {}) {
     return verifyMarsDecisionTraceMatrix(packet);
   }
   try {
-    assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: true });
+    assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: false });
   } catch (err) {
     const code = String(err?.message || '').split(':', 1)[0];
     return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
@@ -2799,7 +2819,7 @@ export async function verifyEvidencePacket(packet, options = {}) {
   const isPow = packet.schema === MARS_POW_PACKET_SCHEMA;
   const isCore = packet.schema === MARS_CORE_PACKET_SCHEMA;
   if (!isPow && !isCore) return { ok: false, reason: 'UNKNOWN_SCHEMA' };
-  const serializedBytes = safeJsonByteLength(packet);
+  const serializedBytes = safePrettyJsonByteLength(packet);
   if (serializedBytes === null) return { ok: false, reason: 'INVALID_PACKET' };
   if (serializedBytes >= MAX_PACKET_BYTES) return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
 
@@ -2832,8 +2852,7 @@ export async function verifyEvidencePacket(packet, options = {}) {
     packet.dataClass !== 'public-synthetic' ||
     packet.liveTelemetry !== false ||
     packet.controlsHabitat !== false ||
-    packet.zeroPocket !== true ||
-    packet.pocketAccessed !== false ||
+    packet.nonCommercial !== true ||
     packet.grantsAuthority !== false ||
     packet.consentGranted !== true ||
     packet.humanStopActive !== false
@@ -2848,7 +2867,6 @@ export async function verifyEvidencePacket(packet, options = {}) {
     if (
       packet.targetProtocol !== 'meku.pow/1' ||
       packet.unpaidOnly !== true ||
-      packet.livePayments !== false ||
       packet.liveWorkOrderDispatched !== false
     ) {
       return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
