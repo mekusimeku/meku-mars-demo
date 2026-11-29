@@ -3,6 +3,7 @@ import { publicSummary } from './summary.mjs';
 import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket, buildMarsAdversarialBundle, buildMarsBenchmarkSummaryPacket, buildMarsDecisionTraceMatrix } from './contract/evidence-packets.mjs';
 import { buildMarsMyceliumSporePacket, buildMarsNeuraCalibrationBundle } from './contract/wave8-contracts.mjs';
 import { buildMarsBlackoutReplayPacket, buildMarsHumanIntentRecommendationPacket } from './contract/wave9-contracts.mjs';
+import { buildMarsColonyResourceConservationPacket, buildMarsSeedRobustnessInvariantsPacket } from './contract/wave10-contracts.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
@@ -35,7 +36,7 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     let exported,summaryLine;
     if(format==='adversarial'){
@@ -93,6 +94,23 @@ async function exportSummary(){
       exported=await buildMarsHumanIntentRecommendationPacket({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
       if(seq!==summarySeq)return;
       summaryLine=`Exported ${exported.schemaVersion} · ${exported.recommendationTraces.length} advisory traces · advisoryOnly: true · humanOverrideRequired: true · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='colony-conservation'){
+      exported=await buildMarsColonyResourceConservationPacket({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.colonyResourceCatalog.length} resources · ${exported.conservationTraces.length} conservation traces · nonCommercial: true · readonlyContract: true · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='seed-robustness'){
+      let raw=benchmarkRawText;
+      if(!raw){
+        const res=await fetch('./data/python-benchmark.json');
+        if(seq!==summarySeq)return;
+        if(!res.ok)throw Error(`Benchmark file HTTP ${res.status}`);
+        raw=await res.text();
+        if(seq!==summarySeq)return;
+        benchmarkRawText=raw;
+      }
+      exported=await buildMarsSeedRobustnessInvariantsPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString()});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.summary.totalPairsEvaluated} pairs · ${exported.prngDeterminism.seedCount} seeds · nonCommercial: true · readonlyContract: true · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
     }else{
       const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
       if(seq!==summarySeq)return;

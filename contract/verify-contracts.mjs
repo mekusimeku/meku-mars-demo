@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 10 static JSON contracts under contract/.
+// Read-only verifier CLI for all 12 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -15,6 +15,8 @@ import { makeMyceliumSporePacket } from './make-mycelium-spore-packet.mjs';
 import { makeNeuraCalibrationBundle } from './make-neura-calibration-bundle.mjs';
 import { makeBlackoutReplayPacket } from './make-blackout-replay-packet.mjs';
 import { makeHumanIntentRecommendationPacket } from './make-human-intent-recommendation-packet.mjs';
+import { makeColonyResourceConservationPacket } from './make-colony-resource-conservation-packet.mjs';
+import { makeSeedRobustnessInvariantsPacket } from './make-seed-robustness-invariants-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -30,6 +32,10 @@ import {
   verifyMarsBlackoutReplayPacket,
   verifyMarsHumanIntentRecommendationPacket,
 } from './wave9-contracts.mjs';
+import {
+  verifyMarsColonyResourceConservationPacket,
+  verifyMarsSeedRobustnessInvariantsPacket,
+} from './wave10-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -63,6 +69,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'neura-calibration-bundle.json': {
     bytes: 9771,
     sha256: '564cca7e1d4d25c7e8a350296d26f1d2eefa80dbb4f8602098355bde70f80e6b',
+  },
+  'blackout-replay-packet.json': {
+    bytes: 9523,
+    sha256: '70b495bf359e749a005502d844ff5e4cb596d3f4765388735aa0939819464ddb',
+  },
+  'human-intent-recommendation-packet.json': {
+    bytes: 12126,
+    sha256: 'b7e3c23fa63d2d4dfbee4b49a7d8a3b79069b3129fb6dec04187295c33537ebf',
   },
 });
 
@@ -145,6 +159,23 @@ export async function verifyAllContracts() {
       verify: async doc =>
         verifyMarsHumanIntentRecommendationPacket(doc, {
           expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'colony-resource-conservation-packet.json',
+      generate: makeColonyResourceConservationPacket,
+      verify: async doc =>
+        verifyMarsColonyResourceConservationPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'seed-robustness-invariants-packet.json',
+      generate: makeSeedRobustnessInvariantsPacket,
+      verify: async doc =>
+        verifyMarsSeedRobustnessInvariantsPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
         }),
     },
   ];

@@ -1,0 +1,514 @@
+{
+  "colonyResourceCatalog": [
+    {
+      "colonyInitialTotal": 90,
+      "colonyReserveFloorTotal": 15,
+      "habitatInitialStocks": {
+        "ARES": 30,
+        "HESTIA": 30,
+        "PROMETHEUS": 30
+      },
+      "initialMarginPerHabitat": 25,
+      "initialPerHabitat": 30,
+      "reserveFloorPerHabitat": 5,
+      "resource": "battery",
+      "unit": "kWh"
+    },
+    {
+      "colonyInitialTotal": 150,
+      "colonyReserveFloorTotal": 30,
+      "habitatInitialStocks": {
+        "ARES": 50,
+        "HESTIA": 50,
+        "PROMETHEUS": 50
+      },
+      "initialMarginPerHabitat": 40,
+      "initialPerHabitat": 50,
+      "reserveFloorPerHabitat": 10,
+      "resource": "energy",
+      "unit": "kWh"
+    },
+    {
+      "colonyInitialTotal": 30,
+      "colonyReserveFloorTotal": 3,
+      "habitatInitialStocks": {
+        "ARES": 10,
+        "HESTIA": 10,
+        "PROMETHEUS": 10
+      },
+      "initialMarginPerHabitat": 9,
+      "initialPerHabitat": 10,
+      "reserveFloorPerHabitat": 1,
+      "resource": "equipment",
+      "unit": "parts"
+    },
+    {
+      "colonyInitialTotal": 180,
+      "colonyReserveFloorTotal": 30,
+      "habitatInitialStocks": {
+        "ARES": 60,
+        "HESTIA": 60,
+        "PROMETHEUS": 60
+      },
+      "initialMarginPerHabitat": 50,
+      "initialPerHabitat": 60,
+      "reserveFloorPerHabitat": 10,
+      "resource": "food",
+      "unit": "kg"
+    },
+    {
+      "colonyInitialTotal": 60,
+      "colonyReserveFloorTotal": 0,
+      "habitatInitialStocks": {
+        "ARES": 20,
+        "HESTIA": 20,
+        "PROMETHEUS": 20
+      },
+      "initialMarginPerHabitat": 20,
+      "initialPerHabitat": 20,
+      "reserveFloorPerHabitat": 0,
+      "resource": "human_work",
+      "unit": "h"
+    },
+    {
+      "colonyInitialTotal": 240,
+      "colonyReserveFloorTotal": 60,
+      "habitatInitialStocks": {
+        "ARES": 80,
+        "HESTIA": 80,
+        "PROMETHEUS": 80
+      },
+      "initialMarginPerHabitat": 60,
+      "initialPerHabitat": 80,
+      "reserveFloorPerHabitat": 20,
+      "resource": "oxygen",
+      "unit": "kg"
+    },
+    {
+      "colonyInitialTotal": 60,
+      "colonyReserveFloorTotal": 0,
+      "habitatInitialStocks": {
+        "ARES": 20,
+        "HESTIA": 20,
+        "PROMETHEUS": 20
+      },
+      "initialMarginPerHabitat": 20,
+      "initialPerHabitat": 20,
+      "reserveFloorPerHabitat": 0,
+      "resource": "robot_work",
+      "unit": "h"
+    },
+    {
+      "colonyInitialTotal": 300,
+      "colonyReserveFloorTotal": 60,
+      "habitatInitialStocks": {
+        "ARES": 100,
+        "HESTIA": 100,
+        "PROMETHEUS": 100
+      },
+      "initialMarginPerHabitat": 80,
+      "initialPerHabitat": 100,
+      "reserveFloorPerHabitat": 20,
+      "resource": "water",
+      "unit": "L"
+    }
+  ],
+  "consentGranted": true,
+  "conservationTraces": [
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "inter-habitat-transfer",
+      "actorStockAfterAct": 40,
+      "actorStockBeforeAct": 100,
+      "blockedByReserveFloor": false,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 300,
+      "colonyTotalBeforeAct": 300,
+      "dualRoleRequired": false,
+      "externalLossQty": 0,
+      "finalTaskStatus": "completed",
+      "habitatNodeId": "ARES",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": "HESTIA",
+      "recipientStockAfterAct": 160,
+      "recipientStockBeforeAct": 100,
+      "recordedEventKinds": [
+        "evidence",
+        "task proposed",
+        "task proposed",
+        "allocation conflict",
+        "human decision",
+        "simulated transfer received",
+        "simulated action"
+      ],
+      "requestedQty": 60,
+      "requiredRoles": [
+        "crew-operator"
+      ],
+      "reserveAlertActive": false,
+      "reserveFloor": 20,
+      "resource": "water",
+      "scenariosRun": [
+        "allocation"
+      ],
+      "singleRoleBlockedHighRisk": false,
+      "traceDigest": "ec8edc8504cf094aa4b2746837456a7c13e31d694eff4b26c2ce13392996be9f",
+      "traceId": "cons-01-ares-hestia-water-allocation-conserved",
+      "unapprovedActBlocked": true,
+      "unit": "L",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "reserve-floor-block",
+      "actorStockAfterAct": 40,
+      "actorStockBeforeAct": 40,
+      "blockedByReserveFloor": true,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 300,
+      "colonyTotalBeforeAct": 300,
+      "dualRoleRequired": false,
+      "externalLossQty": 0,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "ARES",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": "PROMETHEUS",
+      "recipientStockAfterAct": 100,
+      "recipientStockBeforeAct": 100,
+      "recordedEventKinds": [
+        "evidence",
+        "task proposed",
+        "task proposed",
+        "allocation conflict",
+        "human decision",
+        "simulated transfer received",
+        "simulated action",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "requestedQty": 60,
+      "requiredRoles": [
+        "crew-operator"
+      ],
+      "reserveAlertActive": false,
+      "reserveFloor": 20,
+      "resource": "water",
+      "scenariosRun": [
+        "allocation"
+      ],
+      "singleRoleBlockedHighRisk": false,
+      "traceDigest": "0739714b676be5581f5ba5da79c3c95fa19ebfea0bef030ecc279e80021c215a",
+      "traceId": "cons-02-ares-prometheus-water-floor-block",
+      "unapprovedActBlocked": true,
+      "unit": "L",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "reserve-floor-block",
+      "actorStockAfterAct": 25,
+      "actorStockBeforeAct": 25,
+      "blockedByReserveFloor": true,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 185,
+      "colonyTotalBeforeAct": 185,
+      "dualRoleRequired": true,
+      "externalLossQty": 55,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "HESTIA",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": null,
+      "recipientStockAfterAct": null,
+      "recipientStockBeforeAct": null,
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "requestedQty": 10,
+      "requiredRoles": [
+        "engineer",
+        "safety-officer"
+      ],
+      "reserveAlertActive": false,
+      "reserveFloor": 20,
+      "resource": "oxygen",
+      "scenariosRun": [
+        "oxygen"
+      ],
+      "singleRoleBlockedHighRisk": true,
+      "traceDigest": "d1008b8f0d8c667023bc0747406f950f5a935d9f9803b4dc39f42e89ddaf5076",
+      "traceId": "cons-03-hestia-oxygen-reserve-floor-block",
+      "unapprovedActBlocked": true,
+      "unit": "kg",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "reserve-floor-block",
+      "actorStockAfterAct": 7,
+      "actorStockBeforeAct": 7,
+      "blockedByReserveFloor": true,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 107,
+      "colonyTotalBeforeAct": 107,
+      "dualRoleRequired": false,
+      "externalLossQty": 43,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "PROMETHEUS",
+      "probeMode": "engine-task-probe",
+      "recipientHabitatNodeId": null,
+      "recipientStockAfterAct": null,
+      "recipientStockBeforeAct": null,
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "requestedQty": 1,
+      "requiredRoles": [
+        "engineer"
+      ],
+      "reserveAlertActive": true,
+      "reserveFloor": 10,
+      "resource": "energy",
+      "scenariosRun": [
+        "storm"
+      ],
+      "singleRoleBlockedHighRisk": false,
+      "traceDigest": "a5bfb636a0559509a75e2fac2f511b313ddfd981ebc65fca73174bca46755489",
+      "traceId": "cons-04-prometheus-energy-reserve-floor-block",
+      "unapprovedActBlocked": true,
+      "unit": "kWh",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "approved-consumption",
+      "actorStockAfterAct": 28,
+      "actorStockBeforeAct": 30,
+      "blockedByReserveFloor": false,
+      "colonyNetDelta": -2,
+      "colonyTotalAfterAct": 88,
+      "colonyTotalBeforeAct": 90,
+      "dualRoleRequired": true,
+      "externalLossQty": 0,
+      "finalTaskStatus": "completed",
+      "habitatNodeId": "PROMETHEUS",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": null,
+      "recipientStockAfterAct": null,
+      "recipientStockBeforeAct": null,
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "human decision",
+        "simulated action"
+      ],
+      "requestedQty": 2,
+      "requiredRoles": [
+        "engineer",
+        "safety-officer"
+      ],
+      "reserveAlertActive": true,
+      "reserveFloor": 5,
+      "resource": "battery",
+      "scenariosRun": [
+        "storm"
+      ],
+      "singleRoleBlockedHighRisk": true,
+      "traceDigest": "1ee1d56fadfcc2f59c8081f211963b6b512fb5fff5737f54556cd9542259dfe5",
+      "traceId": "cons-05-prometheus-battery-dual-role-approved",
+      "unapprovedActBlocked": true,
+      "unit": "kWh",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "reserve-floor-block",
+      "actorStockAfterAct": 6,
+      "actorStockBeforeAct": 6,
+      "blockedByReserveFloor": true,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 66,
+      "colonyTotalBeforeAct": 66,
+      "dualRoleRequired": true,
+      "externalLossQty": 0,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "PROMETHEUS",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": null,
+      "recipientStockAfterAct": null,
+      "recipientStockBeforeAct": null,
+      "recordedEventKinds": [
+        "external simulated loss",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "requestedQty": 2,
+      "requiredRoles": [
+        "engineer",
+        "safety-officer"
+      ],
+      "reserveAlertActive": true,
+      "reserveFloor": 5,
+      "resource": "battery",
+      "scenariosRun": [
+        "storm"
+      ],
+      "singleRoleBlockedHighRisk": true,
+      "traceDigest": "a32837911fd5cc8760bb9640cb9aa20376bb0d830a29d53fcfbe1c89a2b6efaf",
+      "traceId": "cons-06-prometheus-battery-reserve-floor-block",
+      "unapprovedActBlocked": true,
+      "unit": "kWh",
+      "zeroNegativeStockAcrossAllResources": true
+    },
+    {
+      "actionBreachedReserve": false,
+      "actionKind": "reserve-floor-block",
+      "actorStockAfterAct": 0,
+      "actorStockBeforeAct": 0,
+      "blockedByReserveFloor": true,
+      "colonyNetDelta": 0,
+      "colonyTotalAfterAct": 40,
+      "colonyTotalBeforeAct": 40,
+      "dualRoleRequired": false,
+      "externalLossQty": 0,
+      "finalTaskStatus": "blocked",
+      "habitatNodeId": "HESTIA",
+      "probeMode": "engine-scenario",
+      "recipientHabitatNodeId": null,
+      "recipientStockAfterAct": null,
+      "recipientStockBeforeAct": null,
+      "recordedEventKinds": [
+        "human decision",
+        "simulated action",
+        "evidence",
+        "task proposed",
+        "human decision",
+        "safety gate blocked"
+      ],
+      "requestedQty": 1,
+      "requiredRoles": [
+        "engineer"
+      ],
+      "reserveAlertActive": false,
+      "reserveFloor": 0,
+      "resource": "human_work",
+      "scenariosRun": [
+        "robot"
+      ],
+      "singleRoleBlockedHighRisk": false,
+      "traceDigest": "715a64c6deb0b40cf13d91a27da3bc2af233df03e0727f7b106a3d57a811dc71",
+      "traceId": "cons-07-hestia-human-work-floor-block",
+      "unapprovedActBlocked": true,
+      "unit": "h",
+      "zeroNegativeStockAcrossAllResources": true
+    }
+  ],
+  "contractDigest": "3b93a3553e8116bb6c67321113e49270906679aa1aab7884bb10586883f31c89",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "externalLossClampCheck": {
+    "afterFirstStormKwh": 7,
+    "afterSecondStormKwh": 0,
+    "clampedAtZero": true,
+    "habitatNodeId": "PROMETHEUS",
+    "initialEnergyKwh": 50,
+    "negativeStockObserved": false,
+    "reserveFloorKwh": 10,
+    "resource": "energy",
+    "unit": "kWh"
+  },
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "interHabitatWaterConservation": {
+    "aresAfterFirstL": 40,
+    "aresAfterSecondL": 40,
+    "aresBeforeL": 100,
+    "availableAboveReserveL": 80,
+    "colonyTotalAfterFirstL": 300,
+    "colonyTotalAfterSecondL": 300,
+    "colonyTotalBeforeL": 300,
+    "conservationDeltaAfterFirstL": 0,
+    "conservationDeltaAfterSecondL": 0,
+    "firstRecipientHabitatNodeId": "HESTIA",
+    "firstRequestedL": 60,
+    "firstTransferStatus": "completed",
+    "hestiaAfterFirstL": 160,
+    "hestiaAfterSecondL": 160,
+    "hestiaBeforeL": 100,
+    "prometheusAfterFirstL": 100,
+    "prometheusAfterSecondL": 100,
+    "prometheusBeforeL": 100,
+    "requiredRole": "crew-operator",
+    "reserveFloorBreached": false,
+    "reserveFloorL": 20,
+    "secondRecipientHabitatNodeId": "PROMETHEUS",
+    "secondRequestedL": 60,
+    "secondTransferStatus": "blocked",
+    "unapprovedFirstActBlocked": true,
+    "unapprovedSecondActBlocked": true,
+    "unit": "L",
+    "waterConservedAcrossColony": true,
+    "zeroNegativeStock": true
+  },
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "c38b7646b900bf83643406fade04ced67cf20e4e",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "resourcesChecked": [
+    "battery",
+    "energy",
+    "human_work",
+    "oxygen",
+    "water"
+  ],
+  "schemaVersion": "mars.colony-resource-conservation-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "blockedByFloorCount": 5,
+    "catalogResourceCount": 8,
+    "completedActionCount": 2,
+    "dualRoleTracesCount": 3,
+    "habitatCount": 3,
+    "interHabitatWaterConserved": true,
+    "totalTraces": 7,
+    "zeroActionReserveBreaches": true,
+    "zeroNegativeStockAcrossAllTraces": true,
+    "zeroUnapprovedActs": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-colony-conservation"
+}

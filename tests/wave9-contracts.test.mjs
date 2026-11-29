@@ -77,7 +77,7 @@ test('W9 backward compatibility: all 8 prior contracts and schema remain 100% by
     'mycelium-spore-packet.json',
     'neura-calibration-bundle.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedPriorFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 8), expectedPriorFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -762,10 +762,10 @@ test('W9 STOP supremacy, consent gate, camelCase/snake_case escalation guards (i
   assert.equal((await verifyMarsHumanIntentRecommendationPacket(hOk)).ok, true);
 });
 
-test('W9 unified verifier CLI (10/10), CI workflow, and UI links wire all 10 static contracts cleanly', async () => {
+test('W9 unified verifier CLI (10+ contracts), CI workflow, and UI links wire all 10 Wave 1-9 static contracts cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 10);
+  assert.ok(report.contractCount >= 10);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -774,9 +774,9 @@ test('W9 unified verifier CLI (10/10), CI workflow, and UI links wire all 10 sta
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 10);
+  assert.ok(parsed.contractCount >= 10);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 10).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -803,7 +803,7 @@ test('W9 unified verifier CLI (10/10), CI workflow, and UI links wire all 10 sta
   );
   assert.match(html, /<option\s+value="blackout-replay">mars\.blackout-replay-packet\.v1/);
   assert.match(html, /<option\s+value="human-intent-recommendation">mars\.human-intent-recommendation-packet\.v1/);
-  assert.match(html, /10 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:10|12) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsBlackoutReplayPacket\b/);
@@ -826,6 +826,6 @@ test('W9 unified verifier CLI (10/10), CI workflow, and UI links wire all 10 sta
     ciYml,
     /node contract\/make-human-intent-recommendation-packet\.mjs \| diff - contract\/human-intent-recommendation-packet\.json/,
   );
-  assert.match(ciYml, /Verify all 10 static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:10|12) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });
