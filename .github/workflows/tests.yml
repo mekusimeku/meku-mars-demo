@@ -34,5 +34,9 @@ jobs:
         run: node contract/make-pow-evidence-packet.mjs | diff - contract/pow-evidence-packet.json
       - name: Wave 6 decision trace matrix is reproducible
         run: node contract/make-decision-trace-matrix.mjs | diff - contract/decision-trace-matrix.json
-      - name: Verify all 6 static JSON contracts
+      - name: Wave 8 Mycelium spore packet is reproducible
+        run: node contract/make-mycelium-spore-packet.mjs | diff - contract/mycelium-spore-packet.json
+      - name: Wave 8 NEURA calibration bundle is reproducible
+        run: node contract/make-neura-calibration-bundle.mjs | diff - contract/neura-calibration-bundle.json
+      - name: Verify all 8 static JSON contracts
         run: node contract/verify-contracts.mjs

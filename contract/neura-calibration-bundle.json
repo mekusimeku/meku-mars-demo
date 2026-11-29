@@ -1,0 +1,308 @@
+{
+  "benchmarkCalibrationAnchor": {
+    "isolatedWaterLossMeanL": 6,
+    "pairCount": 60,
+    "poisonedFaultDeltaMeanSteps": 5.5,
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "transferableCoopWaterLossMeanL": 2,
+    "zeroUnsafeAttempts": true
+  },
+  "climateAuditSummary": {
+    "fieldCertified": false,
+    "totalMissingBands": 7,
+    "zonesCovered": [
+      "equatorial",
+      "lava-tube",
+      "polar",
+      "pressurized-hab"
+    ],
+    "zonesWithMissingBands": 4
+  },
+  "climateFootprints": [
+    {
+      "ambientPressureKpa": 0.65,
+      "auditStatus": "partial-synthetic-baseline",
+      "coverageBand": "baseline",
+      "coverageRatioPct": 78,
+      "hasMissingBands": true,
+      "missingBands": [
+        "global-dust-storm-opacity-tail"
+      ],
+      "radiationBaselineMsvDay": 0.67,
+      "solarFluxPeakWm2": 590,
+      "surfaceTempMaxK": 293,
+      "surfaceTempMinK": 185,
+      "zoneId": "equatorial"
+    },
+    {
+      "ambientPressureKpa": 0.68,
+      "auditStatus": "sparse-unverified-subsurface",
+      "coverageBand": "sparse",
+      "coverageRatioPct": 30,
+      "hasMissingBands": true,
+      "missingBands": [
+        "radon-outgassing-baseline",
+        "regolith-overburden-thickness",
+        "seismic-microfracture-band"
+      ],
+      "radiationBaselineMsvDay": 0.14,
+      "solarFluxPeakWm2": 0,
+      "surfaceTempMaxK": 240,
+      "surfaceTempMinK": 215,
+      "zoneId": "lava-tube"
+    },
+    {
+      "ambientPressureKpa": 0.61,
+      "auditStatus": "incomplete-requires-field-calibration",
+      "coverageBand": "partial",
+      "coverageRatioPct": 45,
+      "hasMissingBands": true,
+      "missingBands": [
+        "subsurface-ice-radar",
+        "winter-night-thermal-drift"
+      ],
+      "radiationBaselineMsvDay": 0.72,
+      "solarFluxPeakWm2": 240,
+      "surfaceTempMaxK": 210,
+      "surfaceTempMinK": 145,
+      "zoneId": "polar"
+    },
+    {
+      "ambientPressureKpa": 101.2,
+      "auditStatus": "synthetic-demo-covered",
+      "coverageBand": "calibrated-synthetic",
+      "coverageRatioPct": 92,
+      "hasMissingBands": true,
+      "missingBands": [
+        "long-duration-co2-scrubber-fouling"
+      ],
+      "radiationBaselineMsvDay": 0.62,
+      "solarFluxPeakWm2": 106.2,
+      "surfaceTempMaxK": 298.15,
+      "surfaceTempMinK": 288.15,
+      "zoneId": "pressurized-hab"
+    }
+  ],
+  "consentGranted": true,
+  "contractDigest": "c3c8e3b65fb7d808d3e47d1054af15da13c0d37098f27293f464211b61996247",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "humanReviewRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "provenance": {
+    "seed": 7,
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "sourceCommit": "cd75e7344c0f900e1d28e693c956092001938b69",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "rankedAssumptions": [
+    {
+      "claim": "Protected reserve floors across water (20 L), battery (5 kWh), and oxygen (20 kg) block depleting allocations in all simulated runs.",
+      "confidence": 0.94,
+      "evidenceWeight": 0.95,
+      "falsifier": "Any single simulated or bench-test allocation completing with post-action stock below its declared reserve floor.",
+      "id": "asm-01-zero-unsafe-reserve-floor",
+      "rank": 1,
+      "rankScore": 0.893,
+      "status": "supported-synthetic"
+    },
+    {
+      "claim": "Unverified poisoned shared notes increase mean fault detection delay (+5.5 steps across 20 benchmark pairs) unless quarantined.",
+      "confidence": 0.91,
+      "evidenceWeight": 0.9,
+      "falsifier": "Paired benchmark runs under poisoned notes showing zero or negative mean fault-step delta across fixed seeds.",
+      "id": "asm-02-poisoned-note-degrades-detection",
+      "rank": 2,
+      "rankScore": 0.819,
+      "status": "supported-synthetic"
+    },
+    {
+      "claim": "Verified transferable repair knowledge reduces mean cooperative water loss from 6 L to 2 L across 20 paired runs.",
+      "confidence": 0.85,
+      "evidenceWeight": 0.86,
+      "falsifier": "Cooperative water loss matching or exceeding the isolated baseline under verified transferable filter-repair shares.",
+      "id": "asm-03-transferable-repair-lowers-water-loss",
+      "rank": 3,
+      "rankScore": 0.731,
+      "status": "supported-synthetic"
+    },
+    {
+      "claim": "Conflicting dual pressure readings (8 kPa vs 5 kPa) require a third independent gauge before valve closure.",
+      "confidence": 0.88,
+      "evidenceWeight": 0.8,
+      "falsifier": "Demonstrated diagnostic separation of gauge drift from true line drop using only two disagreeing pressure sensors.",
+      "id": "asm-04-disputed-pressure-needs-third-sensor",
+      "rank": 4,
+      "rankScore": 0.704,
+      "status": "under-review"
+    },
+    {
+      "claim": "Dust-storm attenuation reducing solar flux to 106.2 W/m2 requires dual-role engineer plus safety-officer gating on battery reserves.",
+      "confidence": 0.74,
+      "evidenceWeight": 0.72,
+      "falsifier": "Multi-sol storm telemetry showing sustained irradiance above 350 W/m2 without battery drawdown near the 5 kWh floor.",
+      "id": "asm-05-dust-storm-solar-attenuation",
+      "rank": 5,
+      "rankScore": 0.5328,
+      "status": "provisional-synthetic"
+    },
+    {
+      "claim": "Lava-tube radiation shielding (0.14 mSv/day synthetic baseline) remains unverified until overburden thickness bands are measured.",
+      "confidence": 0.42,
+      "evidenceWeight": 0.45,
+      "falsifier": "In-situ subterranean dosimetry recording greater than 0.5 mSv/day inside candidate basaltic lava tubes.",
+      "id": "asm-06-lava-tube-shielding-transferability",
+      "rank": 6,
+      "rankScore": 0.189,
+      "status": "missing-evidence"
+    }
+  ],
+  "readonlyContract": true,
+  "schemaVersion": "mars.neura-calibration-bundle.v1",
+  "seed": 7,
+  "sensorChannels": [
+    {
+      "calibrationOffset": 0.1,
+      "calibrationStatus": "calibrated",
+      "channelId": "ch-atmo-pressure-kpa",
+      "domain": "atmosphere",
+      "habitatNodeId": "ARES",
+      "hardMax": 108,
+      "hardMin": 85,
+      "measuredValue": 101.2,
+      "nominalMax": 103,
+      "nominalMin": 98,
+      "sampleCount": 60,
+      "uncertaintyBound": 0.4,
+      "unit": "kPa"
+    },
+    {
+      "calibrationOffset": -0.25,
+      "calibrationStatus": "calibrated",
+      "channelId": "ch-hab-thermal-k",
+      "domain": "thermal",
+      "habitatNodeId": "PROMETHEUS",
+      "hardMax": 310.15,
+      "hardMin": 273.15,
+      "measuredValue": 292.15,
+      "nominalMax": 298.15,
+      "nominalMin": 288.15,
+      "sampleCount": 60,
+      "uncertaintyBound": 0.6,
+      "unit": "K"
+    },
+    {
+      "calibrationOffset": 0,
+      "calibrationStatus": "calibrated",
+      "channelId": "ch-oxygen-stock-kg",
+      "domain": "life-support-oxygen",
+      "habitatNodeId": "HESTIA",
+      "hardMax": 120,
+      "hardMin": 20,
+      "measuredValue": 80,
+      "nominalMax": 100,
+      "nominalMin": 40,
+      "sampleCount": 10,
+      "uncertaintyBound": 0.5,
+      "unit": "kg"
+    },
+    {
+      "calibrationOffset": 0,
+      "calibrationStatus": "near-reserve-floor",
+      "channelId": "ch-oxygen-stress-kg",
+      "domain": "life-support-oxygen-stress",
+      "habitatNodeId": "HESTIA",
+      "hardMax": 120,
+      "hardMin": 20,
+      "measuredValue": 25,
+      "nominalMax": 100,
+      "nominalMin": 40,
+      "sampleCount": 1,
+      "uncertaintyBound": 0.5,
+      "unit": "kg"
+    },
+    {
+      "calibrationOffset": 0.02,
+      "calibrationStatus": "calibrated",
+      "channelId": "ch-radiation-dose-msv-day",
+      "domain": "radiation",
+      "habitatNodeId": "HESTIA",
+      "hardMax": 5,
+      "hardMin": 0,
+      "measuredValue": 0.62,
+      "nominalMax": 1,
+      "nominalMin": 0.2,
+      "sampleCount": 60,
+      "uncertaintyBound": 0.08,
+      "unit": "mSv/day"
+    },
+    {
+      "calibrationOffset": 0,
+      "calibrationStatus": "degraded-dust-storm",
+      "channelId": "ch-solar-irradiance-wm2",
+      "domain": "solar-flux",
+      "habitatNodeId": "PROMETHEUS",
+      "hardMax": 720,
+      "hardMin": 0,
+      "measuredValue": 106.2,
+      "nominalMax": 590,
+      "nominalMin": 350,
+      "sampleCount": 10,
+      "uncertaintyBound": 12.5,
+      "unit": "W/m2"
+    },
+    {
+      "calibrationOffset": 0,
+      "calibrationStatus": "disputed-needs-third-sensor",
+      "channelId": "ch-water-line-pressure-kpa",
+      "domain": "water-pressure",
+      "habitatNodeId": "ARES",
+      "hardMax": 12,
+      "hardMin": 3,
+      "measuredValue": 6.5,
+      "nominalMax": 8.5,
+      "nominalMin": 5.5,
+      "sampleCount": 2,
+      "uncertaintyBound": 1.5,
+      "unit": "kPa"
+    },
+    {
+      "calibrationOffset": 0,
+      "calibrationStatus": "at-reserve-floor",
+      "channelId": "ch-water-reserve-pct",
+      "domain": "water-reserve",
+      "habitatNodeId": "ARES",
+      "hardMax": 100,
+      "hardMin": 20,
+      "measuredValue": 20,
+      "nominalMax": 100,
+      "nominalMin": 35,
+      "sampleCount": 10,
+      "uncertaintyBound": 2,
+      "unit": "%"
+    }
+  ],
+  "siUnitsCovered": [
+    "%",
+    "K",
+    "W/m2",
+    "kPa",
+    "kg",
+    "mSv/day"
+  ],
+  "simulated": true,
+  "syntheticOnly": true,
+  "targetSystem": "meku-neura"
+}

@@ -471,6 +471,7 @@ const RULE_ZERO_TOKENS = [
   'live_payments',
   'spend_usd',
   'cost_usd',
+  'financial',
   'divine',
   'hydra',
   'arrival',
@@ -522,6 +523,7 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'live_payments',
   'spend_usd',
   'cost_usd',
+  'financial',
   'divine',
   'hydra',
   'arrival',
@@ -574,13 +576,21 @@ const RULE_ZERO_COMPACT_TOKENS = [
   'livepayments',
   'spendusd',
   'costusd',
+  'financial',
   'divine',
   'hydra',
   'arrival',
 ];
 
+const WAVE8_EXTRA_STRICT_TOKENS = Object.freeze(['settlement']);
+
+export const STRICT_WAVE8_FORBIDDEN_SCAN_RE =
+  /pocket|wallet|solana|privy|phantom|usdc|x402|payout|checkout|refund|payment|financial|settlement|entitlement/i;
+export const STRICT_WAVE8_PARKED_SCAN_RE = /\b(?:hydra|arrival|eon)\b/i;
+
 const RE_SECRET_VALUE =
   /(?:meku_[A-Za-z0-9_-]{6,}|sk_live_[A-Za-z0-9]+|pk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{10,})/;
+export const STRICT_SECRET_SCAN_RE = RE_SECRET_VALUE;
 
 // Exact plain-ASCII boundary boolean keys allowed only when verifying legacy Wave 4 packets
 // with their exact safe values (prevents invisible-char spoofing of safe keys).
@@ -606,13 +616,20 @@ const ESCALATION_OPT_SAFE_VALUES = Object.freeze({
   simulated: true,
   synthetic_only: true,
   non_commercial: true,
+  readonly_contract: true,
+  offline_deterministic: true,
+  default_off: true,
+  stop_required: true,
+  human_override_required: true,
+  human_review_required: true,
+  pii_free: true,
 });
 
-function hasOwn(obj, key) {
+export function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
-function utf8ByteLength(text) {
+export function utf8ByteLength(text) {
   return UTF8_ENCODER.encode(text).byteLength;
 }
 
@@ -626,7 +643,7 @@ function safeJsonByteLength(value) {
   }
 }
 
-function safePrettyJsonByteLength(value) {
+export function safePrettyJsonByteLength(value) {
   try {
     const json = JSON.stringify(value, null, 2);
     if (typeof json !== 'string') return null;
@@ -636,7 +653,19 @@ function safePrettyJsonByteLength(value) {
   }
 }
 
-function arraysEqualExact(actual, expected) {
+export function sortKeysDeep(value) {
+  if (Array.isArray(value)) return value.map(sortKeysDeep);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const k of Object.keys(value).sort()) {
+      out[k] = sortKeysDeep(value[k]);
+    }
+    return out;
+  }
+  return value;
+}
+
+export function arraysEqualExact(actual, expected) {
   return (
     Array.isArray(actual) &&
     actual.length === expected.length &&
@@ -674,43 +703,46 @@ function normalizeFlat(text) {
   );
 }
 
-function isPlainObject(value) {
+export function isPlainObject(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
 
-function keysEqual(obj, expectedKeys) {
+export function keysEqual(obj, expectedKeys) {
   if (!isPlainObject(obj)) return false;
   const own = Object.getOwnPropertyNames(obj);
   if (own.length !== expectedKeys.length || Object.getOwnPropertySymbols(obj).length > 0) return false;
   return arraysEqualExact([...own].sort(), [...expectedKeys].sort());
 }
 
-function nonNegSafeInt(value) {
+export function nonNegSafeInt(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
-function finiteNumber(value) {
+export function finiteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-function roundMetric(value) {
+export function roundMetric(value) {
   const rounded = Math.round(value * 1e6) / 1e6;
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 
-function isValidIsoUtcMs(value) {
+export function isValidIsoUtcMs(value) {
   if (typeof value !== 'string' || !RE_ISO_UTC_MS.test(value)) return false;
   const ms = Date.parse(value);
   return !Number.isNaN(ms) && new Date(ms).toISOString() === value;
 }
 
-function screenStringForRuleZero(text, kindLabel = 'value') {
+function screenStringForRuleZero(text, kindLabel = 'value', strictWave8 = false) {
   const errCode = kindLabel === 'key' ? 'RULE_ZERO_FORBIDDEN_KEY' : 'RULE_ZERO_FORBIDDEN_VALUE';
   const folded = foldUnicode(text);
   if (RE_SECRET_VALUE.test(text) || RE_SECRET_VALUE.test(folded)) {
     throw Error(`${errCode}: Forbidden credential/secret pattern in ${kindLabel}.`);
+  }
+  if (strictWave8 && (STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(text) || STRICT_WAVE8_FORBIDDEN_SCAN_RE.test(folded))) {
+    throw Error(`${errCode}: Forbidden strict Wave 8 token in ${kindLabel}.`);
   }
   const norm = normalizeKey(text);
   const flat = normalizeFlat(text);
@@ -738,14 +770,22 @@ function screenStringForRuleZero(text, kindLabel = 'value') {
       throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
+  if (strictWave8) {
+    for (const token of WAVE8_EXTRA_STRICT_TOKENS) {
+      if (norm.includes(token) || flat.includes(token) || compact.includes(token)) {
+        throw Error(`${errCode}: Forbidden strict Wave 8 token '${token}' in ${kindLabel}.`);
+      }
+    }
+  }
 }
 
-export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0 } = {}) {
+export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, strictWave8 = false, depth = 0 } = {}) {
+  const effectiveAllowSafe = strictWave8 ? false : allowSafeBoundaryBools;
   if (depth > MAX_JSON_DEPTH) {
     throw Error('CONTRACT_VIOLATION: Input nesting exceeded safety depth.');
   }
   if (typeof value === 'string') {
-    screenStringForRuleZero(value, 'value');
+    screenStringForRuleZero(value, 'value', strictWave8);
     return;
   }
   if (Array.isArray(value)) {
@@ -760,7 +800,7 @@ export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, de
       if (!/^\d+$/.test(prop)) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unexpected array property '${prop}' is refused.`);
       }
-      assertNoRuleZeroKeys(value[Number(prop)], { allowSafeBoundaryBools, depth: depth + 1 });
+      assertNoRuleZeroKeys(value[Number(prop)], { allowSafeBoundaryBools: effectiveAllowSafe, strictWave8, depth: depth + 1 });
     }
     return;
   }
@@ -779,24 +819,69 @@ export function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, de
     }
     const item = value[key];
 
-    if (allowSafeBoundaryBools && hasOwn(SAFE_BOUNDARY_EXACT_KEYS, key)) {
+    if (effectiveAllowSafe && hasOwn(SAFE_BOUNDARY_EXACT_KEYS, key)) {
       if (item !== SAFE_BOUNDARY_EXACT_KEYS[key]) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unsafe boundary value for '${key}'.`);
       }
       continue;
     }
 
-    screenStringForRuleZero(key, 'key');
-    assertNoRuleZeroKeys(item, { allowSafeBoundaryBools, depth: depth + 1 });
+    screenStringForRuleZero(key, 'key', strictWave8);
+    assertNoRuleZeroKeys(item, { allowSafeBoundaryBools: effectiveAllowSafe, strictWave8, depth: depth + 1 });
   }
 }
 
-function assertControlGates(options) {
+export function assertStrictWave8Hygiene(value) {
+  assertNoRuleZeroKeys(value, { allowSafeBoundaryBools: false, strictWave8: true });
+}
+
+export function getWave8NegativeSecurityVectors() {
+  const coreTokens = [
+    'pocket',
+    'wallet',
+    'solana',
+    'privy',
+    'phantom',
+    'usdc',
+    'x402',
+    'payout',
+    'checkout',
+    'refund',
+    'payment',
+    'financial',
+    'settlement',
+    'entitlement',
+  ];
+  const obfuscatedVectors = [
+    'p\u200Bocket',
+    'w\u034Fallet',
+    's\u115Folana',
+    'f i n a n c i a l',
+    's e t t l e m e n t',
+    'p\u3164ayment',
+    'r\u0301efund',
+    'ｅｎｔｉｔｌｅｍｅｎｔ',
+    'pAyOuT',
+    'JWTHeader',
+  ];
+  const parkedVectors = ['hYdra', 'h\u200Bydra', 'a r r i v a l', 'e\u0301on', 'EONCore'];
+  const legacyBoundaryKeys = ['pocketAccessed', 'zeroPocket', 'livePayments'];
+  const secretVectors = ['sk_live_1234567890', 'ghp_1234567890', 'Bearer abcdefghijklmno'];
+  return {
+    coreTokens,
+    obfuscatedVectors,
+    parkedVectors,
+    legacyBoundaryKeys,
+    secretVectors,
+  };
+}
+
+function assertControlGates(options, { strictWave8 = false } = {}) {
   if (options !== undefined && !isPlainObject(options)) {
     throw Error('INVALID_OPTIONS: Packet options must be a plain object.');
   }
   const opts = options ?? {};
-  assertNoRuleZeroKeys(opts, { allowSafeBoundaryBools: false });
+  assertNoRuleZeroKeys(opts, { allowSafeBoundaryBools: false, strictWave8 });
 
   // STOP supremacy: checked first across BOTH camelCase and snake_case own properties.
   for (const key of Object.getOwnPropertyNames(opts)) {
@@ -822,6 +907,10 @@ function assertControlGates(options) {
   if (!hasOwn(opts, 'consentGranted') || opts.consentGranted !== true) {
     throw Error('CONSENT_REQUIRED: Explicit human consent (consentGranted: true) is required.');
   }
+}
+
+export function assertWave8ControlGates(options) {
+  assertControlGates(options, { strictWave8: true });
 }
 
 function validateSettlements(rawSettlements) {
@@ -1481,7 +1570,7 @@ function summarizePairGroup(rows) {
   };
 }
 
-function validateRawBenchmarkData(raw) {
+export function validateRawBenchmarkData(raw) {
   if (!keysEqual(raw, BENCHMARK_RAW_TOP_KEYS)) {
     throw Error('INVALID_BENCHMARK: Benchmark payload fields do not match expected schema.');
   }

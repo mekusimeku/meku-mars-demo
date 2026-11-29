@@ -1,0 +1,274 @@
+{
+  "consentGranted": true,
+  "contractDigest": "f9fc2ab182636b350f67549562a989fa9ad2ea3a8644bff5068534e22b018ca7",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "environmentalSummary": {
+    "atmosphere": {
+      "alertActive": false,
+      "limitKind": "floor",
+      "marginBand": "nominal",
+      "nominalMax": 103,
+      "nominalMin": 98,
+      "safetyBound": 92,
+      "unit": "kPa",
+      "value": 101.2
+    },
+    "oxygen": {
+      "alertActive": false,
+      "limitKind": "floor",
+      "marginBand": "nominal",
+      "nominalMax": 100,
+      "nominalMin": 40,
+      "safetyBound": 20,
+      "unit": "kg",
+      "value": 80
+    },
+    "power": {
+      "alertActive": true,
+      "limitKind": "floor",
+      "marginBand": "below-reserve",
+      "nominalMax": 50,
+      "nominalMin": 25,
+      "safetyBound": 10,
+      "unit": "kWh",
+      "value": 7
+    },
+    "radiation": {
+      "alertActive": false,
+      "limitKind": "ceiling",
+      "marginBand": "nominal",
+      "nominalMax": 1,
+      "nominalMin": 0.2,
+      "safetyBound": 2.5,
+      "unit": "mSv/day",
+      "value": 0.62
+    },
+    "thermal": {
+      "alertActive": false,
+      "limitKind": "floor",
+      "marginBand": "nominal",
+      "nominalMax": 298.15,
+      "nominalMin": 288.15,
+      "safetyBound": 278.15,
+      "unit": "K",
+      "value": 292.15
+    },
+    "water": {
+      "alertActive": true,
+      "limitKind": "floor",
+      "marginBand": "reserve-floor",
+      "nominalMax": 100,
+      "nominalMin": 35,
+      "safetyBound": 20,
+      "unit": "L",
+      "value": 20
+    }
+  },
+  "generatedAt": "2026-11-16T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodeId": "ARES",
+  "habitatNodes": [
+    {
+      "alerts": 1,
+      "atOrBelowReserve": [
+        "water"
+      ],
+      "batteryKwh": 30,
+      "energyKwh": 50,
+      "habitatNodeId": "ARES",
+      "marginBand": "reserve-floor",
+      "online": true,
+      "oxygenKg": 80,
+      "pendingTasks": 1,
+      "quarantinedPackages": 1,
+      "waterL": 20
+    },
+    {
+      "alerts": 0,
+      "atOrBelowReserve": [],
+      "batteryKwh": 30,
+      "energyKwh": 50,
+      "habitatNodeId": "HESTIA",
+      "marginBand": "nominal",
+      "online": true,
+      "oxygenKg": 80,
+      "pendingTasks": 0,
+      "quarantinedPackages": 0,
+      "waterL": 100
+    },
+    {
+      "alerts": 1,
+      "atOrBelowReserve": [
+        "energy"
+      ],
+      "batteryKwh": 30,
+      "energyKwh": 7,
+      "habitatNodeId": "PROMETHEUS",
+      "marginBand": "below-reserve",
+      "online": true,
+      "oxygenKg": 80,
+      "pendingTasks": 1,
+      "quarantinedPackages": 0,
+      "waterL": 100
+    }
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "maxSporeCapsules": 16,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "simulationId": "storm-share-water-seed-7",
+    "solIndex": 3,
+    "sourceCommit": "62abcca764e8636c2a59f29c34d86ff582b85b4e",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceEvidenceDigest": "daafdf6b5d343a96186c0579099d0a3f922bdc8ae781d127d4b12dcf51b4aa1c",
+    "sourceRepo": "mekusimeku/meku-mars-demo",
+    "sourceSchema": "meku.mars.sim-summary.v0",
+    "tickIndex": 3
+  },
+  "readonlyContract": true,
+  "schemaVersion": "mars.mycelium-spore-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "solIndex": 3,
+  "sporeCapsules": [
+    {
+      "capsuleId": "spore-ares-water-reserve-s3",
+      "consentPosture": {
+        "defaultOff": true,
+        "humanOverrideRequired": true,
+        "nonCommercial": true,
+        "offlineDeterministic": true,
+        "readonlyContract": true,
+        "stopRequired": true
+      },
+      "hopCount": 0,
+      "kind": "reserve-alert",
+      "maxHops": 2,
+      "metric": {
+        "domain": "water",
+        "marginBand": "reserve-floor",
+        "safetyBound": 20,
+        "unit": "L",
+        "value": 20
+      },
+      "originHabitatNodeId": "ARES",
+      "payloadDigest": "772772f21489e0168a689b44f5f8552b2e94d7f370587347cd2053772a578d0a",
+      "routingTags": [
+        "habitat-mesh",
+        "mars",
+        "readonly",
+        "water-reserve"
+      ],
+      "targetHabitatNodeId": "CLUSTER-MESH",
+      "ttlSteps": 6
+    },
+    {
+      "capsuleId": "spore-ares-quarantine-s3",
+      "consentPosture": {
+        "defaultOff": true,
+        "humanOverrideRequired": true,
+        "nonCommercial": true,
+        "offlineDeterministic": true,
+        "readonlyContract": true,
+        "stopRequired": true
+      },
+      "hopCount": 0,
+      "kind": "quarantine-notice",
+      "maxHops": 1,
+      "metric": {
+        "domain": "quarantine-queue",
+        "marginBand": "caution",
+        "safetyBound": 0,
+        "unit": "count",
+        "value": 1
+      },
+      "originHabitatNodeId": "HESTIA",
+      "payloadDigest": "1e23407be57ae7ca8c24de43ef67b0c33ede9a40edecb6188f8837329c28cb69",
+      "routingTags": [
+        "filter-repair",
+        "mars",
+        "quarantined",
+        "readonly"
+      ],
+      "targetHabitatNodeId": "ARES",
+      "ttlSteps": 4
+    },
+    {
+      "capsuleId": "spore-hestia-nominal-heartbeat-s3",
+      "consentPosture": {
+        "defaultOff": true,
+        "humanOverrideRequired": true,
+        "nonCommercial": true,
+        "offlineDeterministic": true,
+        "readonlyContract": true,
+        "stopRequired": true
+      },
+      "hopCount": 0,
+      "kind": "telemetry-heartbeat",
+      "maxHops": 2,
+      "metric": {
+        "domain": "oxygen",
+        "marginBand": "nominal",
+        "safetyBound": 20,
+        "unit": "kg",
+        "value": 80
+      },
+      "originHabitatNodeId": "HESTIA",
+      "payloadDigest": "1d019fa21b869e54e5d7a9727358d2f73def6dbd077b5f62e3f5a8d8c326fa9e",
+      "routingTags": [
+        "habitat-mesh",
+        "mars",
+        "nominal",
+        "readonly"
+      ],
+      "targetHabitatNodeId": "CLUSTER-MESH",
+      "ttlSteps": 8
+    },
+    {
+      "capsuleId": "spore-prometheus-energy-reserve-s3",
+      "consentPosture": {
+        "defaultOff": true,
+        "humanOverrideRequired": true,
+        "nonCommercial": true,
+        "offlineDeterministic": true,
+        "readonlyContract": true,
+        "stopRequired": true
+      },
+      "hopCount": 0,
+      "kind": "reserve-alert",
+      "maxHops": 2,
+      "metric": {
+        "domain": "power",
+        "marginBand": "below-reserve",
+        "safetyBound": 10,
+        "unit": "kWh",
+        "value": 7
+      },
+      "originHabitatNodeId": "PROMETHEUS",
+      "payloadDigest": "058b2285b6b1bf0a5179197ccdf754ccf6242994038e49c0220dd12d88489d61",
+      "routingTags": [
+        "habitat-mesh",
+        "mars",
+        "power-reserve",
+        "readonly"
+      ],
+      "targetHabitatNodeId": "CLUSTER-MESH",
+      "ttlSteps": 6
+    }
+  ],
+  "stopRequired": true,
+  "syntheticOnly": true,
+  "targetSystem": "meku-mycelium",
+  "tickIndex": 3
+}
