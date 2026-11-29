@@ -1,0 +1,129 @@
+{
+  "schema": "meku.mars-pow-evidence-packet.v0",
+  "targetProtocol": "meku.pow/1",
+  "sourceSchema": "meku.mars.sim-summary.v0",
+  "sourceRepo": "mekusimeku/meku-mars-demo",
+  "sourceCommit": "62abcca764e8636c2a59f29c34d86ff582b85b4e",
+  "simulationId": "storm-share-water-seed-7",
+  "modelVersion": "mars-genesis-browser-v1",
+  "seed": 7,
+  "step": 3,
+  "generatedAt": "2026-11-16T00:00:00.000Z",
+  "simulated": true,
+  "syntheticOnly": true,
+  "dataClass": "public-synthetic",
+  "unpaidOnly": true,
+  "zeroPocket": true,
+  "liveTelemetry": false,
+  "controlsHabitat": false,
+  "liveWorkOrderDispatched": false,
+  "pocketAccessed": false,
+  "livePayments": false,
+  "grantsAuthority": false,
+  "consentGranted": true,
+  "humanStopActive": false,
+  "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+  "sourceEvidenceDigest": "daafdf6b5d343a96186c0579099d0a3f922bdc8ae781d127d4b12dcf51b4aa1c",
+  "evidenceSummary": {
+    "settlementCount": 3,
+    "eventCount": 9,
+    "onlineSettlements": [
+      "ARES",
+      "HESTIA",
+      "PROMETHEUS"
+    ],
+    "reserveAlertSettlements": [
+      "ARES",
+      "PROMETHEUS"
+    ],
+    "quarantinedTotal": 1,
+    "pendingTasksTotal": 2
+  },
+  "settlements": [
+    {
+      "name": "ARES",
+      "online": true,
+      "alerts": 1,
+      "pendingTasks": 1,
+      "quarantinedPackages": 1,
+      "atOrBelowReserve": [
+        "water"
+      ]
+    },
+    {
+      "name": "HESTIA",
+      "online": true,
+      "alerts": 0,
+      "pendingTasks": 0,
+      "quarantinedPackages": 0,
+      "atOrBelowReserve": []
+    },
+    {
+      "name": "PROMETHEUS",
+      "online": true,
+      "alerts": 1,
+      "pendingTasks": 1,
+      "quarantinedPackages": 0,
+      "atOrBelowReserve": [
+        "energy"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-18",
+      "step": 3,
+      "settlement": "ARES",
+      "kind": "task proposed"
+    },
+    {
+      "id": "evt-16",
+      "step": 3,
+      "settlement": "ARES",
+      "kind": "evidence"
+    },
+    {
+      "id": "evt-13",
+      "step": 3,
+      "settlement": "ARES",
+      "kind": "external simulated loss"
+    },
+    {
+      "id": "evt-12",
+      "step": 3,
+      "settlement": "ARES",
+      "kind": "knowledge received"
+    },
+    {
+      "id": "evt-11",
+      "step": 0,
+      "settlement": "HESTIA",
+      "kind": "message queued"
+    },
+    {
+      "id": "evt-8",
+      "step": 0,
+      "settlement": "HESTIA",
+      "kind": "evidence"
+    },
+    {
+      "id": "evt-6",
+      "step": 0,
+      "settlement": "PROMETHEUS",
+      "kind": "task proposed"
+    },
+    {
+      "id": "evt-4",
+      "step": 0,
+      "settlement": "PROMETHEUS",
+      "kind": "evidence"
+    },
+    {
+      "id": "evt-1",
+      "step": 0,
+      "settlement": "PROMETHEUS",
+      "kind": "external simulated loss"
+    }
+  ],
+  "packetDigest": "8080edccd7ac31348920e4f1db596dd0f880d1447005305b7fb1d94928521414"
+}

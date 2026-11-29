@@ -1,0 +1,140 @@
+// Read-only verifier CLI for all 6 static JSON contracts under contract/.
+// Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
+// byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { contractProblem } from './validate.mjs';
+import { makeFixture } from './make-fixture.mjs';
+import { makeAdversarialFixture } from './make-adversarial-fixture.mjs';
+import { makeBenchmarkSummary } from './make-benchmark-summary.mjs';
+import { makeCoreSchedulePacket } from './make-core-schedule-packet.mjs';
+import { makePowEvidencePacket } from './make-pow-evidence-packet.mjs';
+import { makeDecisionTraceMatrix } from './make-decision-trace-matrix.mjs';
+import {
+  MAX_PACKET_BYTES,
+  verifyEvidencePacket,
+  verifyMarsAdversarialBundle,
+  verifyMarsBenchmarkSummaryPacket,
+  verifyMarsDecisionTraceMatrix,
+} from './evidence-packets.mjs';
+
+export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
+  'fixture-seed-7.json': {
+    bytes: 2111,
+    sha256: 'e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b',
+  },
+  'fixture-adversarial-seeds.json': {
+    bytes: 8395,
+    sha256: '4a48cece5f4a89c1b706c08410c87f3fc76db79ea4515ed813487d9424545181',
+  },
+  'benchmark-summary.json': {
+    bytes: 8679,
+    sha256: '1305de9b575ec4af91a855342d45b582e3c716d2b896e50a3393d1b32df93d61',
+  },
+});
+
+function sha256Buffer(buf) {
+  return createHash('sha256').update(buf).digest('hex');
+}
+
+export async function verifyAllContracts() {
+  const pythonBenchLf = readFileSync(new URL('../data/python-benchmark.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const pythonBenchSha256 = createHash('sha256').update(pythonBenchLf, 'utf8').digest('hex');
+
+  const seed7Buf = readFileSync(new URL('./fixture-seed-7.json', import.meta.url));
+  const seed7Sha256 = sha256Buffer(seed7Buf);
+
+  const specs = [
+    {
+      file: 'fixture-seed-7.json',
+      generate: makeFixture,
+      verify: async doc => {
+        const problem = await contractProblem(doc);
+        return problem === null ? { ok: true, schema: doc.schema } : { ok: false, reason: problem };
+      },
+    },
+    {
+      file: 'fixture-adversarial-seeds.json',
+      generate: makeAdversarialFixture,
+      verify: async doc => verifyMarsAdversarialBundle(doc),
+    },
+    {
+      file: 'benchmark-summary.json',
+      generate: makeBenchmarkSummary,
+      verify: async doc => verifyMarsBenchmarkSummaryPacket(doc, { expectedSourceSha256: pythonBenchSha256 }),
+    },
+    {
+      file: 'core-schedule-packet.json',
+      generate: makeCoreSchedulePacket,
+      verify: async doc => verifyEvidencePacket(doc, { expectedSourceDigest: seed7Sha256 }),
+    },
+    {
+      file: 'pow-evidence-packet.json',
+      generate: makePowEvidencePacket,
+      verify: async doc => verifyEvidencePacket(doc, { expectedSourceDigest: seed7Sha256 }),
+    },
+    {
+      file: 'decision-trace-matrix.json',
+      generate: makeDecisionTraceMatrix,
+      verify: async doc => verifyMarsDecisionTraceMatrix(doc),
+    },
+  ];
+
+  const results = [];
+  const failures = [];
+
+  for (const spec of specs) {
+    const fileUrl = new URL(`./${spec.file}`, import.meta.url);
+    const rawBuf = readFileSync(fileUrl);
+    const rawText = rawBuf.toString('utf8');
+    const bytes = rawBuf.byteLength;
+    const sha256 = sha256Buffer(rawBuf);
+    const lfOnly = !rawBuf.includes(0x0d);
+    const underCap = bytes > 0 && bytes < MAX_PACKET_BYTES;
+
+    let doc;
+    try {
+      doc = JSON.parse(rawText);
+    } catch (_err) {
+      failures.push(`${spec.file}: INVALID_JSON`);
+      continue;
+    }
+
+    const expectedText = JSON.stringify(await spec.generate(), null, 2) + '\n';
+    const reproducible = rawText === expectedText;
+    const verification = await spec.verify(doc);
+    const priorPin = IMMUTABLE_PRIOR_CONTRACTS[spec.file] ?? null;
+    const immutableOk = priorPin ? bytes === priorPin.bytes && sha256 === priorPin.sha256 : true;
+
+    if (!lfOnly) failures.push(`${spec.file}: CRLF_DETECTED`);
+    if (!underCap) failures.push(`${spec.file}: SIZE_CAP_EXCEEDED (${bytes} >= ${MAX_PACKET_BYTES})`);
+    if (!reproducible) failures.push(`${spec.file}: NOT_REPRODUCIBLE`);
+    if (!verification.ok) failures.push(`${spec.file}: VERIFY_FAILED (${verification.reason})`);
+    if (!immutableOk) failures.push(`${spec.file}: IMMUTABLE_PRIOR_CONTRACT_DRIFT`);
+
+    results.push({
+      file: `contract/${spec.file}`,
+      schema: doc.schema,
+      bytes,
+      sha256,
+      lfOnly,
+      underCap,
+      reproducible,
+      immutableOk,
+      verifyOk: verification.ok,
+      digest: doc.packetDigest ?? doc.matrixDigest ?? doc.bundleDigest ?? doc.evidenceDigest ?? null,
+    });
+  }
+
+  return { ok: failures.length === 0, contractCount: results.length, failures, results };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const report = await verifyAllContracts();
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  if (!report.ok) {
+    process.stderr.write(`Contract verification failed:\n- ${report.failures.join('\n- ')}\n`);
+    process.exit(1);
+  }
+}

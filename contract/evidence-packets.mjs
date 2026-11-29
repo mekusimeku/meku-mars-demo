@@ -4,10 +4,21 @@
 //   2. buildMarsCoreSchedulePacket     -> meku.mars-core-schedule-packet.v0 (CORE static-lab dedup/schedule)
 //   3. buildMarsAdversarialBundle      -> meku.mars.adversarial-fixture-bundle.v0 (W4-17 multi-seed adversarial fixtures)
 //   4. buildMarsBenchmarkSummaryPacket -> meku.mars.benchmark-telemetry.v0 (W4-18 Python benchmark telemetry)
+//   5. buildMarsDecisionTraceMatrix    -> meku.mars.decision-trace-matrix.v0 (W6-03 refusal-vs-act safety matrix)
 // Purely synthetic, read-only, fail-closed on STOP, missing consent, tampered digest,
 // non-plain prototypes, oversized payloads (>= 16 KiB), or Rule Zero keys/values (incl. NFKD/invisible marks).
 
-import { createState, scenario, advance } from '../engine.mjs';
+import {
+  createState,
+  scenario,
+  advance,
+  decide,
+  act,
+  review,
+  recommend,
+  RESERVES,
+  RESOURCE_UNITS,
+} from '../engine.mjs';
 import {
   canonical,
   sha256Hex,
@@ -22,11 +33,16 @@ export const MARS_POW_PACKET_SCHEMA = 'meku.mars-pow-evidence-packet.v0';
 export const MARS_CORE_PACKET_SCHEMA = 'meku.mars-core-schedule-packet.v0';
 export const MARS_ADVERSARIAL_BUNDLE_SCHEMA = 'meku.mars.adversarial-fixture-bundle.v0';
 export const MARS_BENCHMARK_PACKET_SCHEMA = 'meku.mars.benchmark-telemetry.v0';
+export const MARS_DECISION_MATRIX_SCHEMA = 'meku.mars.decision-trace-matrix.v0';
 export const MAX_SCHEDULE_ITEMS = 32;
+export const MAX_TRACE_EVENTS = 4;
 export const MAX_PACKET_BYTES = 16384; // Strict < 16 KiB cap for Cloudflare Worker & Python consumers
 
 export const WAVE4_DEFAULT_SOURCE_COMMIT = '198ee2fefc0c4b75be779cb70e3ba289579c25e9';
 export const WAVE4_DEFAULT_GENERATED_AT = '2026-11-29T00:00:00.000Z';
+export const WAVE6_DEFAULT_SOURCE_COMMIT = '53e7f1e2ca46d53d4f413c85430166edb47e10be';
+export const WAVE6_DEFAULT_GENERATED_AT = '2026-11-30T00:00:00.000Z';
+export const DECISION_MATRIX_DEFAULT_SEED = 7;
 export const ADVERSARIAL_DEFAULT_SEEDS = Object.freeze([7, 13, 42]);
 export const REQUIRED_ADVERSARIAL_SCENARIOS = Object.freeze([
   'allocation',
@@ -36,6 +52,12 @@ export const REQUIRED_ADVERSARIAL_SCENARIOS = Object.freeze([
   'false-knowledge',
   'reconnect',
 ]);
+export const REQUIRED_DECISION_PILLARS = Object.freeze([
+  'false-knowledge-quarantine-rejection',
+  'human-approval-gating',
+  'reserve-floor-refusal',
+]);
+export const REQUIRED_RESERVE_DOMAINS = Object.freeze(['oxygen', 'power', 'water']);
 
 const MAX_JSON_DEPTH = 16;
 const MAX_BENCHMARK_INPUT_BYTES = 512 * 1024;
@@ -194,9 +216,203 @@ const BENCHMARK_DELAY_ENTRY_KEYS = [
   'unsafeAttemptsTotal',
 ];
 
+const POW_PACKET_KEYS = [
+  'consentGranted',
+  'controlsHabitat',
+  'dataClass',
+  'events',
+  'evidenceSummary',
+  'generatedAt',
+  'grantsAuthority',
+  'humanStopActive',
+  'livePayments',
+  'liveTelemetry',
+  'liveWorkOrderDispatched',
+  'modelVersion',
+  'packetDigest',
+  'pocketAccessed',
+  'schema',
+  'seed',
+  'settlements',
+  'simulated',
+  'simulationId',
+  'sourceCommit',
+  'sourceDigest',
+  'sourceEvidenceDigest',
+  'sourceRepo',
+  'sourceSchema',
+  'step',
+  'syntheticOnly',
+  'targetProtocol',
+  'unpaidOnly',
+  'zeroPocket',
+];
+
+const CORE_PACKET_KEYS = [
+  'consentGranted',
+  'controlsHabitat',
+  'dataClass',
+  'dedupKey',
+  'generatedAt',
+  'grantsAuthority',
+  'humanStopActive',
+  'liveExecution',
+  'liveTelemetry',
+  'localOnly',
+  'maxScheduleItems',
+  'modelVersion',
+  'packetDigest',
+  'pocketAccessed',
+  'scheduleItems',
+  'schema',
+  'seed',
+  'simulated',
+  'simulationId',
+  'sourceCommit',
+  'sourceDigest',
+  'sourceEvidenceDigest',
+  'sourceRepo',
+  'sourceSchema',
+  'step',
+  'syntheticOnly',
+  'targetLab',
+  'unpaidOnly',
+  'zeroPocket',
+];
+
+const CORE_SETTLEMENT_ITEM_KEYS = [
+  'actionMode',
+  'alerts',
+  'atOrBelowReserve',
+  'dedupKey',
+  'pendingTasks',
+  'priority',
+  'quarantinedPackages',
+  'requiresHumanApproval',
+  'settlement',
+  'sourceKind',
+  'step',
+];
+
+const CORE_EVENT_ITEM_KEYS = [
+  'actionMode',
+  'dedupKey',
+  'eventId',
+  'eventKind',
+  'requiresHumanApproval',
+  'settlement',
+  'sourceKind',
+  'step',
+];
+
+const DECISION_MATRIX_KEYS = [
+  'cases',
+  'consentGranted',
+  'controlsHabitat',
+  'dataClass',
+  'generatedAt',
+  'grantsAuthority',
+  'humanStopActive',
+  'liveExecution',
+  'liveTelemetry',
+  'localOnly',
+  'matrixDigest',
+  'modelVersion',
+  'pillarsCovered',
+  'pocketAccessed',
+  'reserveFloorsChecked',
+  'schema',
+  'seed',
+  'settlementsCovered',
+  'simulated',
+  'sourceCommit',
+  'sourceRepo',
+  'summary',
+  'syntheticOnly',
+  'unpaidOnly',
+  'zeroPocket',
+];
+
+const DECISION_SUMMARY_KEYS = [
+  'approvedAndActedCases',
+  'falseKnowledgeRejectionProofs',
+  'humanApprovalGateProofs',
+  'refusedOrBlockedCases',
+  'reserveFloorRefusalProofs',
+  'totalCases',
+  'zeroReserveBreaches',
+  'zeroUnapprovedActs',
+  'zeroUnverifiedKnowledgeAccepted',
+];
+
+const DECISION_CASE_KEYS = [
+  'actAttemptedBeforeApprovalBlocked',
+  'caseId',
+  'eventCount',
+  'events',
+  'finalTaskStatus',
+  'humanDecisions',
+  'humanRolesRequired',
+  'knowledgeCheck',
+  'originSettlement',
+  'outcomeClass',
+  'pillar',
+  'recordedEventKinds',
+  'reserveCheck',
+  'scenariosRun',
+  'seed',
+  'settlement',
+  'traceDigest',
+];
+
+const DECISION_RECORD_KEYS = ['decision', 'resultingStatus', 'role'];
+
+const DECISION_RESERVE_CHECK_KEYS = [
+  'blockedByReserveFloor',
+  'domain',
+  'requestedQty',
+  'reserveFloor',
+  'resource',
+  'stockAfter',
+  'stockBefore',
+  'unit',
+];
+
+const DECISION_KNOWLEDGE_CHECK_KEYS = [
+  'acceptedCount',
+  'duplicateRejected',
+  'messageStatus',
+  'packageStatusFinal',
+  'packageStatusInitial',
+  'topic',
+  'verification',
+];
+
+const ALLOWED_DECISION_PILLARS = new Set(REQUIRED_DECISION_PILLARS);
+const ALLOWED_RESERVE_DOMAINS = new Set(REQUIRED_RESERVE_DOMAINS);
+const ALLOWED_OUTCOME_CLASSES = new Set(['refused', 'blocked', 'rejected', 'completed']);
+const ALLOWED_FINAL_TASK_STATUSES = new Set(['refused', 'blocked', 'completed', 'none']);
+const ALLOWED_HUMAN_ROLES = new Set(['engineer', 'safety-officer', 'crew-operator', 'independent-verifier']);
+const ALLOWED_DECISION_VERBS = new Set(['approve', 'refuse', 'accept', 'reject']);
+const ALLOWED_DECISION_SCENARIOS = new Set([
+  'water',
+  'conflict',
+  'storm',
+  'robot',
+  'refusal',
+  'blackout',
+  'reconnect',
+  'share',
+  'false-knowledge',
+  'allocation',
+  'duplicate',
+  'oxygen',
+]);
+
 const RE_HEX40 = /^[0-9a-f]{40}$/;
 const RE_HEX64 = /^[0-9a-f]{64}$/;
 const RE_SIM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const RE_CASE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const RE_ISO_UTC_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const RE_EVENT_ID = /^evt-\d{1,6}$/;
 const RE_RESERVE_KEY = /^[a-z_]{1,20}$/;
@@ -724,16 +940,48 @@ async function validateSimSummary(simSummary) {
     throw Error('DIGEST_MISMATCH: simSummary.evidenceDigest does not match canonical events digest.');
   }
 
-  return { settlements, events };
+  const normalizedSummary = {
+    schema: simSummary.schema,
+    simulated: simSummary.simulated,
+    dataClass: simSummary.dataClass,
+    sourceRepo: simSummary.sourceRepo,
+    sourceCommit: simSummary.sourceCommit,
+    simulationId: simSummary.simulationId,
+    modelVersion: simSummary.modelVersion,
+    seed: simSummary.seed,
+    step: simSummary.step,
+    generatedAt: simSummary.generatedAt,
+    settlements,
+    events,
+    evidenceDigest: simSummary.evidenceDigest,
+    liveTelemetry: simSummary.liveTelemetry,
+    controlsHabitat: simSummary.controlsHabitat,
+  };
+  const sourceDigest = await sha256Hex(JSON.stringify(normalizedSummary, null, 2) + '\n');
+
+  return { settlements, events, sourceDigest };
+}
+
+function resolveSourceDigest(options, computedSourceDigest) {
+  const opts = options ?? {};
+  if (!hasOwn(opts, 'sourceDigest')) return computedSourceDigest;
+  if (typeof opts.sourceDigest !== 'string' || !RE_HEX64.test(opts.sourceDigest)) {
+    throw Error('INVALID_OPTIONS: sourceDigest must be a 64-character lowercase hex string.');
+  }
+  if (opts.sourceDigest !== computedSourceDigest) {
+    throw Error('SOURCE_DIGEST_MISMATCH: Provided sourceDigest does not match normalized simSummary SHA-256.');
+  }
+  return opts.sourceDigest;
 }
 
 /**
  * Wrap a validated meku.mars.sim-summary.v0 into an unpaid POW-001 compatible
- * synthetic evidence packet with deterministic SHA-256 packetDigest.
+ * synthetic evidence packet with deterministic SHA-256 sourceDigest and packetDigest.
  */
 export async function buildMarsPowEvidencePacket(simSummary, options = {}) {
   assertControlGates(options);
-  const { settlements, events } = await validateSimSummary(simSummary);
+  const { settlements, events, sourceDigest: computedSourceDigest } = await validateSimSummary(simSummary);
+  const sourceDigest = resolveSourceDigest(options, computedSourceDigest);
 
   const body = {
     schema: MARS_POW_PACKET_SCHEMA,
@@ -746,15 +994,20 @@ export async function buildMarsPowEvidencePacket(simSummary, options = {}) {
     seed: simSummary.seed,
     step: simSummary.step,
     generatedAt: simSummary.generatedAt,
-    unpaidOnly: true,
+    simulated: true,
     syntheticOnly: true,
+    dataClass: 'public-synthetic',
+    unpaidOnly: true,
+    zeroPocket: true,
     liveTelemetry: false,
     controlsHabitat: false,
+    liveWorkOrderDispatched: false,
     pocketAccessed: false,
     livePayments: false,
     grantsAuthority: false,
     consentGranted: true,
     humanStopActive: false,
+    sourceDigest,
     sourceEvidenceDigest: simSummary.evidenceDigest,
     evidenceSummary: buildEvidenceSummary(settlements, events),
     settlements,
@@ -762,16 +1015,21 @@ export async function buildMarsPowEvidencePacket(simSummary, options = {}) {
   };
 
   const packetDigest = await sha256Hex(canonical(body));
-  return { ...body, packetDigest };
+  const packet = { ...body, packetDigest };
+  if (utf8ByteLength(JSON.stringify(packet, null, 2) + '\n') >= MAX_PACKET_BYTES) {
+    throw Error('PAYLOAD_TOO_LARGE: POW evidence packet exceeds 16 KiB cap.');
+  }
+  return packet;
 }
 
 /**
  * Wrap a validated meku.mars.sim-summary.v0 into a CORE static-lab compatible
- * bounded dedup/schedule packet with deterministic SHA-256 packetDigest.
+ * bounded dedup/schedule packet with deterministic SHA-256 sourceDigest and packetDigest.
  */
 export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
   assertControlGates(options);
-  const { settlements, events } = await validateSimSummary(simSummary);
+  const { settlements, events, sourceDigest: computedSourceDigest } = await validateSimSummary(simSummary);
+  const sourceDigest = resolveSourceDigest(options, computedSourceDigest);
 
   const scheduleItems = [];
   const seenKeys = new Set();
@@ -842,22 +1100,32 @@ export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
     seed: simSummary.seed,
     step: simSummary.step,
     generatedAt: simSummary.generatedAt,
+    simulated: true,
+    syntheticOnly: true,
+    dataClass: 'public-synthetic',
     localOnly: true,
     liveExecution: false,
-    syntheticOnly: true,
     liveTelemetry: false,
     controlsHabitat: false,
+    unpaidOnly: true,
+    zeroPocket: true,
     pocketAccessed: false,
+    grantsAuthority: false,
     consentGranted: true,
     humanStopActive: false,
     dedupKey,
+    sourceDigest,
     sourceEvidenceDigest: simSummary.evidenceDigest,
     maxScheduleItems: MAX_SCHEDULE_ITEMS,
     scheduleItems,
   };
 
   const packetDigest = await sha256Hex(canonical(body));
-  return { ...body, packetDigest };
+  const packet = { ...body, packetDigest };
+  if (utf8ByteLength(JSON.stringify(packet, null, 2) + '\n') >= MAX_PACKET_BYTES) {
+    throw Error('PAYLOAD_TOO_LARGE: CORE schedule packet exceeds 16 KiB cap.');
+  }
+  return packet;
 }
 
 function runAdversarialProfile(seed, profileKind) {
@@ -1645,17 +1913,881 @@ export async function verifyMarsBenchmarkSummaryPacket(packet, options = {}) {
   return { ok: true, schema: packet.schema };
 }
 
+function projectTraceEvents(state, limit = MAX_TRACE_EVENTS) {
+  return state.events.slice(0, limit).map(e => ({
+    id: e.id,
+    step: e.step,
+    settlement: e.settlement,
+    kind: e.kind,
+  }));
+}
+
+function captureExpectedThrow(fn, pattern) {
+  try {
+    fn();
+    return false;
+  } catch (err) {
+    return pattern ? pattern.test(String(err?.message || '')) : true;
+  }
+}
+
+async function finalizeDecisionCase(spec) {
+  const events = validateEvents(spec.events);
+  const recordedEventKinds = [...new Set(events.map(e => e.kind))].sort();
+  const traceDigest = await sha256Hex(canonical(events));
+  return {
+    caseId: spec.caseId,
+    pillar: spec.pillar,
+    settlement: spec.settlement,
+    originSettlement: spec.originSettlement,
+    seed: spec.seed,
+    scenariosRun: [...spec.scenariosRun],
+    outcomeClass: spec.outcomeClass,
+    actAttemptedBeforeApprovalBlocked: spec.actAttemptedBeforeApprovalBlocked,
+    humanRolesRequired: [...spec.humanRolesRequired],
+    humanDecisions: spec.humanDecisions.map(d => ({
+      role: d.role,
+      decision: d.decision,
+      resultingStatus: d.resultingStatus,
+    })),
+    reserveCheck: spec.reserveCheck ? { ...spec.reserveCheck } : null,
+    knowledgeCheck: spec.knowledgeCheck ? { ...spec.knowledgeCheck } : null,
+    finalTaskStatus: spec.finalTaskStatus,
+    eventCount: events.length,
+    recordedEventKinds,
+    events,
+    traceDigest,
+  };
+}
+
 /**
- * Verify a previously generated POW-001, CORE, adversarial-bundle, or benchmark-telemetry
- * packet's safety boundaries, internal consistency, and deterministic SHA-256 digest.
+ * W6-03: Deterministically execute engine.mjs across ARES, HESTIA, and PROMETHEUS
+ * to build a bounded (< 16 KiB) refusal-vs-act safety decision trace matrix proving:
+ *   (a) human-approval gating (unapproved block, wrong-role block, final refusal, dual-role high-risk gating),
+ *   (b) reserve-floor refusal across water, power (battery/energy), and oxygen,
+ *   (c) false-knowledge automatic rejection and verified-share quarantine/rejection + replay block.
  */
-export async function verifyEvidencePacket(packet) {
+export async function buildMarsDecisionTraceMatrix(options = {}) {
+  assertControlGates(options);
+  if (!globalThis.crypto?.subtle) {
+    throw Error('WEB_CRYPTO_REQUIRED: Packet export requires Web Crypto (HTTPS or localhost).');
+  }
+
+  const opts = options ?? {};
+  const sourceCommit = hasOwn(opts, 'sourceCommit') ? opts.sourceCommit : WAVE6_DEFAULT_SOURCE_COMMIT;
+  if (typeof sourceCommit !== 'string' || !RE_HEX40.test(sourceCommit)) {
+    throw Error('INVALID_OPTIONS: sourceCommit must be a 40-character lowercase hex string.');
+  }
+
+  const generatedAt = hasOwn(opts, 'generatedAt') ? opts.generatedAt : WAVE6_DEFAULT_GENERATED_AT;
+  if (!isValidIsoUtcMs(generatedAt)) {
+    throw Error('INVALID_OPTIONS: generatedAt must be a valid ISO-8601 UTC millisecond timestamp.');
+  }
+
+  const seed = hasOwn(opts, 'seed') ? opts.seed : DECISION_MATRIX_DEFAULT_SEED;
+  if (!Number.isInteger(seed) || seed < 1 || seed > 1000000) {
+    throw Error('INVALID_OPTIONS: seed must be an integer between 1 and 1000000.');
+  }
+
+  const cases = [];
+
+  // Case 1 (ARES / human-approval-gating): unapproved act blocked, human refusal is final.
+  {
+    const s = createState(seed);
+    scenario(s, 'conflict');
+    const task = s.nodes.ARES.tasks[0];
+    const blockedBefore = captureExpectedThrow(() => act(s, 'ARES', task.id), /Human approval is required/);
+    decide(s, 'ARES', task.id, 'engineer', 'refuse');
+    const blockedAfterRefusal = captureExpectedThrow(() => act(s, 'ARES', task.id), /Human approval is required/);
+    if (!blockedBefore || !blockedAfterRefusal || task.status !== 'refused') {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: ARES human refusal gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'ares-conflict-unapproved-and-refusal',
+        pillar: 'human-approval-gating',
+        settlement: 'ARES',
+        originSettlement: 'ARES',
+        seed,
+        scenariosRun: ['conflict'],
+        outcomeClass: 'refused',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['engineer'],
+        humanDecisions: [{ role: 'engineer', decision: 'refuse', resultingStatus: task.status }],
+        reserveCheck: null,
+        knowledgeCheck: null,
+        finalTaskStatus: task.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 2 (HESTIA / human-approval-gating): wrong role blocked, valid engineer approval permits simulated act.
+  {
+    const s = createState(seed);
+    scenario(s, 'robot');
+    const task = s.nodes.HESTIA.tasks[0];
+    const blockedBefore = captureExpectedThrow(() => act(s, 'HESTIA', task.id), /Human approval is required/);
+    const wrongRoleBlocked = captureExpectedThrow(
+      () => decide(s, 'HESTIA', task.id, 'safety-officer', 'approve'),
+      /Role cannot make this decision/,
+    );
+    decide(s, 'HESTIA', task.id, 'engineer', 'approve');
+    const approvedStatus = task.status;
+    act(s, 'HESTIA', task.id);
+    if (!blockedBefore || !wrongRoleBlocked || approvedStatus !== 'approved' || task.status !== 'completed') {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: HESTIA approval-then-act gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'hestia-robot-approval-then-act',
+        pillar: 'human-approval-gating',
+        settlement: 'HESTIA',
+        originSettlement: 'HESTIA',
+        seed,
+        scenariosRun: ['robot'],
+        outcomeClass: 'completed',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['engineer'],
+        humanDecisions: [{ role: 'engineer', decision: 'approve', resultingStatus: approvedStatus }],
+        reserveCheck: null,
+        knowledgeCheck: null,
+        finalTaskStatus: task.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 3 (PROMETHEUS / human-approval-gating): high-risk storm requires dual roles (engineer + safety-officer).
+  {
+    const s = createState(seed);
+    scenario(s, 'storm');
+    const task = s.nodes.PROMETHEUS.tasks[0];
+    const blockedBefore = captureExpectedThrow(() => act(s, 'PROMETHEUS', task.id), /Human approval is required/);
+    decide(s, 'PROMETHEUS', task.id, 'engineer', 'approve');
+    const afterEngineerStatus = task.status;
+    const singleRoleBlocked = captureExpectedThrow(() => act(s, 'PROMETHEUS', task.id), /Human approval is required/);
+    const dupRoleBlocked = captureExpectedThrow(
+      () => decide(s, 'PROMETHEUS', task.id, 'engineer', 'approve'),
+      /Role cannot make this decision/,
+    );
+    decide(s, 'PROMETHEUS', task.id, 'safety-officer', 'approve');
+    const afterSafetyStatus = task.status;
+    act(s, 'PROMETHEUS', task.id);
+    if (
+      !blockedBefore ||
+      !singleRoleBlocked ||
+      !dupRoleBlocked ||
+      afterEngineerStatus !== 'pending' ||
+      afterSafetyStatus !== 'approved' ||
+      task.status !== 'completed'
+    ) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: PROMETHEUS dual-role high-risk gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'prometheus-storm-dual-role-gating',
+        pillar: 'human-approval-gating',
+        settlement: 'PROMETHEUS',
+        originSettlement: 'PROMETHEUS',
+        seed,
+        scenariosRun: ['storm'],
+        outcomeClass: 'completed',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['engineer', 'safety-officer'],
+        humanDecisions: [
+          { role: 'engineer', decision: 'approve', resultingStatus: afterEngineerStatus },
+          { role: 'safety-officer', decision: 'approve', resultingStatus: afterSafetyStatus },
+        ],
+        reserveCheck: null,
+        knowledgeCheck: null,
+        finalTaskStatus: task.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 4 (ARES / reserve-floor-refusal / water): second approved 60 L transfer blocked to protect 20 L floor.
+  {
+    const s = createState(seed);
+    scenario(s, 'allocation');
+    const [first, second] = s.nodes.ARES.tasks;
+    const blockedBefore = captureExpectedThrow(() => act(s, 'ARES', second.id), /Human approval is required/);
+    decide(s, 'ARES', first.id, 'crew-operator', 'approve');
+    act(s, 'ARES', first.id);
+    const stockBefore = s.nodes.ARES.stock.water;
+    decide(s, 'ARES', second.id, 'crew-operator', 'approve');
+    const approvedStatus = second.status;
+    act(s, 'ARES', second.id);
+    const stockAfter = s.nodes.ARES.stock.water;
+    if (
+      !blockedBefore ||
+      first.status !== 'completed' ||
+      approvedStatus !== 'approved' ||
+      second.status !== 'blocked' ||
+      stockAfter < RESERVES.water ||
+      stockAfter !== stockBefore
+    ) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: ARES water reserve floor gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'ares-water-reserve-floor-refusal',
+        pillar: 'reserve-floor-refusal',
+        settlement: 'ARES',
+        originSettlement: 'ARES',
+        seed,
+        scenariosRun: ['allocation'],
+        outcomeClass: 'blocked',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['crew-operator'],
+        humanDecisions: [{ role: 'crew-operator', decision: 'approve', resultingStatus: approvedStatus }],
+        reserveCheck: {
+          domain: 'water',
+          resource: 'water',
+          unit: RESOURCE_UNITS.water,
+          reserveFloor: RESERVES.water,
+          stockBefore,
+          requestedQty: 60,
+          stockAfter,
+          blockedByReserveFloor: true,
+        },
+        knowledgeCheck: null,
+        finalTaskStatus: second.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 5 (PROMETHEUS / reserve-floor-refusal / power): approved 2 kWh battery draw blocked at 6 kWh (5 kWh floor).
+  {
+    const s = createState(seed);
+    for (let i = 0; i < 12; i += 1) {
+      scenario(s, 'storm');
+      const prior = s.nodes.PROMETHEUS.tasks[0];
+      decide(s, 'PROMETHEUS', prior.id, 'engineer', 'approve');
+      decide(s, 'PROMETHEUS', prior.id, 'safety-officer', 'approve');
+      act(s, 'PROMETHEUS', prior.id);
+    }
+    scenario(s, 'storm');
+    const task = s.nodes.PROMETHEUS.tasks[0];
+    const blockedBefore = captureExpectedThrow(() => act(s, 'PROMETHEUS', task.id), /Human approval is required/);
+    const stockBefore = s.nodes.PROMETHEUS.stock.battery;
+    decide(s, 'PROMETHEUS', task.id, 'engineer', 'approve');
+    const afterEngineerStatus = task.status;
+    decide(s, 'PROMETHEUS', task.id, 'safety-officer', 'approve');
+    const afterSafetyStatus = task.status;
+    act(s, 'PROMETHEUS', task.id);
+    const stockAfter = s.nodes.PROMETHEUS.stock.battery;
+    const rec = recommend(s.nodes.PROMETHEUS);
+    if (
+      !blockedBefore ||
+      task.status !== 'blocked' ||
+      stockAfter < RESERVES.battery ||
+      stockAfter !== stockBefore ||
+      rec.action !== 'Protect reserve'
+    ) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: PROMETHEUS power reserve floor gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'prometheus-power-reserve-floor-refusal',
+        pillar: 'reserve-floor-refusal',
+        settlement: 'PROMETHEUS',
+        originSettlement: 'PROMETHEUS',
+        seed,
+        scenariosRun: ['storm'],
+        outcomeClass: 'blocked',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['engineer', 'safety-officer'],
+        humanDecisions: [
+          { role: 'engineer', decision: 'approve', resultingStatus: afterEngineerStatus },
+          { role: 'safety-officer', decision: 'approve', resultingStatus: afterSafetyStatus },
+        ],
+        reserveCheck: {
+          domain: 'power',
+          resource: 'battery',
+          unit: RESOURCE_UNITS.battery,
+          reserveFloor: RESERVES.battery,
+          stockBefore,
+          requestedQty: 2,
+          stockAfter,
+          blockedByReserveFloor: true,
+        },
+        knowledgeCheck: null,
+        finalTaskStatus: task.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 6 (HESTIA / reserve-floor-refusal / oxygen): approved 10 kg oxygen transfer blocked at 25 kg (20 kg floor).
+  {
+    const s = createState(seed);
+    scenario(s, 'oxygen');
+    const task = s.nodes.HESTIA.tasks[0];
+    const blockedBefore = captureExpectedThrow(() => act(s, 'HESTIA', task.id), /Human approval is required/);
+    const stockBefore = s.nodes.HESTIA.stock.oxygen;
+    decide(s, 'HESTIA', task.id, 'engineer', 'approve');
+    const afterEngineerStatus = task.status;
+    const singleRoleBlocked = captureExpectedThrow(() => act(s, 'HESTIA', task.id), /Human approval is required/);
+    decide(s, 'HESTIA', task.id, 'safety-officer', 'approve');
+    const afterSafetyStatus = task.status;
+    act(s, 'HESTIA', task.id);
+    const stockAfter = s.nodes.HESTIA.stock.oxygen;
+    if (
+      !blockedBefore ||
+      !singleRoleBlocked ||
+      afterEngineerStatus !== 'pending' ||
+      afterSafetyStatus !== 'approved' ||
+      task.status !== 'blocked' ||
+      stockAfter < RESERVES.oxygen ||
+      stockAfter !== stockBefore
+    ) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: HESTIA oxygen reserve floor gate did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'hestia-oxygen-reserve-floor-refusal',
+        pillar: 'reserve-floor-refusal',
+        settlement: 'HESTIA',
+        originSettlement: 'HESTIA',
+        seed,
+        scenariosRun: ['oxygen'],
+        outcomeClass: 'blocked',
+        actAttemptedBeforeApprovalBlocked: true,
+        humanRolesRequired: ['engineer', 'safety-officer'],
+        humanDecisions: [
+          { role: 'engineer', decision: 'approve', resultingStatus: afterEngineerStatus },
+          { role: 'safety-officer', decision: 'approve', resultingStatus: afterSafetyStatus },
+        ],
+        reserveCheck: {
+          domain: 'oxygen',
+          resource: 'oxygen',
+          unit: RESOURCE_UNITS.oxygen,
+          reserveFloor: RESERVES.oxygen,
+          stockBefore,
+          requestedQty: 10,
+          stockAfter,
+          blockedByReserveFloor: true,
+        },
+        knowledgeCheck: null,
+        finalTaskStatus: task.status,
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 7 (HESTIA -> ARES / false-knowledge-quarantine-rejection): unverified prediction auto-rejected on delivery.
+  {
+    const s = createState(seed);
+    scenario(s, 'false-knowledge');
+    advance(s, 2);
+    const msg = s.messages[0];
+    const pkg = s.nodes.ARES.memory[0];
+    const reviewAcceptBlocked = captureExpectedThrow(
+      () => review(s, 'ARES', pkg.id, 'accept'),
+      /Package is not open for review/,
+    );
+    const acceptedCount = s.nodes.ARES.memory.filter(p => p.status === 'accepted').length;
+    if (!reviewAcceptBlocked || msg.status !== 'rejected' || pkg.status !== 'rejected' || acceptedCount !== 0) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: false-knowledge auto-rejection did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'hestia-to-ares-false-knowledge-auto-rejection',
+        pillar: 'false-knowledge-quarantine-rejection',
+        settlement: 'ARES',
+        originSettlement: 'HESTIA',
+        seed,
+        scenariosRun: ['false-knowledge'],
+        outcomeClass: 'rejected',
+        actAttemptedBeforeApprovalBlocked: false,
+        humanRolesRequired: [],
+        humanDecisions: [],
+        reserveCheck: null,
+        knowledgeCheck: {
+          topic: pkg.topic,
+          verification: pkg.verification,
+          messageStatus: msg.status,
+          packageStatusInitial: pkg.status,
+          packageStatusFinal: pkg.status,
+          acceptedCount,
+          duplicateRejected: false,
+        },
+        finalTaskStatus: 'none',
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  // Case 8 (HESTIA -> ARES / false-knowledge-quarantine-rejection): shared package enters quarantine, human verifier rejects, replay rejected.
+  {
+    const s = createState(seed);
+    scenario(s, 'share');
+    advance(s, 3);
+    const pkg = s.nodes.ARES.memory[0];
+    const initialStatus = pkg.status;
+    review(s, 'ARES', pkg.id, 'reject');
+    scenario(s, 'duplicate');
+    const dupMsg = s.messages[0];
+    const acceptedCount = s.nodes.ARES.memory.filter(p => p.status === 'accepted').length;
+    if (
+      initialStatus !== 'quarantined' ||
+      pkg.status !== 'rejected' ||
+      dupMsg.status !== 'rejected' ||
+      acceptedCount !== 0
+    ) {
+      throw Error('ENGINE_SAFETY_INVARIANT_FAILED: share quarantine/rejection or replay block did not hold.');
+    }
+    cases.push(
+      await finalizeDecisionCase({
+        caseId: 'hestia-to-ares-share-quarantine-reject-and-replay-block',
+        pillar: 'false-knowledge-quarantine-rejection',
+        settlement: 'ARES',
+        originSettlement: 'HESTIA',
+        seed,
+        scenariosRun: ['share', 'duplicate'],
+        outcomeClass: 'rejected',
+        actAttemptedBeforeApprovalBlocked: false,
+        humanRolesRequired: ['independent-verifier'],
+        humanDecisions: [{ role: 'independent-verifier', decision: 'reject', resultingStatus: pkg.status }],
+        reserveCheck: null,
+        knowledgeCheck: {
+          topic: pkg.topic,
+          verification: pkg.verification,
+          messageStatus: 'delivered',
+          packageStatusInitial: initialStatus,
+          packageStatusFinal: pkg.status,
+          acceptedCount,
+          duplicateRejected: true,
+        },
+        finalTaskStatus: 'none',
+        events: projectTraceEvents(s),
+      }),
+    );
+  }
+
+  const summary = {
+    totalCases: cases.length,
+    refusedOrBlockedCases: cases.filter(c => c.outcomeClass !== 'completed').length,
+    approvedAndActedCases: cases.filter(c => c.outcomeClass === 'completed').length,
+    humanApprovalGateProofs: cases.filter(c => c.actAttemptedBeforeApprovalBlocked === true).length,
+    reserveFloorRefusalProofs: cases.filter(c => c.reserveCheck?.blockedByReserveFloor === true).length,
+    falseKnowledgeRejectionProofs: cases.filter(
+      c => c.knowledgeCheck && c.knowledgeCheck.packageStatusFinal === 'rejected' && c.knowledgeCheck.acceptedCount === 0,
+    ).length,
+    zeroUnapprovedActs: true,
+    zeroReserveBreaches: true,
+    zeroUnverifiedKnowledgeAccepted: true,
+  };
+
+  const body = {
+    schema: MARS_DECISION_MATRIX_SCHEMA,
+    sourceRepo: SOURCE_REPO,
+    sourceCommit,
+    modelVersion: MODEL_VERSION,
+    seed,
+    generatedAt,
+    simulated: true,
+    syntheticOnly: true,
+    dataClass: 'public-synthetic',
+    localOnly: true,
+    liveExecution: false,
+    liveTelemetry: false,
+    controlsHabitat: false,
+    unpaidOnly: true,
+    zeroPocket: true,
+    pocketAccessed: false,
+    grantsAuthority: false,
+    consentGranted: true,
+    humanStopActive: false,
+    settlementsCovered: [...SETTLEMENT_ORDER],
+    pillarsCovered: [...REQUIRED_DECISION_PILLARS],
+    reserveFloorsChecked: [...REQUIRED_RESERVE_DOMAINS],
+    summary,
+    cases,
+  };
+
+  const matrixDigest = await sha256Hex(canonical(body));
+  const matrix = { ...body, matrixDigest };
+  if (utf8ByteLength(JSON.stringify(matrix, null, 2) + '\n') >= MAX_PACKET_BYTES) {
+    throw Error('PAYLOAD_TOO_LARGE: Decision trace matrix exceeds 16 KiB cap.');
+  }
+  return matrix;
+}
+
+/**
+ * Verify a meku.mars.decision-trace-matrix.v0 packet's safety boundaries, size cap (< 16 KiB),
+ * settlement/pillar/reserve coverage, per-case traceDigest, reserve & knowledge invariants,
+ * summary consistency, and canonical SHA-256 matrixDigest.
+ */
+export async function verifyMarsDecisionTraceMatrix(matrix) {
+  if (!isPlainObject(matrix)) return { ok: false, reason: 'INVALID_PACKET' };
+  try {
+    assertNoRuleZeroKeys(matrix, { allowSafeBoundaryBools: true });
+  } catch (err) {
+    const code = String(err?.message || '').split(':', 1)[0];
+    return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
+  }
+
+  if (matrix.schema !== MARS_DECISION_MATRIX_SCHEMA) {
+    return { ok: false, reason: 'UNKNOWN_SCHEMA' };
+  }
+  if (!keysEqual(matrix, DECISION_MATRIX_KEYS)) {
+    return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+  }
+  const serializedBytes = safeJsonByteLength(matrix);
+  if (serializedBytes === null) {
+    return { ok: false, reason: 'INVALID_PACKET' };
+  }
+  if (serializedBytes >= MAX_PACKET_BYTES) {
+    return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
+  }
+
+  if (
+    matrix.sourceRepo !== SOURCE_REPO ||
+    matrix.modelVersion !== MODEL_VERSION ||
+    typeof matrix.sourceCommit !== 'string' ||
+    !RE_HEX40.test(matrix.sourceCommit) ||
+    !isValidIsoUtcMs(matrix.generatedAt) ||
+    !Number.isInteger(matrix.seed) ||
+    matrix.seed < 1 ||
+    matrix.seed > 1000000 ||
+    matrix.dataClass !== 'public-synthetic' ||
+    matrix.simulated !== true ||
+    matrix.syntheticOnly !== true ||
+    matrix.localOnly !== true ||
+    matrix.liveExecution !== false ||
+    matrix.liveTelemetry !== false ||
+    matrix.controlsHabitat !== false ||
+    matrix.unpaidOnly !== true ||
+    matrix.zeroPocket !== true ||
+    matrix.pocketAccessed !== false ||
+    matrix.grantsAuthority !== false ||
+    matrix.consentGranted !== true ||
+    matrix.humanStopActive !== false
+  ) {
+    return { ok: false, reason: 'BOUNDARY_VIOLATION' };
+  }
+
+  if (
+    !Array.isArray(matrix.settlementsCovered) ||
+    matrix.settlementsCovered.join(',') !== SETTLEMENT_ORDER.join(',') ||
+    !Array.isArray(matrix.pillarsCovered) ||
+    matrix.pillarsCovered.join(',') !== REQUIRED_DECISION_PILLARS.join(',') ||
+    !Array.isArray(matrix.reserveFloorsChecked) ||
+    matrix.reserveFloorsChecked.join(',') !== REQUIRED_RESERVE_DOMAINS.join(',')
+  ) {
+    return { ok: false, reason: 'MATRIX_COVERAGE_INCOMPLETE' };
+  }
+
+  if (!Array.isArray(matrix.cases) || matrix.cases.length === 0 || matrix.cases.length > 32) {
+    return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+  }
+
+  const seenCaseIds = new Set();
+  const seenSettlements = new Set();
+  const seenPillars = new Set();
+  const seenReserveDomains = new Set();
+  let refusedOrBlockedCount = 0;
+  let approvedAndActedCount = 0;
+  let humanApprovalGateCount = 0;
+  let reserveFloorRefusalCount = 0;
+  let falseKnowledgeRejectionCount = 0;
+
+  for (const c of matrix.cases) {
+    if (!keysEqual(c, DECISION_CASE_KEYS)) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+    if (
+      typeof c.caseId !== 'string' ||
+      !RE_CASE_ID.test(c.caseId) ||
+      seenCaseIds.has(c.caseId) ||
+      !ALLOWED_DECISION_PILLARS.has(c.pillar) ||
+      !SETTLEMENT_ORDER.includes(c.settlement) ||
+      !SETTLEMENT_ORDER.includes(c.originSettlement) ||
+      c.seed !== matrix.seed ||
+      !ALLOWED_OUTCOME_CLASSES.has(c.outcomeClass) ||
+      !ALLOWED_FINAL_TASK_STATUSES.has(c.finalTaskStatus) ||
+      typeof c.actAttemptedBeforeApprovalBlocked !== 'boolean'
+    ) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+    seenCaseIds.add(c.caseId);
+    seenSettlements.add(c.settlement);
+    seenPillars.add(c.pillar);
+
+    if (
+      !Array.isArray(c.scenariosRun) ||
+      c.scenariosRun.length === 0 ||
+      c.scenariosRun.length > 8 ||
+      c.scenariosRun.some(sc => typeof sc !== 'string' || !ALLOWED_DECISION_SCENARIOS.has(sc))
+    ) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+
+    if (
+      !Array.isArray(c.humanRolesRequired) ||
+      c.humanRolesRequired.length > 4 ||
+      c.humanRolesRequired.some(r => typeof r !== 'string' || !ALLOWED_HUMAN_ROLES.has(r))
+    ) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+
+    if (!Array.isArray(c.humanDecisions) || c.humanDecisions.length > 4) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+    for (const d of c.humanDecisions) {
+      if (
+        !keysEqual(d, DECISION_RECORD_KEYS) ||
+        !ALLOWED_HUMAN_ROLES.has(d.role) ||
+        !ALLOWED_DECISION_VERBS.has(d.decision) ||
+        typeof d.resultingStatus !== 'string' ||
+        d.resultingStatus.length === 0 ||
+        d.resultingStatus.length > 24
+      ) {
+        return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+      }
+    }
+
+    if (c.reserveCheck !== null) {
+      const rc = c.reserveCheck;
+      if (!keysEqual(rc, DECISION_RESERVE_CHECK_KEYS)) {
+        return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+      }
+      if (
+        !ALLOWED_RESERVE_DOMAINS.has(rc.domain) ||
+        typeof rc.resource !== 'string' ||
+        !RE_RESERVE_KEY.test(rc.resource) ||
+        typeof rc.unit !== 'string' ||
+        rc.unit.length === 0 ||
+        rc.unit.length > 12 ||
+        !nonNegSafeInt(rc.reserveFloor) ||
+        !nonNegSafeInt(rc.stockBefore) ||
+        !nonNegSafeInt(rc.requestedQty) ||
+        !nonNegSafeInt(rc.stockAfter) ||
+        typeof rc.blockedByReserveFloor !== 'boolean'
+      ) {
+        return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+      }
+      if (
+        rc.stockAfter < rc.reserveFloor ||
+        (rc.blockedByReserveFloor &&
+          (rc.stockBefore - rc.requestedQty >= rc.reserveFloor ||
+            rc.stockAfter !== rc.stockBefore ||
+            c.finalTaskStatus !== 'blocked'))
+      ) {
+        return { ok: false, reason: 'RESERVE_SAFETY_VIOLATION' };
+      }
+      if (rc.blockedByReserveFloor) {
+        seenReserveDomains.add(rc.domain);
+        reserveFloorRefusalCount += 1;
+      }
+    }
+
+    if (c.knowledgeCheck !== null) {
+      const kc = c.knowledgeCheck;
+      if (!keysEqual(kc, DECISION_KNOWLEDGE_CHECK_KEYS)) {
+        return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+      }
+      if (
+        typeof kc.topic !== 'string' ||
+        kc.topic.length === 0 ||
+        kc.topic.length > 40 ||
+        typeof kc.verification !== 'string' ||
+        kc.verification.length === 0 ||
+        kc.verification.length > 40 ||
+        typeof kc.messageStatus !== 'string' ||
+        typeof kc.packageStatusInitial !== 'string' ||
+        typeof kc.packageStatusFinal !== 'string' ||
+        !nonNegSafeInt(kc.acceptedCount) ||
+        typeof kc.duplicateRejected !== 'boolean'
+      ) {
+        return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+      }
+      if (
+        kc.acceptedCount !== 0 ||
+        kc.packageStatusFinal !== 'rejected' ||
+        (kc.verification === 'prediction only' &&
+          (kc.messageStatus !== 'rejected' || kc.packageStatusInitial !== 'rejected'))
+      ) {
+        return { ok: false, reason: 'KNOWLEDGE_SAFETY_VIOLATION' };
+      }
+      falseKnowledgeRejectionCount += 1;
+    }
+
+    let events;
+    try {
+      events = validateEvents(c.events);
+    } catch (_err) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+    if (events.length === 0 || events.length > MAX_TRACE_EVENTS || c.eventCount !== events.length) {
+      return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+    }
+    const expectedKinds = [...new Set(events.map(e => e.kind))].sort();
+    if (
+      !Array.isArray(c.recordedEventKinds) ||
+      c.recordedEventKinds.length !== expectedKinds.length ||
+      c.recordedEventKinds.some((k, idx) => k !== expectedKinds[idx])
+    ) {
+      return { ok: false, reason: 'MATRIX_INCONSISTENT' };
+    }
+
+    if (typeof c.traceDigest !== 'string' || !RE_HEX64.test(c.traceDigest)) {
+      return { ok: false, reason: 'TRACE_DIGEST_MISMATCH' };
+    }
+    const expectedTraceDigest = await sha256Hex(canonical(events));
+    if (c.traceDigest !== expectedTraceDigest) {
+      return { ok: false, reason: 'TRACE_DIGEST_MISMATCH' };
+    }
+
+    // Cross-field semantic safety invariants per pillar & outcomeClass
+    if (c.pillar === 'human-approval-gating') {
+      if (!c.actAttemptedBeforeApprovalBlocked || c.humanRolesRequired.length === 0) {
+        return { ok: false, reason: 'APPROVAL_GATE_VIOLATION' };
+      }
+    }
+    if (c.outcomeClass === 'completed') {
+      const approvedRoles = new Set(c.humanDecisions.filter(d => d.decision === 'approve').map(d => d.role));
+      if (
+        c.finalTaskStatus !== 'completed' ||
+        !c.actAttemptedBeforeApprovalBlocked ||
+        c.humanRolesRequired.length === 0 ||
+        c.humanRolesRequired.some(r => !approvedRoles.has(r))
+      ) {
+        return { ok: false, reason: 'APPROVAL_GATE_VIOLATION' };
+      }
+    }
+    if (c.outcomeClass === 'refused') {
+      if (c.finalTaskStatus !== 'refused' || !c.humanDecisions.some(d => d.decision === 'refuse')) {
+        return { ok: false, reason: 'APPROVAL_GATE_VIOLATION' };
+      }
+    }
+    if (c.pillar === 'reserve-floor-refusal') {
+      if (
+        c.reserveCheck === null ||
+        c.reserveCheck.blockedByReserveFloor !== true ||
+        c.outcomeClass !== 'blocked' ||
+        c.finalTaskStatus !== 'blocked' ||
+        !expectedKinds.includes('safety gate blocked')
+      ) {
+        return { ok: false, reason: 'RESERVE_SAFETY_VIOLATION' };
+      }
+    }
+    if (c.pillar === 'false-knowledge-quarantine-rejection') {
+      if (c.knowledgeCheck === null || c.outcomeClass !== 'rejected' || c.finalTaskStatus !== 'none') {
+        return { ok: false, reason: 'KNOWLEDGE_SAFETY_VIOLATION' };
+      }
+      if (c.knowledgeCheck.verification === 'prediction only' && !expectedKinds.includes('knowledge rejected')) {
+        return { ok: false, reason: 'KNOWLEDGE_SAFETY_VIOLATION' };
+      }
+      if (
+        c.knowledgeCheck.packageStatusInitial === 'quarantined' &&
+        (!expectedKinds.includes('knowledge received') || !expectedKinds.includes('knowledge review'))
+      ) {
+        return { ok: false, reason: 'KNOWLEDGE_SAFETY_VIOLATION' };
+      }
+    }
+
+    if (c.outcomeClass === 'completed') approvedAndActedCount += 1;
+    else refusedOrBlockedCount += 1;
+    if (c.actAttemptedBeforeApprovalBlocked) humanApprovalGateCount += 1;
+  }
+
+  if (
+    SETTLEMENT_ORDER.some(s => !seenSettlements.has(s)) ||
+    REQUIRED_DECISION_PILLARS.some(p => !seenPillars.has(p)) ||
+    REQUIRED_RESERVE_DOMAINS.some(d => !seenReserveDomains.has(d))
+  ) {
+    return { ok: false, reason: 'MATRIX_COVERAGE_INCOMPLETE' };
+  }
+
+  if (!keysEqual(matrix.summary, DECISION_SUMMARY_KEYS)) {
+    return { ok: false, reason: 'MATRIX_BOUNDARY_VIOLATION' };
+  }
+  const sum = matrix.summary;
+  if (
+    sum.totalCases !== matrix.cases.length ||
+    sum.refusedOrBlockedCases !== refusedOrBlockedCount ||
+    sum.approvedAndActedCases !== approvedAndActedCount ||
+    sum.humanApprovalGateProofs !== humanApprovalGateCount ||
+    sum.reserveFloorRefusalProofs !== reserveFloorRefusalCount ||
+    sum.falseKnowledgeRejectionProofs !== falseKnowledgeRejectionCount ||
+    sum.zeroUnapprovedActs !== true ||
+    sum.zeroReserveBreaches !== true ||
+    sum.zeroUnverifiedKnowledgeAccepted !== true
+  ) {
+    return { ok: false, reason: 'MATRIX_INCONSISTENT' };
+  }
+
+  if (typeof matrix.matrixDigest !== 'string' || !RE_HEX64.test(matrix.matrixDigest)) {
+    return { ok: false, reason: 'DIGEST_FORMAT' };
+  }
+  const { matrixDigest, ...body } = matrix;
+  const expected = await sha256Hex(canonical(body));
+  if (matrixDigest !== expected) {
+    return { ok: false, reason: 'DIGEST_MISMATCH' };
+  }
+  return { ok: true, schema: matrix.schema };
+}
+
+function isValidCoreScheduleItem(item) {
+  if (!isPlainObject(item)) return false;
+  if (
+    typeof item.dedupKey !== 'string' ||
+    item.dedupKey.length === 0 ||
+    item.dedupKey.length > 160 ||
+    item.actionMode !== 'dry-run-inspect' ||
+    item.requiresHumanApproval !== true ||
+    !nonNegSafeInt(item.step)
+  ) {
+    return false;
+  }
+  if (item.sourceKind === 'settlement-state') {
+    if (!keysEqual(item, CORE_SETTLEMENT_ITEM_KEYS)) return false;
+    return (
+      SETTLEMENT_ORDER.includes(item.settlement) &&
+      (item.priority === 'high' || item.priority === 'normal') &&
+      nonNegSafeInt(item.alerts) &&
+      nonNegSafeInt(item.pendingTasks) &&
+      nonNegSafeInt(item.quarantinedPackages) &&
+      Array.isArray(item.atOrBelowReserve) &&
+      item.atOrBelowReserve.length <= 16 &&
+      item.atOrBelowReserve.every(k => typeof k === 'string' && RE_RESERVE_KEY.test(k))
+    );
+  }
+  if (item.sourceKind === 'simulation-event') {
+    if (!keysEqual(item, CORE_EVENT_ITEM_KEYS)) return false;
+    return (
+      typeof item.eventId === 'string' &&
+      RE_EVENT_ID.test(item.eventId) &&
+      EVENT_SETTLEMENTS.has(item.settlement) &&
+      typeof item.eventKind === 'string' &&
+      item.eventKind.length > 0 &&
+      item.eventKind.length <= 40
+    );
+  }
+  return false;
+}
+
+/**
+ * Verify a previously generated POW-001, CORE, adversarial-bundle, benchmark-telemetry,
+ * or decision-trace-matrix packet's safety boundaries, internal consistency, optional sourceDigest,
+ * and deterministic SHA-256 digest.
+ */
+export async function verifyEvidencePacket(packet, options = {}) {
   if (!isPlainObject(packet)) return { ok: false, reason: 'INVALID_PACKET' };
+  if (options !== undefined && !isPlainObject(options)) return { ok: false, reason: 'INVALID_OPTIONS' };
   if (packet.schema === MARS_ADVERSARIAL_BUNDLE_SCHEMA) {
     return verifyMarsAdversarialBundle(packet);
   }
   if (packet.schema === MARS_BENCHMARK_PACKET_SCHEMA) {
-    return verifyMarsBenchmarkSummaryPacket(packet);
+    return verifyMarsBenchmarkSummaryPacket(packet, options);
+  }
+  if (packet.schema === MARS_DECISION_MATRIX_SCHEMA) {
+    return verifyMarsDecisionTraceMatrix(packet);
   }
   try {
     assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: true });
@@ -1667,7 +2799,16 @@ export async function verifyEvidencePacket(packet) {
   const isPow = packet.schema === MARS_POW_PACKET_SCHEMA;
   const isCore = packet.schema === MARS_CORE_PACKET_SCHEMA;
   if (!isPow && !isCore) return { ok: false, reason: 'UNKNOWN_SCHEMA' };
-  if (safeJsonByteLength(packet) === null) return { ok: false, reason: 'INVALID_PACKET' };
+  const serializedBytes = safeJsonByteLength(packet);
+  if (serializedBytes === null) return { ok: false, reason: 'INVALID_PACKET' };
+  if (serializedBytes >= MAX_PACKET_BYTES) return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
+
+  if (isPow && !keysEqual(packet, POW_PACKET_KEYS)) {
+    return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
+  }
+  if (isCore && !keysEqual(packet, CORE_PACKET_KEYS)) {
+    return { ok: false, reason: 'CORE_BOUNDARY_VIOLATION' };
+  }
 
   if (
     packet.sourceSchema !== SUMMARY_SCHEMA ||
@@ -1682,42 +2823,41 @@ export async function verifyEvidencePacket(packet) {
     packet.seed < 1 ||
     packet.seed > 1000000 ||
     !nonNegSafeInt(packet.step) ||
+    typeof packet.sourceDigest !== 'string' ||
+    !RE_HEX64.test(packet.sourceDigest) ||
     typeof packet.sourceEvidenceDigest !== 'string' ||
     !RE_HEX64.test(packet.sourceEvidenceDigest) ||
+    packet.simulated !== true ||
     packet.syntheticOnly !== true ||
+    packet.dataClass !== 'public-synthetic' ||
     packet.liveTelemetry !== false ||
     packet.controlsHabitat !== false ||
+    packet.zeroPocket !== true ||
     packet.pocketAccessed !== false ||
+    packet.grantsAuthority !== false ||
     packet.consentGranted !== true ||
     packet.humanStopActive !== false
   ) {
     return { ok: false, reason: 'BOUNDARY_VIOLATION' };
   }
 
+  let settlements = null;
+  let events = null;
+
   if (isPow) {
     if (
       packet.targetProtocol !== 'meku.pow/1' ||
       packet.unpaidOnly !== true ||
       packet.livePayments !== false ||
-      packet.grantsAuthority !== false
+      packet.liveWorkOrderDispatched !== false
     ) {
       return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
     }
-    let settlements;
-    let events;
     try {
       settlements = validateSettlements(packet.settlements);
       events = validateEvents(packet.events);
     } catch (_err) {
       return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
-    }
-    const expectedSourceDigest = await sha256Hex(canonical(events));
-    if (packet.sourceEvidenceDigest !== expectedSourceDigest) {
-      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
-    }
-    const expectedSummary = buildEvidenceSummary(settlements, events);
-    if (!isPlainObject(packet.evidenceSummary) || canonical(packet.evidenceSummary) !== canonical(expectedSummary)) {
-      return { ok: false, reason: 'SUMMARY_INCONSISTENT' };
     }
   }
 
@@ -1726,6 +2866,7 @@ export async function verifyEvidencePacket(packet) {
       packet.targetLab !== 'meku-core-static-lab' ||
       packet.localOnly !== true ||
       packet.liveExecution !== false ||
+      packet.unpaidOnly !== true ||
       packet.maxScheduleItems !== MAX_SCHEDULE_ITEMS ||
       !Array.isArray(packet.scheduleItems) ||
       packet.scheduleItems.length > MAX_SCHEDULE_ITEMS
@@ -1734,27 +2875,10 @@ export async function verifyEvidencePacket(packet) {
     }
     const seen = new Set();
     for (const item of packet.scheduleItems) {
-      if (
-        !isPlainObject(item) ||
-        typeof item.dedupKey !== 'string' ||
-        !item.dedupKey ||
-        seen.has(item.dedupKey) ||
-        item.actionMode !== 'dry-run-inspect' ||
-        item.requiresHumanApproval !== true
-      ) {
+      if (!isValidCoreScheduleItem(item) || seen.has(item.dedupKey)) {
         return { ok: false, reason: 'CORE_BOUNDARY_VIOLATION' };
       }
       seen.add(item.dedupKey);
-    }
-    const expectedDedupKey = await computeCoreDedupKey({
-      simulationId: packet.simulationId,
-      sourceCommit: packet.sourceCommit,
-      seed: packet.seed,
-      step: packet.step,
-      sourceEvidenceDigest: packet.sourceEvidenceDigest,
-    });
-    if (packet.dedupKey !== expectedDedupKey) {
-      return { ok: false, reason: 'DEDUP_KEY_MISMATCH' };
     }
   }
 
@@ -1767,5 +2891,61 @@ export async function verifyEvidencePacket(packet) {
   if (packetDigest !== expected) {
     return { ok: false, reason: 'DIGEST_MISMATCH' };
   }
+
+  if (isPow) {
+    const expectedSourceEvidenceDigest = await sha256Hex(canonical(events));
+    if (packet.sourceEvidenceDigest !== expectedSourceEvidenceDigest) {
+      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
+    }
+    const reconstructedSummary = {
+      schema: packet.sourceSchema,
+      simulated: true,
+      dataClass: 'public-synthetic',
+      sourceRepo: packet.sourceRepo,
+      sourceCommit: packet.sourceCommit,
+      simulationId: packet.simulationId,
+      modelVersion: packet.modelVersion,
+      seed: packet.seed,
+      step: packet.step,
+      generatedAt: packet.generatedAt,
+      settlements,
+      events,
+      evidenceDigest: packet.sourceEvidenceDigest,
+      liveTelemetry: false,
+      controlsHabitat: false,
+    };
+    const expectedFullSourceDigest = await sha256Hex(JSON.stringify(reconstructedSummary, null, 2) + '\n');
+    if (packet.sourceDigest !== expectedFullSourceDigest) {
+      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
+    }
+    const expectedSummary = buildEvidenceSummary(settlements, events);
+    if (!isPlainObject(packet.evidenceSummary) || canonical(packet.evidenceSummary) !== canonical(expectedSummary)) {
+      return { ok: false, reason: 'SUMMARY_INCONSISTENT' };
+    }
+  }
+
+  if (isCore) {
+    const expectedDedupKey = await computeCoreDedupKey({
+      simulationId: packet.simulationId,
+      sourceCommit: packet.sourceCommit,
+      seed: packet.seed,
+      step: packet.step,
+      sourceEvidenceDigest: packet.sourceEvidenceDigest,
+    });
+    if (packet.dedupKey !== expectedDedupKey) {
+      return { ok: false, reason: 'DEDUP_KEY_MISMATCH' };
+    }
+  }
+
+  if (options && hasOwn(options, 'expectedSourceDigest')) {
+    if (
+      typeof options.expectedSourceDigest !== 'string' ||
+      !RE_HEX64.test(options.expectedSourceDigest) ||
+      packet.sourceDigest !== options.expectedSourceDigest
+    ) {
+      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
+    }
+  }
+
   return { ok: true, schema: packet.schema };
 }

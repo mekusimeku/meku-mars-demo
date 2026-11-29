@@ -28,3 +28,11 @@ jobs:
         run: node contract/make-adversarial-fixture.mjs | diff - contract/fixture-adversarial-seeds.json
       - name: Wave 4 benchmark telemetry summary is reproducible
         run: node contract/make-benchmark-summary.mjs | diff - contract/benchmark-summary.json
+      - name: Wave 6 CORE schedule packet is reproducible
+        run: node contract/make-core-schedule-packet.mjs | diff - contract/core-schedule-packet.json
+      - name: Wave 6 POW evidence packet is reproducible
+        run: node contract/make-pow-evidence-packet.mjs | diff - contract/pow-evidence-packet.json
+      - name: Wave 6 decision trace matrix is reproducible
+        run: node contract/make-decision-trace-matrix.mjs | diff - contract/decision-trace-matrix.json
+      - name: Verify all 6 static JSON contracts
+        run: node contract/verify-contracts.mjs

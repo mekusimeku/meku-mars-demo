@@ -1,6 +1,6 @@
 import {createState,scenario,advance,decide,act,review,recommend,RESOURCE_UNITS,RESERVES,SETTLEMENTS} from './engine.mjs';
 import { publicSummary } from './summary.mjs';
-import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket, buildMarsAdversarialBundle, buildMarsBenchmarkSummaryPacket } from './contract/evidence-packets.mjs';
+import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket, buildMarsAdversarialBundle, buildMarsBenchmarkSummaryPacket, buildMarsDecisionTraceMatrix } from './contract/evidence-packets.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
@@ -33,7 +33,7 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     let exported,summaryLine;
     if(format==='adversarial'){
@@ -53,6 +53,10 @@ async function exportSummary(){
       exported=await buildMarsBenchmarkSummaryPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString()});
       if(seq!==summarySeq)return;
       summaryLine=`Exported ${exported.schema} · ${exported.pairCount} paired runs · localOnly: true · liveExecution: false · pocketAccessed: false · sha256 ${exported.packetDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='decision-matrix'){
+      exported=await buildMarsDecisionTraceMatrix({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString()});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schema} · ${exported.summary.totalCases} safety traces · simulated: true · controlsHabitat: false · grantsAuthority: false · sha256 ${exported.matrixDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
     }else{
       const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
       if(seq!==summarySeq)return;
