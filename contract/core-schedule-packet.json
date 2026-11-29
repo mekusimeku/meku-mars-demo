@@ -1,0 +1,151 @@
+{
+  "schema": "meku.mars-core-schedule-packet.v0",
+  "targetLab": "meku-core-static-lab",
+  "sourceSchema": "meku.mars.sim-summary.v0",
+  "sourceRepo": "mekusimeku/meku-mars-demo",
+  "sourceCommit": "62abcca764e8636c2a59f29c34d86ff582b85b4e",
+  "simulationId": "storm-share-water-seed-7",
+  "modelVersion": "mars-genesis-browser-v1",
+  "seed": 7,
+  "step": 3,
+  "generatedAt": "2026-11-16T00:00:00.000Z",
+  "simulated": true,
+  "syntheticOnly": true,
+  "dataClass": "public-synthetic",
+  "localOnly": true,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "controlsHabitat": false,
+  "unpaidOnly": true,
+  "nonCommercial": true,
+  "grantsAuthority": false,
+  "consentGranted": true,
+  "humanStopActive": false,
+  "dedupKey": "f3736b8ee6cab7b99b86cc8af4dfd96983c1579f1f6b73e3140b9255a8c1402c",
+  "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+  "sourceEvidenceDigest": "daafdf6b5d343a96186c0579099d0a3f922bdc8ae781d127d4b12dcf51b4aa1c",
+  "maxScheduleItems": 32,
+  "scheduleItems": [
+    {
+      "dedupKey": "settlement:ARES:step:3:a1:p1:q1:rwater",
+      "sourceKind": "settlement-state",
+      "settlement": "ARES",
+      "step": 3,
+      "priority": "high",
+      "alerts": 1,
+      "pendingTasks": 1,
+      "quarantinedPackages": 1,
+      "atOrBelowReserve": [
+        "water"
+      ],
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "settlement:PROMETHEUS:step:3:a1:p1:q0:renergy",
+      "sourceKind": "settlement-state",
+      "settlement": "PROMETHEUS",
+      "step": 3,
+      "priority": "high",
+      "alerts": 1,
+      "pendingTasks": 1,
+      "quarantinedPackages": 0,
+      "atOrBelowReserve": [
+        "energy"
+      ],
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-18:ARES:step:3",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-18",
+      "settlement": "ARES",
+      "step": 3,
+      "eventKind": "task proposed",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-16:ARES:step:3",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-16",
+      "settlement": "ARES",
+      "step": 3,
+      "eventKind": "evidence",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-13:ARES:step:3",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-13",
+      "settlement": "ARES",
+      "step": 3,
+      "eventKind": "external simulated loss",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-12:ARES:step:3",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-12",
+      "settlement": "ARES",
+      "step": 3,
+      "eventKind": "knowledge received",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-11:HESTIA:step:0",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-11",
+      "settlement": "HESTIA",
+      "step": 0,
+      "eventKind": "message queued",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-8:HESTIA:step:0",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-8",
+      "settlement": "HESTIA",
+      "step": 0,
+      "eventKind": "evidence",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-6:PROMETHEUS:step:0",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-6",
+      "settlement": "PROMETHEUS",
+      "step": 0,
+      "eventKind": "task proposed",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-4:PROMETHEUS:step:0",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-4",
+      "settlement": "PROMETHEUS",
+      "step": 0,
+      "eventKind": "evidence",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    },
+    {
+      "dedupKey": "event:evt-1:PROMETHEUS:step:0",
+      "sourceKind": "simulation-event",
+      "eventId": "evt-1",
+      "settlement": "PROMETHEUS",
+      "step": 0,
+      "eventKind": "external simulated loss",
+      "actionMode": "dry-run-inspect",
+      "requiresHumanApproval": true
+    }
+  ],
+  "packetDigest": "a1728651d61a79826a4e3fafdedee3f25378979b5781997dc64388b66c3daccf"
+}

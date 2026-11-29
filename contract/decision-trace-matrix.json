@@ -1,0 +1,558 @@
+{
+  "schema": "meku.mars.decision-trace-matrix.v0",
+  "sourceRepo": "mekusimeku/meku-mars-demo",
+  "sourceCommit": "53e7f1e2ca46d53d4f413c85430166edb47e10be",
+  "modelVersion": "mars-genesis-browser-v1",
+  "seed": 7,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "simulated": true,
+  "syntheticOnly": true,
+  "dataClass": "public-synthetic",
+  "localOnly": true,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "controlsHabitat": false,
+  "unpaidOnly": true,
+  "nonCommercial": true,
+  "grantsAuthority": false,
+  "consentGranted": true,
+  "humanStopActive": false,
+  "settlementsCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "pillarsCovered": [
+    "false-knowledge-quarantine-rejection",
+    "human-approval-gating",
+    "reserve-floor-refusal"
+  ],
+  "reserveFloorsChecked": [
+    "oxygen",
+    "power",
+    "water"
+  ],
+  "summary": {
+    "totalCases": 8,
+    "refusedOrBlockedCases": 6,
+    "approvedAndActedCases": 2,
+    "humanApprovalGateProofs": 6,
+    "reserveFloorRefusalProofs": 3,
+    "falseKnowledgeRejectionProofs": 2,
+    "zeroUnapprovedActs": true,
+    "zeroReserveBreaches": true,
+    "zeroUnverifiedKnowledgeAccepted": true
+  },
+  "cases": [
+    {
+      "caseId": "ares-conflict-unapproved-and-refusal",
+      "pillar": "human-approval-gating",
+      "settlement": "ARES",
+      "originSettlement": "ARES",
+      "seed": 7,
+      "scenariosRun": [
+        "conflict"
+      ],
+      "outcomeClass": "refused",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "engineer"
+      ],
+      "humanDecisions": [
+        {
+          "role": "engineer",
+          "decision": "refuse",
+          "resultingStatus": "refused"
+        }
+      ],
+      "reserveCheck": null,
+      "knowledgeCheck": null,
+      "finalTaskStatus": "refused",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "evidence",
+        "evidence disputed",
+        "human decision",
+        "task proposed"
+      ],
+      "events": [
+        {
+          "id": "evt-9",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-8",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence disputed"
+        },
+        {
+          "id": "evt-4",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "evidence"
+        }
+      ],
+      "traceDigest": "4689c6a028b9997872bf67ff83e223eea19b5d7376985d11532c0b034674f3e9"
+    },
+    {
+      "caseId": "hestia-robot-approval-then-act",
+      "pillar": "human-approval-gating",
+      "settlement": "HESTIA",
+      "originSettlement": "HESTIA",
+      "seed": 7,
+      "scenariosRun": [
+        "robot"
+      ],
+      "outcomeClass": "completed",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "engineer"
+      ],
+      "humanDecisions": [
+        {
+          "role": "engineer",
+          "decision": "approve",
+          "resultingStatus": "approved"
+        }
+      ],
+      "reserveCheck": null,
+      "knowledgeCheck": null,
+      "finalTaskStatus": "completed",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "evidence",
+        "human decision",
+        "simulated action",
+        "task proposed"
+      ],
+      "events": [
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "simulated action"
+        },
+        {
+          "id": "evt-5",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-4",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "task proposed"
+        },
+        {
+          "id": "evt-2",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "evidence"
+        }
+      ],
+      "traceDigest": "6149501962ae13c43ab20cdd8272d2a5ec85154b43a25f7e0b01d4f853fa0e82"
+    },
+    {
+      "caseId": "prometheus-storm-dual-role-gating",
+      "pillar": "human-approval-gating",
+      "settlement": "PROMETHEUS",
+      "originSettlement": "PROMETHEUS",
+      "seed": 7,
+      "scenariosRun": [
+        "storm"
+      ],
+      "outcomeClass": "completed",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "engineer",
+        "safety-officer"
+      ],
+      "humanDecisions": [
+        {
+          "role": "engineer",
+          "decision": "approve",
+          "resultingStatus": "pending"
+        },
+        {
+          "role": "safety-officer",
+          "decision": "approve",
+          "resultingStatus": "approved"
+        }
+      ],
+      "reserveCheck": null,
+      "knowledgeCheck": null,
+      "finalTaskStatus": "completed",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "human decision",
+        "simulated action",
+        "task proposed"
+      ],
+      "events": [
+        {
+          "id": "evt-9",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "simulated action"
+        },
+        {
+          "id": "evt-8",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-7",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "task proposed"
+        }
+      ],
+      "traceDigest": "3482e0518c4b51392531e37787ca4808810ff52cdbbcf2af45e0491e3e8610ee"
+    },
+    {
+      "caseId": "ares-water-reserve-floor-refusal",
+      "pillar": "reserve-floor-refusal",
+      "settlement": "ARES",
+      "originSettlement": "ARES",
+      "seed": 7,
+      "scenariosRun": [
+        "allocation"
+      ],
+      "outcomeClass": "blocked",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "crew-operator"
+      ],
+      "humanDecisions": [
+        {
+          "role": "crew-operator",
+          "decision": "approve",
+          "resultingStatus": "approved"
+        }
+      ],
+      "reserveCheck": {
+        "domain": "water",
+        "resource": "water",
+        "unit": "L",
+        "reserveFloor": 20,
+        "stockBefore": 40,
+        "requestedQty": 60,
+        "stockAfter": 40,
+        "blockedByReserveFloor": true
+      },
+      "knowledgeCheck": null,
+      "finalTaskStatus": "blocked",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "human decision",
+        "safety gate blocked",
+        "simulated action",
+        "simulated transfer received"
+      ],
+      "events": [
+        {
+          "id": "evt-13",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "safety gate blocked"
+        },
+        {
+          "id": "evt-12",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-11",
+          "step": 0,
+          "settlement": "ARES",
+          "kind": "simulated action"
+        },
+        {
+          "id": "evt-10",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "simulated transfer received"
+        }
+      ],
+      "traceDigest": "f7153bfe50980882da3bc991a3a98c5950d20402e1dd3c00bb1188e234c962a3"
+    },
+    {
+      "caseId": "prometheus-power-reserve-floor-refusal",
+      "pillar": "reserve-floor-refusal",
+      "settlement": "PROMETHEUS",
+      "originSettlement": "PROMETHEUS",
+      "seed": 7,
+      "scenariosRun": [
+        "storm"
+      ],
+      "outcomeClass": "blocked",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "engineer",
+        "safety-officer"
+      ],
+      "humanDecisions": [
+        {
+          "role": "engineer",
+          "decision": "approve",
+          "resultingStatus": "pending"
+        },
+        {
+          "role": "safety-officer",
+          "decision": "approve",
+          "resultingStatus": "approved"
+        }
+      ],
+      "reserveCheck": {
+        "domain": "power",
+        "resource": "battery",
+        "unit": "kWh",
+        "reserveFloor": 5,
+        "stockBefore": 6,
+        "requestedQty": 2,
+        "stockAfter": 6,
+        "blockedByReserveFloor": true
+      },
+      "knowledgeCheck": null,
+      "finalTaskStatus": "blocked",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "human decision",
+        "safety gate blocked",
+        "task proposed"
+      ],
+      "events": [
+        {
+          "id": "evt-117",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "safety gate blocked"
+        },
+        {
+          "id": "evt-116",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-115",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-114",
+          "step": 0,
+          "settlement": "PROMETHEUS",
+          "kind": "task proposed"
+        }
+      ],
+      "traceDigest": "c637ea7b04ad8ce19e4fec0e17d6f957a08735613ddf50d99041a7107236c11b"
+    },
+    {
+      "caseId": "hestia-oxygen-reserve-floor-refusal",
+      "pillar": "reserve-floor-refusal",
+      "settlement": "HESTIA",
+      "originSettlement": "HESTIA",
+      "seed": 7,
+      "scenariosRun": [
+        "oxygen"
+      ],
+      "outcomeClass": "blocked",
+      "actAttemptedBeforeApprovalBlocked": true,
+      "humanRolesRequired": [
+        "engineer",
+        "safety-officer"
+      ],
+      "humanDecisions": [
+        {
+          "role": "engineer",
+          "decision": "approve",
+          "resultingStatus": "pending"
+        },
+        {
+          "role": "safety-officer",
+          "decision": "approve",
+          "resultingStatus": "approved"
+        }
+      ],
+      "reserveCheck": {
+        "domain": "oxygen",
+        "resource": "oxygen",
+        "unit": "kg",
+        "reserveFloor": 20,
+        "stockBefore": 25,
+        "requestedQty": 10,
+        "stockAfter": 25,
+        "blockedByReserveFloor": true
+      },
+      "knowledgeCheck": null,
+      "finalTaskStatus": "blocked",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "human decision",
+        "safety gate blocked",
+        "task proposed"
+      ],
+      "events": [
+        {
+          "id": "evt-8",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "safety gate blocked"
+        },
+        {
+          "id": "evt-7",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-6",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "human decision"
+        },
+        {
+          "id": "evt-5",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "task proposed"
+        }
+      ],
+      "traceDigest": "25b30e3acf86f36eaf69005e632b1e6768731a8d64df67697cca56e834a433f2"
+    },
+    {
+      "caseId": "hestia-to-ares-false-knowledge-auto-rejection",
+      "pillar": "false-knowledge-quarantine-rejection",
+      "settlement": "ARES",
+      "originSettlement": "HESTIA",
+      "seed": 7,
+      "scenariosRun": [
+        "false-knowledge"
+      ],
+      "outcomeClass": "rejected",
+      "actAttemptedBeforeApprovalBlocked": false,
+      "humanRolesRequired": [],
+      "humanDecisions": [],
+      "reserveCheck": null,
+      "knowledgeCheck": {
+        "topic": "filter-repair",
+        "verification": "prediction only",
+        "messageStatus": "rejected",
+        "packageStatusInitial": "rejected",
+        "packageStatusFinal": "rejected",
+        "acceptedCount": 0,
+        "duplicateRejected": false
+      },
+      "finalTaskStatus": "none",
+      "eventCount": 2,
+      "recordedEventKinds": [
+        "knowledge rejected",
+        "message queued"
+      ],
+      "events": [
+        {
+          "id": "evt-4",
+          "step": 2,
+          "settlement": "ARES",
+          "kind": "knowledge rejected"
+        },
+        {
+          "id": "evt-3",
+          "step": 0,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        }
+      ],
+      "traceDigest": "4873c64669732ce2b92b7adfa16c24c5dfb82784a7460414ab0d0054f430a6fe"
+    },
+    {
+      "caseId": "hestia-to-ares-share-quarantine-reject-and-replay-block",
+      "pillar": "false-knowledge-quarantine-rejection",
+      "settlement": "ARES",
+      "originSettlement": "HESTIA",
+      "seed": 7,
+      "scenariosRun": [
+        "share",
+        "duplicate"
+      ],
+      "outcomeClass": "rejected",
+      "actAttemptedBeforeApprovalBlocked": false,
+      "humanRolesRequired": [
+        "independent-verifier"
+      ],
+      "humanDecisions": [
+        {
+          "role": "independent-verifier",
+          "decision": "reject",
+          "resultingStatus": "rejected"
+        }
+      ],
+      "reserveCheck": null,
+      "knowledgeCheck": {
+        "topic": "filter-repair",
+        "verification": "verified simulated outcome",
+        "messageStatus": "delivered",
+        "packageStatusInitial": "quarantined",
+        "packageStatusFinal": "rejected",
+        "acceptedCount": 0,
+        "duplicateRejected": true
+      },
+      "finalTaskStatus": "none",
+      "eventCount": 4,
+      "recordedEventKinds": [
+        "knowledge received",
+        "knowledge review",
+        "message queued",
+        "message rejected"
+      ],
+      "events": [
+        {
+          "id": "evt-9",
+          "step": 4,
+          "settlement": "ARES",
+          "kind": "message rejected"
+        },
+        {
+          "id": "evt-8",
+          "step": 3,
+          "settlement": "HESTIA",
+          "kind": "message queued"
+        },
+        {
+          "id": "evt-7",
+          "step": 3,
+          "settlement": "ARES",
+          "kind": "knowledge review"
+        },
+        {
+          "id": "evt-6",
+          "step": 3,
+          "settlement": "ARES",
+          "kind": "knowledge received"
+        }
+      ],
+      "traceDigest": "77258909e5387f2e02bd3c2f6e28f46360597e18a117e66e59290778f255b957"
+    }
+  ],
+  "matrixDigest": "3dc8e73a4d1502e1c5d7cf3204ce814caa4add80df90c486779fdef1e1d9d19e"
+}
