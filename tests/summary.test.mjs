@@ -65,3 +65,19 @@ test('live UI imports publicSummary from ./summary.mjs and links contract files'
   });
   assert.equal(await contractProblem(exported), null);
 });
+
+test('summary export and clipboard fallback guard Web Crypto, async races, and DOM cleanup', () => {
+  const appSrc = fs.readFileSync(new URL('../app.mjs', import.meta.url), 'utf8');
+  const exportFn = appSrc.match(/async function exportSummary\(\)\{[\s\S]*?\n\}/)?.[0] ?? '';
+  const copyFn = appSrc.match(/async function copySummary\(\)\{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.ok(exportFn, 'exportSummary defined');
+  assert.ok(copyFn, 'copySummary defined');
+  assert.match(exportFn, /globalThis\.crypto\?\.subtle/);
+  assert.match(exportFn, /Summary export requires Web Crypto \(HTTPS or localhost\)\./);
+  assert.match(exportFn, /catch\(err\)[\s\S]*resetSummaryDom\(/);
+  assert.match(copyFn, /const\s+seq\s*=\s*summarySeq\s*,\s*text\s*=\s*lastSummaryJson/);
+  assert.match(copyFn, /await\s+navigator\.clipboard\.writeText\(text\);\s*if\s*\(seq\s*!==\s*summarySeq\)\s*return;/);
+  assert.match(copyFn, /catch\(_err\)\s*\{\s*if\s*\(seq\s*!==\s*summarySeq\)\s*return;\s*\}/);
+  assert.match(copyFn, /finally\s*\{[\s\S]*removeChild\(ta\)[\s\S]*restoreSel\.addRange[\s\S]*prevFocus\.focus/);
+  assert.match(copyFn, /const\s+sel\s*=\s*window\.getSelection\(\);\s*if\s*\(sel\)\s*\{/);
+});

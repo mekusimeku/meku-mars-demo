@@ -24,10 +24,12 @@ function memoryHtml(p){return `<article class="entry"><div class="entry-top"><h4
 function renderDetails(){const n=state.nodes[selected];$('selected-title').textContent=selected;$('selected-focus').textContent=n.focus;$('step').textContent=state.step;$('run-state').textContent=state.running?'RUNNING':'PAUSED';renderResources(n);renderIntelligence(n);$('tasks').innerHTML=n.tasks.map(taskHtml).join('')||'<p class="fineprint">No tasks yet. Trigger an incident above to create one.</p>';$('evidence').innerHTML=n.evidence.map(evidenceHtml).join('')||'<p class="fineprint">No observations yet. Synthetic evidence appears after an incident.</p>';$('memory').innerHTML=n.memory.map(memoryHtml).join('')||'<p class="fineprint">No knowledge received. Try “Share tested repair,” then advance three steps.</p>';$('messages').innerHTML=state.messages.filter(m=>m.from===selected||m.to===selected).slice(0,12).map(m=>`<div class="entry"><div class="entry-top"><h4>${esc(m.from)} → ${esc(m.to)}</h4>${badge(m.status)}</div><p>${esc(m.kind)} · created step ${m.created} · due step ${m.due}</p><div class="meta">${esc(m.reason||'Sender is a simulation label, not a cryptographic identity in this browser demo.')} · ID ${esc(m.id)}</div></div>`).join('')||'<p class="fineprint">No messages yet. Choose a sharing or blackout scenario.</p>';$('history').innerHTML=state.events.slice(0,16).map(e=>`<div class="history-item"><strong>STEP ${e.step} · ${esc(e.settlement)} · ${esc(e.kind)}</strong><p>${esc(e.detail)}</p></div>`).join('')||'<p class="fineprint">The event record begins when you run a scenario.</p>';}
 function render(){renderNetwork();renderDetails();}
 $('scenarios').innerHTML=scenarioList.map(([id,label],i)=>`<button type="button" data-scenario="${id}"><b>${String(i+1).padStart(2,'0')}</b> ${label}</button>`).join('');
-function clearSummaryPreview(){summarySeq++;lastSummaryJson='';const pre=$('summary-json'),copyBtn=$('copy-summary'),note=$('summary-status');if(pre){pre.textContent='';pre.hidden=true;}if(copyBtn)copyBtn.disabled=true;if(note)note.textContent='Click export to generate the current browser snapshot.';}
+function resetSummaryDom(message){lastSummaryJson='';const pre=$('summary-json'),copyBtn=$('copy-summary'),note=$('summary-status');if(pre){pre.textContent='';pre.hidden=true;}if(copyBtn)copyBtn.disabled=true;if(note)note.textContent=message;}
+function clearSummaryPreview(){summarySeq++;resetSummaryDom('Click export to generate the current browser snapshot.');}
 async function exportSummary(){
   const seq=++summarySeq,pre=$('summary-json'),copyBtn=$('copy-summary'),note=$('summary-status');
   try{
+    if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
     if(seq!==summarySeq)return;
     if(doc.schema!=='meku.mars.sim-summary.v0'||doc.simulated!==true||doc.liveTelemetry!==false||doc.controlsHabitat!==false||!/^[0-9a-f]{64}$/.test(doc.evidenceDigest))throw Error('Invalid simulated summary payload.');
@@ -38,46 +40,77 @@ async function exportSummary(){
     status('Simulated summary JSON exported (read-only).');
   }catch(err){
     if(seq!==summarySeq)return;
-    if(note)note.textContent='Summary export failed: '+err.message;
-    status(err.message,true);
+    const msg=err?.message||'Unknown export error.';
+    resetSummaryDom(msg.startsWith('Summary export requires')?msg:'Summary export failed: '+msg);
+    status(msg,true);
   }
 }
 async function copySummary(){
-  const note=$('summary-status'),pre=$('summary-json');
-  if(!lastSummaryJson){if(note)note.textContent='Export the simulated summary JSON first.';return;}
+  const seq=summarySeq,text=lastSummaryJson,note=$('summary-status'),pre=$('summary-json');
+  if(!text){if(note)note.textContent='Export the simulated summary JSON first.';return;}
   try{
     if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
-      await navigator.clipboard.writeText(lastSummaryJson);
+      await navigator.clipboard.writeText(text);
+      if(seq!==summarySeq)return;
       if(note)note.textContent='Copied simulated summary JSON to clipboard.';
       status('Simulated summary JSON copied.');
       return;
     }
-  }catch(_err){}
+  }catch(_err){
+    if(seq!==summarySeq)return;
+  }
+  if(seq!==summarySeq)return;
+  let ta=null,prevFocus=null,prevRanges=[];
   try{
-    const ta=document.createElement('textarea');
-    ta.value=lastSummaryJson;
+    prevFocus=document.activeElement;
+    const prevSel=window.getSelection&&window.getSelection();
+    if(prevSel&&prevSel.rangeCount){
+      for(let i=0;i<prevSel.rangeCount;i++)prevRanges.push(prevSel.getRangeAt(i).cloneRange());
+    }
+    ta=document.createElement('textarea');
+    ta.value=text;
     ta.setAttribute('readonly','');
     ta.style.position='fixed';
+    ta.style.top='0';
+    ta.style.left='0';
     ta.style.opacity='0';
     document.body.appendChild(ta);
-    ta.focus();
+    ta.focus({preventScroll:true});
     ta.select();
     const ok=typeof document.execCommand==='function'&&document.execCommand('copy');
-    document.body.removeChild(ta);
     if(ok){
+      if(seq!==summarySeq)return;
       if(note)note.textContent='Copied simulated summary JSON to clipboard.';
       status('Simulated summary JSON copied.');
       return;
     }
-  }catch(_err){}
-  if(pre&&window.getSelection&&document.createRange){
-    const range=document.createRange();
-    range.selectNodeContents(pre);
-    const sel=window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
+  }catch(_err){
+  }finally{
+    if(ta&&ta.parentNode)ta.parentNode.removeChild(ta);
+    try{
+      const restoreSel=window.getSelection&&window.getSelection();
+      if(restoreSel){
+        restoreSel.removeAllRanges();
+        for(const r of prevRanges)restoreSel.addRange(r);
+      }
+      if(prevFocus&&typeof prevFocus.focus==='function'&&prevFocus.isConnected!==false)prevFocus.focus({preventScroll:true});
+    }catch(_restoreErr){}
   }
-  if(note)note.textContent='Clipboard unavailable; JSON text selected for manual copy.';
+  if(seq!==summarySeq)return;
+  let selectedForCopy=false;
+  try{
+    if(pre&&window.getSelection&&document.createRange){
+      const sel=window.getSelection();
+      if(sel){
+        const range=document.createRange();
+        range.selectNodeContents(pre);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        selectedForCopy=true;
+      }
+    }
+  }catch(_err){}
+  if(note)note.textContent=selectedForCopy?'Clipboard unavailable; JSON text selected for manual copy.':'Clipboard unavailable; copy JSON manually from the preview box.';
 }
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;try{if(el.dataset.select){selected=el.dataset.select;render();return;}if(el.dataset.action){if(el.dataset.action==='export-summary'){exportSummary();return;}if(el.dataset.action==='copy-summary'){copySummary();return;}switch(el.dataset.action){case 'start':begin();break;case 'pause':stop();render();break;case 'advance':tick();break;case 'reset':stop();state=createState(1);selected='ARES';clearSummaryPreview();render();break;}status(`${el.dataset.action} recorded in browser simulation.`);return;}if(el.dataset.scenario){scenario(state,el.dataset.scenario);render();status(`Scenario: ${scenarioList.find(x=>x[0]===el.dataset.scenario)[1]}. Inspect the records below.`);return;}if(el.dataset.decision){decide(state,selected,el.dataset.task,el.dataset.role,el.dataset.decision);render();status(`Simulated ${el.dataset.role} ${el.dataset.decision} recorded.`);return;}if(el.dataset.act){act(state,selected,el.dataset.act);render();status('Safety gate and simulated outcome recorded.');return;}if(el.dataset.review){review(state,selected,el.dataset.package,el.dataset.review);render();status('Simulated verifier decision recorded.');}}catch(err){status(err.message,true);}});
 async function loadBenchmark(){try{const response=await fetch('./data/python-benchmark.json');if(!response.ok)throw Error(`Benchmark file HTTP ${response.status}`);const data=await response.json();const names=[['transferable','Useful shared repair'],['unrelated','Unrelated knowledge'],['poisoned','Misleading signed note']];const delays=[...new Set(data.pairs.map(p=>p.condition.network_delay))].sort((a,b)=>a-b);const average=(rows,fn)=>rows.reduce((n,p)=>n+fn(p),0)/rows.length;$('experiment-cards').innerHTML=names.map(([key,label])=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delays[0]);const avg=average(rows,p=>p.fault_step_delta);return `<div class="experiment-card"><h3>${label}</h3><div class="big ${avg<0?'good':avg>0?'bad':''}">${avg>0?'+':''}${avg.toFixed(1)}</div><p>Mean detection-step change versus isolation, ${rows.length} fixed seeds at ${delays[0]}-step message delay. ${avg<0?'Faster':avg>0?'Slower':'No difference'} in this scripted case. Longer delays appear below.</p></div>`;}).join('');$('benchmark-table').querySelector('tbody').innerHTML=names.flatMap(([key,label])=>delays.map(delay=>{const rows=data.pairs.filter(p=>p.scenario===key&&p.condition.network_delay===delay);const avg=fn=>average(rows,fn).toFixed(1);const delta=Number(avg(p=>p.fault_step_delta));return `<tr><td>${label} · delay ${delay}</td><td>${avg(p=>p.isolated.fault_step)}</td><td>${avg(p=>p.cooperative.fault_step)}</td><td class="${delta<0?'good':delta>0?'bad':''}">${delta>0?'+':''}${delta.toFixed(1)}</td><td>${avg(p=>p.cooperative.messages_sent)}</td></tr>`;})).join('');$('benchmark-source').textContent=`Source: ${data.source.method}, commit ${data.source.commit}. ${data.pairs.length} paired runs; results are precomputed Python simulation data, not live telemetry or statistical proof.`;}catch(err){$('experiment-cards').textContent='Benchmark data unavailable: '+err.message;}}
