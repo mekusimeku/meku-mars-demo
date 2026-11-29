@@ -28,9 +28,9 @@ const RESERVES = { water: 20, oxygen: 20, food: 10, energy: 10, battery: 5, equi
  */
 export async function publicSummary(state, meta) {
   if (!state || typeof state !== 'object' || !state.nodes) throw Error('Unknown state.');
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(meta?.simulationId ?? '')) throw Error('Invalid simulation id.');
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(meta?.generatedAt ?? '')) throw Error('Invalid time.');
-  if (!/^[0-9a-f]{40}$/.test(meta?.sourceCommit ?? '')) throw Error('Invalid source commit.');
+  if (typeof meta?.simulationId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(meta.simulationId)) throw Error('Invalid simulation id.');
+  if (typeof meta?.generatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(meta.generatedAt) || Number.isNaN(Date.parse(meta.generatedAt))) throw Error('Invalid time.');
+  if (typeof meta?.sourceCommit !== 'string' || !/^[0-9a-f]{40}$/.test(meta.sourceCommit)) throw Error('Invalid source commit.');
   const settlements = Object.values(state.nodes).map(node => ({
     name: node.name,
     online: node.online === true,

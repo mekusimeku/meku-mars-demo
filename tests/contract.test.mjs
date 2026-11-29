@@ -42,3 +42,15 @@ test('a digest proves consistency, not authorship: a forger who recomputes it pa
   assert.equal(await contractProblem(forged), null);
   assert.match(CONTRACT.evidenceDigest.doesNotProve, /who produced/);
 });
+
+test('non-string type coercion and invalid calendar timestamps are refused', async () => {
+  const cases = [
+    [{ ...committed, simulationId: null }, 'SIMULATION_ID'],
+    [{ ...committed, simulationId: 123 }, 'SIMULATION_ID'],
+    [{ ...committed, sourceCommit: [committed.sourceCommit] }, 'SOURCE_COMMIT'],
+    [{ ...committed, generatedAt: '9999-99-99T99:99:99.999Z' }, 'TIME'],
+    [{ ...committed, settlements: [{ ...committed.settlements[0], atOrBelowReserve: [null] }, ...committed.settlements.slice(1)] }, 'SETTLEMENTS'],
+    [{ ...committed, events: [{ ...committed.events[0], id: ['evt-1'] }] }, 'EVENTS'],
+  ];
+  for (const [doc, code] of cases) assert.equal(await contractProblem(doc), code);
+});
