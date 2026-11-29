@@ -626,10 +626,10 @@ test('W6-03 STOP supremacy, consent gating, prototype locks, option checks, and 
   });
 });
 
-test('W6 unified verifier CLI contract/verify-contracts.mjs validates all 6 static contracts cleanly', async () => {
+test('W6 unified verifier CLI contract/verify-contracts.mjs validates all 6 Wave 1-6 static contracts cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 6);
+  assert.ok(report.contractCount >= 6);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -638,9 +638,9 @@ test('W6 unified verifier CLI contract/verify-contracts.mjs validates all 6 stat
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 6);
+  assert.ok(parsed.contractCount >= 6);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 6).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',

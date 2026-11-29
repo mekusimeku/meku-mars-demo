@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 6 static JSON contracts under contract/.
+// Read-only verifier CLI for all 8 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -11,6 +11,8 @@ import { makeBenchmarkSummary } from './make-benchmark-summary.mjs';
 import { makeCoreSchedulePacket } from './make-core-schedule-packet.mjs';
 import { makePowEvidencePacket } from './make-pow-evidence-packet.mjs';
 import { makeDecisionTraceMatrix } from './make-decision-trace-matrix.mjs';
+import { makeMyceliumSporePacket } from './make-mycelium-spore-packet.mjs';
+import { makeNeuraCalibrationBundle } from './make-neura-calibration-bundle.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -18,6 +20,10 @@ import {
   verifyMarsBenchmarkSummaryPacket,
   verifyMarsDecisionTraceMatrix,
 } from './evidence-packets.mjs';
+import {
+  verifyMarsMyceliumSporePacket,
+  verifyMarsNeuraCalibrationBundle,
+} from './wave8-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -32,6 +38,18 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
     bytes: 8679,
     sha256: '1305de9b575ec4af91a855342d45b582e3c716d2b896e50a3393d1b32df93d61',
   },
+  'core-schedule-packet.json': {
+    bytes: 4491,
+    sha256: 'a93a7c48132fe6ff578e06c4f1d1fc04a78625f236f89ad38b93ad5c816b92d0',
+  },
+  'pow-evidence-packet.json': {
+    bytes: 2852,
+    sha256: '9538a894fb10f95cb92bf0092cb9e39fb97c88dc62bb5e3d104eb03940629266',
+  },
+  'decision-trace-matrix.json': {
+    bytes: 14295,
+    sha256: 'afdc9f6410cc724509ed98b1d45725baecd1b944e115a6d9db6f5c994effdfd4',
+  },
 });
 
 function sha256Buffer(buf) {
@@ -44,6 +62,7 @@ export async function verifyAllContracts() {
 
   const seed7Buf = readFileSync(new URL('./fixture-seed-7.json', import.meta.url));
   const seed7Sha256 = sha256Buffer(seed7Buf);
+  const seed7Obj = JSON.parse(seed7Buf.toString('utf8'));
 
   const specs = [
     {
@@ -78,6 +97,24 @@ export async function verifyAllContracts() {
       file: 'decision-trace-matrix.json',
       generate: makeDecisionTraceMatrix,
       verify: async doc => verifyMarsDecisionTraceMatrix(doc),
+    },
+    {
+      file: 'mycelium-spore-packet.json',
+      generate: makeMyceliumSporePacket,
+      verify: async doc =>
+        verifyMarsMyceliumSporePacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedSourceEvidenceDigest: seed7Obj.evidenceDigest,
+        }),
+    },
+    {
+      file: 'neura-calibration-bundle.json',
+      generate: makeNeuraCalibrationBundle,
+      verify: async doc =>
+        verifyMarsNeuraCalibrationBundle(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+        }),
     },
   ];
 
@@ -115,7 +152,7 @@ export async function verifyAllContracts() {
 
     results.push({
       file: `contract/${spec.file}`,
-      schema: doc.schema,
+      schema: doc.schemaVersion ?? doc.schema,
       bytes,
       sha256,
       lfOnly,
@@ -123,7 +160,13 @@ export async function verifyAllContracts() {
       reproducible,
       immutableOk,
       verifyOk: verification.ok,
-      digest: doc.packetDigest ?? doc.matrixDigest ?? doc.bundleDigest ?? doc.evidenceDigest ?? null,
+      digest:
+        doc.contractDigest ??
+        doc.packetDigest ??
+        doc.matrixDigest ??
+        doc.bundleDigest ??
+        doc.evidenceDigest ??
+        null,
     });
   }
 
