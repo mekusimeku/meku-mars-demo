@@ -579,3 +579,138 @@ test('W4-17 & W4-18: option validation refuses malformed seeds, sourceCommit, ge
     schema: MARS_ADVERSARIAL_BUNDLE_SCHEMA,
   });
 });
+
+test('V-W4-MARS HIGH-1: expanded Rule Zero tokens, value-substrings, separator-collapsed, and mixed-case bypasses fail closed across keys & values', async () => {
+  const vectors = [
+    'reality_engine',
+    'realityEngine',
+    'reality\u200Bengine',
+    'realityengine',
+    'realityengines',
+    'refund',
+    'refunds',
+    'r e f u n d',
+    're\u0301fund',
+    'rEfund',
+    'entitlement',
+    'lamports',
+    '100 lamports',
+    'live_money',
+    'liveMoney',
+    'live_payments',
+    'livePayments',
+    'payouts_live',
+    'spend_usd',
+    'cost_usd',
+    'secret_key',
+    'secretKey',
+    'payment',
+    'pAyments',
+    'payout',
+    'checkout',
+    'billing',
+    'invoice',
+    'ed25519',
+    'custody',
+    'p o c k e t',
+    'dIvine',
+    'd i v i n e',
+  ];
+
+  for (const vec of vectors) {
+    // Forbidden key MUST throw RULE_ZERO_FORBIDDEN_KEY
+    await assert.rejects(
+      buildMarsAdversarialBundle({ ...CONSENT_OK, [vec]: 'benign' }),
+      /RULE_ZERO_FORBIDDEN_KEY/,
+      `adversarial key vector failed: ${JSON.stringify(vec)}`,
+    );
+    await assert.rejects(
+      buildMarsBenchmarkSummaryPacket(PYTHON_BENCHMARK_LF, { ...CONSENT_OK, [vec]: 'benign' }),
+      /RULE_ZERO_FORBIDDEN_KEY/,
+      `benchmark key vector failed: ${JSON.stringify(vec)}`,
+    );
+    await assert.rejects(
+      buildMarsPowEvidencePacket(clone(SEED7_OBJ), { ...CONSENT_OK, [vec]: 'benign' }),
+      /RULE_ZERO_FORBIDDEN_KEY/,
+      `pow key vector failed: ${JSON.stringify(vec)}`,
+    );
+
+    // Forbidden value (including N-D array) MUST throw RULE_ZERO_FORBIDDEN_VALUE
+    await assert.rejects(
+      buildMarsAdversarialBundle({ ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+      `adversarial value vector failed: ${JSON.stringify(vec)}`,
+    );
+    await assert.rejects(
+      buildMarsBenchmarkSummaryPacket(PYTHON_BENCHMARK_LF, { ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+      `benchmark value vector failed: ${JSON.stringify(vec)}`,
+    );
+    await assert.rejects(
+      buildMarsCoreSchedulePacket(clone(SEED7_OBJ), { ...CONSENT_OK, tags: [[['ok', vec]]] }),
+      /RULE_ZERO_FORBIDDEN_VALUE/,
+      `core value vector failed: ${JSON.stringify(vec)}`,
+    );
+  }
+
+  // Verify zero false positives on Mars settlements strings & keys
+  const marsSafe = {
+    ...CONSENT_OK,
+    settlement: 'ARES',
+    settlements: ['ARES', 'HESTIA', 'PROMETHEUS'],
+    settlementNote: 'Mars settlements monitor water, oxygen, food, energy, battery, and equipment reserves',
+  };
+  assert.equal((await verifyMarsAdversarialBundle(await buildMarsAdversarialBundle(marsSafe))).ok, true);
+  assert.equal(
+    (await verifyMarsBenchmarkSummaryPacket(await buildMarsBenchmarkSummaryPacket(PYTHON_BENCHMARK_LF, marsSafe))).ok,
+    true,
+  );
+});
+
+test('V-W4-MARS LOW-2: normalizeKey uses linear underscore trimming (no /^_+|_+$/g ReDoS)', async () => {
+  const pktSrc = fs.readFileSync(new URL('../contract/evidence-packets.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(pktSrc, /\/\^_\+\|_\+\$\/g/);
+
+  const start = performance.now();
+  const benignLong = '_'.repeat(40000) + 'settlements' + '_'.repeat(40000);
+  const res = await buildMarsAdversarialBundle({ ...CONSENT_OK, note: benignLong });
+  assert.equal(res.schema, MARS_ADVERSARIAL_BUNDLE_SCHEMA);
+
+  const poisonLong = '_'.repeat(40000) + 'refund' + '_'.repeat(40000);
+  await assert.rejects(
+    buildMarsAdversarialBundle({ ...CONSENT_OK, note: poisonLong }),
+    /RULE_ZERO_FORBIDDEN_VALUE/,
+  );
+  const elapsedMs = performance.now() - start;
+  assert.ok(elapsedMs < 2000, `linear underscore trimming should be fast (took ${elapsedMs.toFixed(1)}ms)`);
+});
+
+test('V-W4-MARS LOW-3: app.mjs loadBenchmark escapes delay, delays[0], label, and rows.length', () => {
+  const appSrc = fs.readFileSync(new URL('../app.mjs', import.meta.url), 'utf8');
+  const loadFn = appSrc.match(/async function loadBenchmark\(\)\{[\s\S]*?\n/)?.[0] ?? '';
+  assert.ok(loadFn, 'loadBenchmark function found');
+  assert.match(loadFn, /\$\{esc\(delays\[0\]\)\}/);
+  assert.match(loadFn, /\$\{esc\(delay\)\}/);
+  assert.match(loadFn, /\$\{esc\(label\)\}/);
+  assert.match(loadFn, /\$\{esc\(rows\.length\)\}/);
+  assert.doesNotMatch(loadFn, /\$\{delay\}/);
+  assert.doesNotMatch(loadFn, /\$\{delays\[0\]\}/);
+});
+
+test('V-W4-MARS LOW-4: verifiers catch BigInt and non-JSON-serializable values cleanly as INVALID_PACKET without throwing', async () => {
+  const advBigInt = { ...clone(ADV_OBJ), seeds: [7n, 13, 42] };
+  assert.deepEqual(await verifyMarsAdversarialBundle(advBigInt), { ok: false, reason: 'INVALID_PACKET' });
+  assert.deepEqual(await verifyEvidencePacket(advBigInt), { ok: false, reason: 'INVALID_PACKET' });
+
+  const benchBigInt = { ...clone(BENCH_OBJ), pairCount: 60n };
+  assert.deepEqual(await verifyMarsBenchmarkSummaryPacket(benchBigInt), { ok: false, reason: 'INVALID_PACKET' });
+  assert.deepEqual(await verifyEvidencePacket(benchBigInt), { ok: false, reason: 'INVALID_PACKET' });
+
+  const pow = await buildMarsPowEvidencePacket(clone(SEED7_OBJ), CONSENT_OK);
+  const powBigInt = { ...pow, step: 3n };
+  assert.deepEqual(await verifyEvidencePacket(powBigInt), { ok: false, reason: 'INVALID_PACKET' });
+
+  const core = await buildMarsCoreSchedulePacket(clone(SEED7_OBJ), CONSENT_OK);
+  const coreBigInt = { ...core, step: 3n };
+  assert.deepEqual(await verifyEvidencePacket(coreBigInt), { ok: false, reason: 'INVALID_PACKET' });
+});

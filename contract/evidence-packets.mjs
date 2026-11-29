@@ -216,9 +216,11 @@ const RULE_ZERO_TOKENS = [
   'private_key',
   'signing_key',
   'secret',
+  'secret_key',
   'mnemonic',
   'seed_phrase',
   'payout',
+  'payouts_live',
   'escrow',
   'stripe',
   'checkout',
@@ -246,6 +248,15 @@ const RULE_ZERO_TOKENS = [
   'billing',
   'invoice',
   'jwt',
+  'reality_engine',
+  'refund',
+  'entitlement',
+  'lamports',
+  'live_money',
+  'live_payments',
+  'spend_usd',
+  'cost_usd',
+  'divine',
 ];
 
 const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
@@ -258,11 +269,14 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'x402',
   'private_key',
   'signing_key',
+  'secret_key',
   'mnemonic',
   'seed_phrase',
   'payout',
+  'payouts_live',
   'escrow',
   'stripe',
+  'checkout',
   'mainnet',
   'treasury',
   'bank_account',
@@ -277,12 +291,43 @@ const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
   'password',
   'passwd',
   'secret',
+  'payment',
+  'billing',
+  'invoice',
+  'ed25519',
+  'custody',
+  'refund',
+  'entitlement',
+  'lamports',
+  'reality_engine',
+  'live_money',
+  'live_payments',
+  'spend_usd',
+  'cost_usd',
+  'divine',
 ];
 
-const RULE_ZERO_COMPACT_MULTIWORD_TOKENS = [
+const RULE_ZERO_COMPACT_TOKENS = [
+  'pocket',
+  'wallet',
+  'solana',
+  'privy',
+  'phantom',
+  'usdc',
+  'x402',
   'privatekey',
   'signingkey',
+  'secretkey',
+  'secret',
+  'mnemonic',
   'seedphrase',
+  'payout',
+  'payoutslive',
+  'escrow',
+  'stripe',
+  'checkout',
+  'mainnet',
+  'treasury',
   'bankaccount',
   'routingnumber',
   'cardnumber',
@@ -292,6 +337,24 @@ const RULE_ZERO_COMPACT_MULTIWORD_TOKENS = [
   'accesstoken',
   'refreshtoken',
   'sessiontoken',
+  'password',
+  'passwd',
+  'ed25519',
+  'custody',
+  'payment',
+  'billing',
+  'invoice',
+  'realityengine',
+  'realityengines',
+  'refund',
+  'refunds',
+  'entitlement',
+  'lamports',
+  'livemoney',
+  'livepayments',
+  'spendusd',
+  'costusd',
+  'divine',
 ];
 
 const RE_SECRET_VALUE =
@@ -318,16 +381,43 @@ function utf8ByteLength(text) {
   return UTF8_ENCODER.encode(text).byteLength;
 }
 
+function safeJsonByteLength(value) {
+  try {
+    const json = JSON.stringify(value);
+    if (typeof json !== 'string') return null;
+    return utf8ByteLength(json);
+  } catch (_err) {
+    return null;
+  }
+}
+
 function foldUnicode(text) {
   return String(text).normalize('NFKD').replace(RE_INVISIBLE_AND_MARKS, '');
 }
 
+function trimUnderscores(str) {
+  let start = 0;
+  let end = str.length;
+  while (start < end && str.charCodeAt(start) === 95) start += 1;
+  while (end > start && str.charCodeAt(end - 1) === 95) end -= 1;
+  return start === 0 && end === str.length ? str : str.slice(start, end);
+}
+
 function normalizeKey(key) {
-  return foldUnicode(key)
-    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+  return trimUnderscores(
+    foldUnicode(key)
+      .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_'),
+  );
+}
+
+function normalizeFlat(text) {
+  return trimUnderscores(
+    foldUnicode(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_'),
+  );
 }
 
 function isPlainObject(value) {
@@ -363,27 +453,35 @@ function isValidIsoUtcMs(value) {
 }
 
 function screenStringForRuleZero(text, kindLabel = 'value') {
+  const errCode = kindLabel === 'key' ? 'RULE_ZERO_FORBIDDEN_KEY' : 'RULE_ZERO_FORBIDDEN_VALUE';
   const folded = foldUnicode(text);
   if (RE_SECRET_VALUE.test(text) || RE_SECRET_VALUE.test(folded)) {
-    throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden credential/secret pattern in ${kindLabel}.`);
+    throw Error(`${errCode}: Forbidden credential/secret pattern in ${kindLabel}.`);
   }
   const norm = normalizeKey(text);
-  if (!norm) return;
-  const padded = `_${norm}_`;
+  const flat = normalizeFlat(text);
+  if (!norm && !flat) return;
+  const paddedNorm = `_${norm}_`;
+  const paddedFlat = `_${flat}_`;
   for (const token of RULE_ZERO_TOKENS) {
-    if (norm === token || padded.includes(`_${token}_`)) {
-      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    if (
+      norm === token ||
+      flat === token ||
+      paddedNorm.includes(`_${token}_`) ||
+      paddedFlat.includes(`_${token}_`)
+    ) {
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
   for (const token of RULE_ZERO_VALUE_SUBSTRING_TOKENS) {
-    if (norm.includes(token)) {
-      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    if (norm.includes(token) || flat.includes(token)) {
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
-  const compact = norm.replace(/_/g, '');
-  for (const token of RULE_ZERO_COMPACT_MULTIWORD_TOKENS) {
+  const compact = flat.replace(/_/g, '');
+  for (const token of RULE_ZERO_COMPACT_TOKENS) {
     if (compact.includes(token)) {
-      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+      throw Error(`${errCode}: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
     }
   }
 }
@@ -435,14 +533,23 @@ function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0
     }
 
     const norm = normalizeKey(key);
-    const padded = `_${norm}_`;
+    const flat = normalizeFlat(key);
+    const paddedNorm = `_${norm}_`;
+    const paddedFlat = `_${flat}_`;
     for (const token of RULE_ZERO_TOKENS) {
-      if (norm === token || padded.includes(`_${token}_`) || norm.includes(token)) {
+      if (
+        norm === token ||
+        flat === token ||
+        paddedNorm.includes(`_${token}_`) ||
+        paddedFlat.includes(`_${token}_`) ||
+        norm.includes(token) ||
+        flat.includes(token)
+      ) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
       }
     }
-    const compact = norm.replace(/_/g, '');
-    for (const token of RULE_ZERO_COMPACT_MULTIWORD_TOKENS) {
+    const compact = flat.replace(/_/g, '');
+    for (const token of RULE_ZERO_COMPACT_TOKENS) {
       if (compact.includes(token)) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
       }
@@ -920,7 +1027,11 @@ export async function verifyMarsAdversarialBundle(bundle) {
   if (!keysEqual(bundle, ADVERSARIAL_BUNDLE_KEYS)) {
     return { ok: false, reason: 'ADVERSARIAL_BOUNDARY_VIOLATION' };
   }
-  if (utf8ByteLength(JSON.stringify(bundle)) >= MAX_PACKET_BYTES) {
+  const serializedBytes = safeJsonByteLength(bundle);
+  if (serializedBytes === null) {
+    return { ok: false, reason: 'INVALID_PACKET' };
+  }
+  if (serializedBytes >= MAX_PACKET_BYTES) {
     return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
   }
 
@@ -1381,7 +1492,11 @@ export async function verifyMarsBenchmarkSummaryPacket(packet, options = {}) {
   if (!keysEqual(packet, BENCHMARK_PACKET_KEYS)) {
     return { ok: false, reason: 'BENCHMARK_BOUNDARY_VIOLATION' };
   }
-  if (utf8ByteLength(JSON.stringify(packet)) >= MAX_PACKET_BYTES) {
+  const serializedBytes = safeJsonByteLength(packet);
+  if (serializedBytes === null) {
+    return { ok: false, reason: 'INVALID_PACKET' };
+  }
+  if (serializedBytes >= MAX_PACKET_BYTES) {
     return { ok: false, reason: 'PAYLOAD_TOO_LARGE' };
   }
 
@@ -1552,6 +1667,7 @@ export async function verifyEvidencePacket(packet) {
   const isPow = packet.schema === MARS_POW_PACKET_SCHEMA;
   const isCore = packet.schema === MARS_CORE_PACKET_SCHEMA;
   if (!isPow && !isCore) return { ok: false, reason: 'UNKNOWN_SCHEMA' };
+  if (safeJsonByteLength(packet) === null) return { ok: false, reason: 'INVALID_PACKET' };
 
   if (
     packet.sourceSchema !== SUMMARY_SCHEMA ||
