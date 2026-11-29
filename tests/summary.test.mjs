@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createState, scenario, advance } from '../engine.mjs';
 import { publicSummary, canonical, sha256Hex, SUMMARY_SCHEMA, MAX_EVENTS } from '../summary.mjs';
+import { contractProblem } from '../contract/validate.mjs';
 
 const META = { simulationId: 'storm-share-seed-7', generatedAt: '2026-11-16T00:00:00.000Z', sourceCommit: '62abcca764e8636c2a59f29c34d86ff582b85b4e' };
 function run(seed = 7) { const s = createState(seed); scenario(s, 'storm'); scenario(s, 'share'); advance(s, 3); scenario(s, 'water'); return s; }
@@ -36,4 +38,30 @@ test('bad metadata is refused', async () => {
   await assert.rejects(publicSummary(run(), { ...META, sourceCommit: 'main' }), /commit/);
   await assert.rejects(publicSummary(run(), { ...META, generatedAt: 'now' }), /time/);
   await assert.rejects(publicSummary(run(), { ...META, simulationId: 'Bad Id' }), /simulation id/);
+});
+
+test('live UI imports publicSummary from ./summary.mjs and links contract files', async () => {
+  const appSrc = fs.readFileSync(new URL('../app.mjs', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(appSrc, /import\s*\{[^}]*\bpublicSummary\b[^}]*\}\s*from\s*['"]\.\/summary\.mjs['"]/);
+  assert.match(appSrc, /\bpublicSummary\s*\(/);
+  assert.match(appSrc, /summary-json[\s\S]*\.textContent\s*=/);
+  assert.doesNotMatch(appSrc, /summary-json[\s\S]{0,120}\.innerHTML/);
+  assert.match(html, /data-action="export-summary"/);
+  assert.match(html, /data-action="copy-summary"/);
+  assert.match(html, /<pre\b[^>]*\bid="summary-json"/);
+  assert.match(html, /href="\.\/contract\/meku\.mars\.sim-summary\.v0\.json"/);
+  assert.match(html, /href="\.\/contract\/fixture-seed-7\.json"/);
+  assert.match(html, /href="https:\/\/meku\.farm\/"/);
+  const commitMatch = appSrc.match(/SOURCE_COMMIT\s*=\s*'([0-9a-f]{40})'/);
+  assert.ok(commitMatch, 'app.mjs defines a 40-hex SOURCE_COMMIT');
+  const s = createState(1);
+  scenario(s, 'storm');
+  advance(s, 2);
+  const exported = await publicSummary(s, {
+    simulationId: `browser-seed-${s.seed}-step-${s.step}`,
+    generatedAt: new Date().toISOString(),
+    sourceCommit: commitMatch[1],
+  });
+  assert.equal(await contractProblem(exported), null);
 });
