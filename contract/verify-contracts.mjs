@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 8 static JSON contracts under contract/.
+// Read-only verifier CLI for all 10 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -13,6 +13,8 @@ import { makePowEvidencePacket } from './make-pow-evidence-packet.mjs';
 import { makeDecisionTraceMatrix } from './make-decision-trace-matrix.mjs';
 import { makeMyceliumSporePacket } from './make-mycelium-spore-packet.mjs';
 import { makeNeuraCalibrationBundle } from './make-neura-calibration-bundle.mjs';
+import { makeBlackoutReplayPacket } from './make-blackout-replay-packet.mjs';
+import { makeHumanIntentRecommendationPacket } from './make-human-intent-recommendation-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -24,6 +26,10 @@ import {
   verifyMarsMyceliumSporePacket,
   verifyMarsNeuraCalibrationBundle,
 } from './wave8-contracts.mjs';
+import {
+  verifyMarsBlackoutReplayPacket,
+  verifyMarsHumanIntentRecommendationPacket,
+} from './wave9-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -49,6 +55,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'decision-trace-matrix.json': {
     bytes: 14295,
     sha256: 'afdc9f6410cc724509ed98b1d45725baecd1b944e115a6d9db6f5c994effdfd4',
+  },
+  'mycelium-spore-packet.json': {
+    bytes: 7107,
+    sha256: '5ea614e4ecea5e7168bef29d4b423d99ee546bcd15a7fe52933349a115f89b3a',
+  },
+  'neura-calibration-bundle.json': {
+    bytes: 9771,
+    sha256: '564cca7e1d4d25c7e8a350296d26f1d2eefa80dbb4f8602098355bde70f80e6b',
   },
 });
 
@@ -114,6 +128,23 @@ export async function verifyAllContracts() {
         verifyMarsNeuraCalibrationBundle(doc, {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'blackout-replay-packet.json',
+      generate: makeBlackoutReplayPacket,
+      verify: async doc =>
+        verifyMarsBlackoutReplayPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'human-intent-recommendation-packet.json',
+      generate: makeHumanIntentRecommendationPacket,
+      verify: async doc =>
+        verifyMarsHumanIntentRecommendationPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
         }),
     },
   ];
