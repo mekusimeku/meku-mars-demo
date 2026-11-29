@@ -3,7 +3,7 @@ import { publicSummary } from './summary.mjs';
 import { buildMarsPowEvidencePacket, buildMarsCoreSchedulePacket } from './contract/evidence-packets.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SOURCE_COMMIT='09fc01685c245c3d0a8715d82f67a0066cfba450';
+const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
 let state=createState(1),selected='ARES',timer=null,lastSummaryJson='',summarySeq=0;
 const scenarioList=[['water','Greenhouse water shortage'],['conflict','Conflicting sensors'],['storm','Dust storm power loss'],['robot','Robot inspection request'],['refusal','Human refusal'],['blackout','Communication blackout'],['reconnect','Reconnect the network'],['share','Share tested repair'],['false-knowledge','False knowledge package'],['allocation','Competing water requests'],['duplicate','Replay a message']];
 const status=(text,error=false)=>{$('status').textContent=text;$('status').style.color=error?'#a33d26':'#566367';};
@@ -29,9 +29,11 @@ function resetSummaryDom(message){lastSummaryJson='';const pre=$('summary-json')
 function clearSummaryPreview(){summarySeq++;resetSummaryDom('Click export to generate the current browser snapshot.');}
 async function exportSummary(){
   const seq=++summarySeq,pre=$('summary-json'),copyBtn=$('copy-summary'),note=$('summary-status');
-  const format=$('export-format')?.value||'summary';
+  const formatEl=$('export-format');
+  const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
+    if(format!=='summary'&&format!=='pow'&&format!=='core')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
     if(seq!==summarySeq)return;

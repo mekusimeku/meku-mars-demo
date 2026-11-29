@@ -2,7 +2,8 @@
 // Deterministic Web Crypto SHA-256 wrappers over validated meku.mars.sim-summary.v0:
 //   1. buildMarsPowEvidencePacket  -> meku.mars-pow-evidence-packet.v0 (unpaid POW-001)
 //   2. buildMarsCoreSchedulePacket -> meku.mars-core-schedule-packet.v0 (CORE static-lab dedup/schedule)
-// Purely synthetic, read-only, fail-closed on STOP, missing consent, tampered digest, or Rule Zero keys.
+// Purely synthetic, read-only, fail-closed on STOP, missing consent, tampered digest,
+// non-plain prototypes, or Rule Zero keys/values.
 
 import {
   canonical,
@@ -57,6 +58,11 @@ const RE_RESERVE_KEY = /^[a-z_]{1,20}$/;
 const RULE_ZERO_TOKENS = [
   'pocket',
   'wallet',
+  'solana',
+  'privy',
+  'phantom',
+  'usdc',
+  'x402',
   'private_key',
   'signing_key',
   'secret',
@@ -92,12 +98,50 @@ const RULE_ZERO_TOKENS = [
   'jwt',
 ];
 
+const RULE_ZERO_VALUE_SUBSTRING_TOKENS = [
+  'pocket',
+  'wallet',
+  'solana',
+  'privy',
+  'phantom',
+  'usdc',
+  'x402',
+  'private_key',
+  'signing_key',
+  'mnemonic',
+  'seed_phrase',
+  'payout',
+  'escrow',
+  'stripe',
+  'mainnet',
+  'treasury',
+  'bank_account',
+  'routing_number',
+  'card_number',
+  'credit_card',
+  'debit_card',
+  'api_key',
+  'access_token',
+  'refresh_token',
+  'session_token',
+  'password',
+  'passwd',
+  'secret',
+];
+
+const RE_SECRET_VALUE =
+  /(?:meku_[A-Za-z0-9_-]{6,}|sk_live_[A-Za-z0-9]+|pk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{10,})/;
+
 const SAFE_BOUNDARY_BOOL_KEYS = {
   pocket_accessed: false,
   zero_pocket: true,
   live_payments: false,
   grants_authority: false,
 };
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
 
 function normalizeKey(key) {
   return String(key)
@@ -108,13 +152,15 @@ function normalizeKey(key) {
 }
 
 function isPlainObject(value) {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
 function keysEqual(obj, expectedKeys) {
   if (!isPlainObject(obj)) return false;
-  const own = Object.keys(obj);
-  if (own.length !== expectedKeys.length) return false;
+  const own = Object.getOwnPropertyNames(obj);
+  if (own.length !== expectedKeys.length || Object.getOwnPropertySymbols(obj).length > 0) return false;
   return own.sort().join(',') === [...expectedKeys].sort().join(',');
 }
 
@@ -122,59 +168,190 @@ function nonNegSafeInt(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+function isValidIsoUtcMs(value) {
+  if (typeof value !== 'string' || !RE_ISO_UTC_MS.test(value)) return false;
+  const ms = Date.parse(value);
+  return !Number.isNaN(ms) && new Date(ms).toISOString() === value;
+}
+
+function screenStringForRuleZero(text, kindLabel = 'value') {
+  if (RE_SECRET_VALUE.test(text)) {
+    throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden credential/secret pattern in ${kindLabel}.`);
+  }
+  const norm = normalizeKey(text);
+  if (!norm) return;
+  const padded = `_${norm}_`;
+  for (const token of RULE_ZERO_TOKENS) {
+    if (norm === token || padded.includes(`_${token}_`)) {
+      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    }
+  }
+  for (const token of RULE_ZERO_VALUE_SUBSTRING_TOKENS) {
+    if (norm.includes(token)) {
+      throw Error(`RULE_ZERO_FORBIDDEN_VALUE: Forbidden Rule Zero token '${token}' in ${kindLabel}.`);
+    }
+  }
+}
+
 function assertNoRuleZeroKeys(value, { allowSafeBoundaryBools = false, depth = 0 } = {}) {
   if (depth > MAX_JSON_DEPTH) {
     throw Error('CONTRACT_VIOLATION: Input nesting exceeded safety depth.');
   }
+  if (typeof value === 'string') {
+    screenStringForRuleZero(value, 'value');
+    return;
+  }
   if (Array.isArray(value)) {
-    for (const item of value) {
-      assertNoRuleZeroKeys(item, { allowSafeBoundaryBools, depth: depth + 1 });
+    if (Object.getPrototypeOf(value) !== Array.prototype) {
+      throw Error('RULE_ZERO_FORBIDDEN_KEY: Non-plain array prototype is refused.');
+    }
+    if (Object.getOwnPropertySymbols(value).length > 0) {
+      throw Error('RULE_ZERO_FORBIDDEN_KEY: Symbol property on array is refused.');
+    }
+    for (const prop of Object.getOwnPropertyNames(value)) {
+      if (prop === 'length') continue;
+      if (!/^\d+$/.test(prop)) {
+        throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unexpected array property '${prop}' is refused.`);
+      }
+      assertNoRuleZeroKeys(value[Number(prop)], { allowSafeBoundaryBools, depth: depth + 1 });
     }
     return;
   }
   if (!value || typeof value !== 'object') return;
 
-  for (const key of Object.keys(value)) {
+  if (!isPlainObject(value)) {
+    throw Error('RULE_ZERO_FORBIDDEN_KEY: Non-plain object prototype is refused.');
+  }
+  if (Object.getOwnPropertySymbols(value).length > 0) {
+    throw Error('RULE_ZERO_FORBIDDEN_KEY: Symbol property on object is refused.');
+  }
+
+  for (const key of Object.getOwnPropertyNames(value)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
       throw Error('RULE_ZERO_FORBIDDEN_KEY: Prototype pollution key is refused.');
     }
     const norm = normalizeKey(key);
     const item = value[key];
 
-    if (allowSafeBoundaryBools && Object.prototype.hasOwnProperty.call(SAFE_BOUNDARY_BOOL_KEYS, norm)) {
+    if (allowSafeBoundaryBools && hasOwn(SAFE_BOUNDARY_BOOL_KEYS, norm)) {
       if (item !== SAFE_BOUNDARY_BOOL_KEYS[norm]) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Unsafe boundary value for '${key}'.`);
       }
       continue;
     }
 
+    const padded = `_${norm}_`;
     for (const token of RULE_ZERO_TOKENS) {
-      if (norm === token || `_${norm}_`.includes(`_${token}_`) || norm.includes(token)) {
+      if (norm === token || padded.includes(`_${token}_`) || norm.includes(token)) {
         throw Error(`RULE_ZERO_FORBIDDEN_KEY: Forbidden Rule Zero key '${key}' detected.`);
       }
     }
 
+    screenStringForRuleZero(key, 'key');
     assertNoRuleZeroKeys(item, { allowSafeBoundaryBools, depth: depth + 1 });
   }
 }
 
 function assertControlGates(options) {
   if (options !== undefined && !isPlainObject(options)) {
-    throw Error('INVALID_OPTIONS: Packet options must be an object.');
+    throw Error('INVALID_OPTIONS: Packet options must be a plain object.');
   }
   const opts = options ?? {};
   assertNoRuleZeroKeys(opts, { allowSafeBoundaryBools: false });
 
-  // STOP supremacy: checked first, before consent.
-  if (Object.prototype.hasOwnProperty.call(opts, 'humanStopActive') && typeof opts.humanStopActive !== 'boolean') {
+  // STOP supremacy: checked first, reading ONLY own properties.
+  const hasStop = hasOwn(opts, 'humanStopActive');
+  if (hasStop && typeof opts.humanStopActive !== 'boolean') {
     throw Error('INVALID_STOP_FLAG: humanStopActive must be a boolean.');
   }
-  if (opts.humanStopActive === true) {
+  if (hasStop && opts.humanStopActive === true) {
     throw Error('HUMAN_STOP_ACTIVE: Export refused while human STOP is active.');
   }
-  if (opts.consentGranted !== true) {
+  if (!hasOwn(opts, 'consentGranted') || opts.consentGranted !== true) {
     throw Error('CONSENT_REQUIRED: Explicit human consent (consentGranted: true) is required.');
   }
+}
+
+function validateSettlements(rawSettlements) {
+  if (!Array.isArray(rawSettlements) || rawSettlements.length !== SETTLEMENT_ORDER.length) {
+    throw Error('INVALID_SUMMARY: Invalid simSummary.settlements.');
+  }
+  const settlements = [];
+  for (let i = 0; i < rawSettlements.length; i += 1) {
+    const s = rawSettlements[i];
+    if (!keysEqual(s, SETTLEMENT_KEYS) || s.name !== SETTLEMENT_ORDER[i] || typeof s.online !== 'boolean') {
+      throw Error('INVALID_SUMMARY: Invalid settlement record.');
+    }
+    if (!nonNegSafeInt(s.alerts) || !nonNegSafeInt(s.pendingTasks) || !nonNegSafeInt(s.quarantinedPackages)) {
+      throw Error('INVALID_SUMMARY: Invalid settlement counts.');
+    }
+    if (
+      !Array.isArray(s.atOrBelowReserve) ||
+      s.atOrBelowReserve.length > 16 ||
+      s.atOrBelowReserve.some(k => typeof k !== 'string' || !RE_RESERVE_KEY.test(k))
+    ) {
+      throw Error('INVALID_SUMMARY: Invalid settlement atOrBelowReserve.');
+    }
+    settlements.push({
+      name: s.name,
+      online: s.online,
+      alerts: s.alerts,
+      pendingTasks: s.pendingTasks,
+      quarantinedPackages: s.quarantinedPackages,
+      atOrBelowReserve: [...s.atOrBelowReserve],
+    });
+  }
+  return settlements;
+}
+
+function validateEvents(rawEvents) {
+  if (!Array.isArray(rawEvents) || rawEvents.length > MAX_EVENTS) {
+    throw Error('INVALID_SUMMARY: Invalid simSummary.events.');
+  }
+  const events = [];
+  for (const e of rawEvents) {
+    if (!keysEqual(e, EVENT_KEYS) || typeof e.id !== 'string' || !RE_EVENT_ID.test(e.id) || !nonNegSafeInt(e.step)) {
+      throw Error('INVALID_SUMMARY: Invalid event record.');
+    }
+    if (
+      typeof e.kind !== 'string' ||
+      e.kind.length === 0 ||
+      e.kind.length > 40 ||
+      !EVENT_SETTLEMENTS.has(e.settlement)
+    ) {
+      throw Error('INVALID_SUMMARY: Invalid event kind or settlement.');
+    }
+    events.push({
+      id: e.id,
+      step: e.step,
+      settlement: e.settlement,
+      kind: e.kind,
+    });
+  }
+  return events;
+}
+
+function buildEvidenceSummary(settlements, events) {
+  return {
+    settlementCount: settlements.length,
+    eventCount: events.length,
+    onlineSettlements: settlements.filter(s => s.online).map(s => s.name),
+    reserveAlertSettlements: settlements.filter(s => s.atOrBelowReserve.length > 0).map(s => s.name),
+    quarantinedTotal: settlements.reduce((sum, s) => sum + s.quarantinedPackages, 0),
+    pendingTasksTotal: settlements.reduce((sum, s) => sum + s.pendingTasks, 0),
+  };
+}
+
+async function computeCoreDedupKey({ simulationId, sourceCommit, seed, step, sourceEvidenceDigest }) {
+  return sha256Hex(
+    canonical({
+      simulationId,
+      sourceCommit,
+      seed,
+      step,
+      sourceEvidenceDigest,
+    }),
+  );
 }
 
 async function validateSimSummary(simSummary) {
@@ -185,7 +362,7 @@ async function validateSimSummary(simSummary) {
     throw Error('INVALID_SUMMARY: simSummary must be a plain object.');
   }
 
-  // Screen recursively for Rule Zero keys before structural field checks.
+  // Screen recursively for Rule Zero keys, values, and non-plain prototypes first.
   assertNoRuleZeroKeys(simSummary, { allowSafeBoundaryBools: false });
 
   if (!keysEqual(simSummary, TOP_LEVEL_KEYS)) {
@@ -218,11 +395,7 @@ async function validateSimSummary(simSummary) {
   if (typeof simSummary.simulationId !== 'string' || !RE_SIM_ID.test(simSummary.simulationId)) {
     throw Error('INVALID_SUMMARY: Invalid simSummary.simulationId.');
   }
-  if (
-    typeof simSummary.generatedAt !== 'string' ||
-    !RE_ISO_UTC_MS.test(simSummary.generatedAt) ||
-    Number.isNaN(Date.parse(simSummary.generatedAt))
-  ) {
+  if (!isValidIsoUtcMs(simSummary.generatedAt)) {
     throw Error('INVALID_SUMMARY: Invalid simSummary.generatedAt.');
   }
   if (!Number.isInteger(simSummary.seed) || simSummary.seed < 1 || simSummary.seed > 1000000) {
@@ -232,58 +405,8 @@ async function validateSimSummary(simSummary) {
     throw Error('INVALID_SUMMARY: Invalid simSummary.step.');
   }
 
-  if (!Array.isArray(simSummary.settlements) || simSummary.settlements.length !== SETTLEMENT_ORDER.length) {
-    throw Error('INVALID_SUMMARY: Invalid simSummary.settlements.');
-  }
-  const settlements = [];
-  for (let i = 0; i < simSummary.settlements.length; i += 1) {
-    const s = simSummary.settlements[i];
-    if (!keysEqual(s, SETTLEMENT_KEYS) || s.name !== SETTLEMENT_ORDER[i] || typeof s.online !== 'boolean') {
-      throw Error('INVALID_SUMMARY: Invalid settlement record.');
-    }
-    if (!nonNegSafeInt(s.alerts) || !nonNegSafeInt(s.pendingTasks) || !nonNegSafeInt(s.quarantinedPackages)) {
-      throw Error('INVALID_SUMMARY: Invalid settlement counts.');
-    }
-    if (
-      !Array.isArray(s.atOrBelowReserve) ||
-      s.atOrBelowReserve.length > 16 ||
-      s.atOrBelowReserve.some(k => typeof k !== 'string' || !RE_RESERVE_KEY.test(k))
-    ) {
-      throw Error('INVALID_SUMMARY: Invalid settlement atOrBelowReserve.');
-    }
-    settlements.push({
-      name: s.name,
-      online: s.online,
-      alerts: s.alerts,
-      pendingTasks: s.pendingTasks,
-      quarantinedPackages: s.quarantinedPackages,
-      atOrBelowReserve: [...s.atOrBelowReserve],
-    });
-  }
-
-  if (!Array.isArray(simSummary.events) || simSummary.events.length > MAX_EVENTS) {
-    throw Error('INVALID_SUMMARY: Invalid simSummary.events.');
-  }
-  const events = [];
-  for (const e of simSummary.events) {
-    if (!keysEqual(e, EVENT_KEYS) || typeof e.id !== 'string' || !RE_EVENT_ID.test(e.id) || !nonNegSafeInt(e.step)) {
-      throw Error('INVALID_SUMMARY: Invalid event record.');
-    }
-    if (
-      typeof e.kind !== 'string' ||
-      e.kind.length === 0 ||
-      e.kind.length > 40 ||
-      !EVENT_SETTLEMENTS.has(e.settlement)
-    ) {
-      throw Error('INVALID_SUMMARY: Invalid event kind or settlement.');
-    }
-    events.push({
-      id: e.id,
-      step: e.step,
-      settlement: e.settlement,
-      kind: e.kind,
-    });
-  }
+  const settlements = validateSettlements(simSummary.settlements);
+  const events = validateEvents(simSummary.events);
 
   if (typeof simSummary.evidenceDigest !== 'string' || !RE_HEX64.test(simSummary.evidenceDigest)) {
     throw Error('DIGEST_MISMATCH: Invalid simSummary.evidenceDigest format.');
@@ -325,14 +448,7 @@ export async function buildMarsPowEvidencePacket(simSummary, options = {}) {
     consentGranted: true,
     humanStopActive: false,
     sourceEvidenceDigest: simSummary.evidenceDigest,
-    evidenceSummary: {
-      settlementCount: settlements.length,
-      eventCount: events.length,
-      onlineSettlements: settlements.filter(s => s.online).map(s => s.name),
-      reserveAlertSettlements: settlements.filter(s => s.atOrBelowReserve.length > 0).map(s => s.name),
-      quarantinedTotal: settlements.reduce((sum, s) => sum + s.quarantinedPackages, 0),
-      pendingTasksTotal: settlements.reduce((sum, s) => sum + s.pendingTasks, 0),
-    },
+    evidenceSummary: buildEvidenceSummary(settlements, events),
     settlements,
     events,
   };
@@ -399,15 +515,13 @@ export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
     });
   }
 
-  const dedupKey = await sha256Hex(
-    canonical({
-      simulationId: simSummary.simulationId,
-      sourceCommit: simSummary.sourceCommit,
-      seed: simSummary.seed,
-      step: simSummary.step,
-      sourceEvidenceDigest: simSummary.evidenceDigest,
-    }),
-  );
+  const dedupKey = await computeCoreDedupKey({
+    simulationId: simSummary.simulationId,
+    sourceCommit: simSummary.sourceCommit,
+    seed: simSummary.seed,
+    step: simSummary.step,
+    sourceEvidenceDigest: simSummary.evidenceDigest,
+  });
 
   const body = {
     schema: MARS_CORE_PACKET_SCHEMA,
@@ -440,14 +554,16 @@ export async function buildMarsCoreSchedulePacket(simSummary, options = {}) {
 
 /**
  * Verify a previously generated POW-001 or CORE evidence packet's safety
- * boundaries and deterministic SHA-256 packetDigest.
+ * boundaries, internal consistency (sourceEvidenceDigest, evidenceSummary,
+ * dedupKey), and deterministic SHA-256 packetDigest.
  */
 export async function verifyEvidencePacket(packet) {
   if (!isPlainObject(packet)) return { ok: false, reason: 'INVALID_PACKET' };
   try {
     assertNoRuleZeroKeys(packet, { allowSafeBoundaryBools: true });
-  } catch (_err) {
-    return { ok: false, reason: 'RULE_ZERO_FORBIDDEN_KEY' };
+  } catch (err) {
+    const code = String(err?.message || '').split(':', 1)[0];
+    return { ok: false, reason: code || 'RULE_ZERO_FORBIDDEN_KEY' };
   }
 
   const isPow = packet.schema === MARS_POW_PACKET_SCHEMA;
@@ -455,6 +571,20 @@ export async function verifyEvidencePacket(packet) {
   if (!isPow && !isCore) return { ok: false, reason: 'UNKNOWN_SCHEMA' };
 
   if (
+    packet.sourceSchema !== SUMMARY_SCHEMA ||
+    packet.sourceRepo !== SOURCE_REPO ||
+    packet.modelVersion !== MODEL_VERSION ||
+    typeof packet.sourceCommit !== 'string' ||
+    !RE_HEX40.test(packet.sourceCommit) ||
+    typeof packet.simulationId !== 'string' ||
+    !RE_SIM_ID.test(packet.simulationId) ||
+    !isValidIsoUtcMs(packet.generatedAt) ||
+    !Number.isInteger(packet.seed) ||
+    packet.seed < 1 ||
+    packet.seed > 1000000 ||
+    !nonNegSafeInt(packet.step) ||
+    typeof packet.sourceEvidenceDigest !== 'string' ||
+    !RE_HEX64.test(packet.sourceEvidenceDigest) ||
     packet.syntheticOnly !== true ||
     packet.liveTelemetry !== false ||
     packet.controlsHabitat !== false ||
@@ -465,17 +595,68 @@ export async function verifyEvidencePacket(packet) {
     return { ok: false, reason: 'BOUNDARY_VIOLATION' };
   }
 
-  if (isPow && (packet.unpaidOnly !== true || packet.livePayments !== false || packet.grantsAuthority !== false)) {
-    return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
+  if (isPow) {
+    if (
+      packet.targetProtocol !== 'meku.pow/1' ||
+      packet.unpaidOnly !== true ||
+      packet.livePayments !== false ||
+      packet.grantsAuthority !== false
+    ) {
+      return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
+    }
+    let settlements;
+    let events;
+    try {
+      settlements = validateSettlements(packet.settlements);
+      events = validateEvents(packet.events);
+    } catch (_err) {
+      return { ok: false, reason: 'POW_BOUNDARY_VIOLATION' };
+    }
+    const expectedSourceDigest = await sha256Hex(canonical(events));
+    if (packet.sourceEvidenceDigest !== expectedSourceDigest) {
+      return { ok: false, reason: 'SOURCE_DIGEST_MISMATCH' };
+    }
+    const expectedSummary = buildEvidenceSummary(settlements, events);
+    if (!isPlainObject(packet.evidenceSummary) || canonical(packet.evidenceSummary) !== canonical(expectedSummary)) {
+      return { ok: false, reason: 'SUMMARY_INCONSISTENT' };
+    }
   }
-  if (
-    isCore &&
-    (packet.localOnly !== true ||
+
+  if (isCore) {
+    if (
+      packet.targetLab !== 'meku-core-static-lab' ||
+      packet.localOnly !== true ||
       packet.liveExecution !== false ||
+      packet.maxScheduleItems !== MAX_SCHEDULE_ITEMS ||
       !Array.isArray(packet.scheduleItems) ||
-      packet.scheduleItems.length > MAX_SCHEDULE_ITEMS)
-  ) {
-    return { ok: false, reason: 'CORE_BOUNDARY_VIOLATION' };
+      packet.scheduleItems.length > MAX_SCHEDULE_ITEMS
+    ) {
+      return { ok: false, reason: 'CORE_BOUNDARY_VIOLATION' };
+    }
+    const seen = new Set();
+    for (const item of packet.scheduleItems) {
+      if (
+        !isPlainObject(item) ||
+        typeof item.dedupKey !== 'string' ||
+        !item.dedupKey ||
+        seen.has(item.dedupKey) ||
+        item.actionMode !== 'dry-run-inspect' ||
+        item.requiresHumanApproval !== true
+      ) {
+        return { ok: false, reason: 'CORE_BOUNDARY_VIOLATION' };
+      }
+      seen.add(item.dedupKey);
+    }
+    const expectedDedupKey = await computeCoreDedupKey({
+      simulationId: packet.simulationId,
+      sourceCommit: packet.sourceCommit,
+      seed: packet.seed,
+      step: packet.step,
+      sourceEvidenceDigest: packet.sourceEvidenceDigest,
+    });
+    if (packet.dedupKey !== expectedDedupKey) {
+      return { ok: false, reason: 'DEDUP_KEY_MISMATCH' };
+    }
   }
 
   if (typeof packet.packetDigest !== 'string' || !RE_HEX64.test(packet.packetDigest)) {
