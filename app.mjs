@@ -6,6 +6,7 @@ import { buildMarsBlackoutReplayPacket, buildMarsHumanIntentRecommendationPacket
 import { buildMarsColonyResourceConservationPacket, buildMarsSeedRobustnessInvariantsPacket } from './contract/wave10-contracts.mjs';
 import { buildMarsFailClosedGuardRejectionPacket, buildMarsCooperativeCostEfficiencyPacket } from './contract/wave11-contracts.mjs';
 import { buildMarsEventLedgerWindowAndSequencePacket, buildMarsEvidenceConflictAndKnowledgeLifecyclePacket } from './contract/wave12-contracts.mjs';
+import { buildMarsTaskApprovalAuthorityAndStateMachinePacket, buildMarsQueueSchedulingAndDelayHorizonPacket } from './contract/wave13-contracts.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
@@ -38,7 +39,7 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle'&&format!=='task-approval-authority'&&format!=='queue-scheduling-delay')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     let exported,summaryLine;
     if(format==='adversarial'){
@@ -147,6 +148,23 @@ async function exportSummary(){
       exported=await buildMarsEvidenceConflictAndKnowledgeLifecyclePacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
       if(seq!==summarySeq)return;
       summaryLine=`Exported ${exported.schemaVersion} · ${exported.evidenceConflictProofs.length} conflict proofs · ${exported.knowledgeLifecycleTraces.length} lifecycle traces · advisoryOnly: true · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='task-approval-authority'){
+      exported=await buildMarsTaskApprovalAuthorityAndStateMachinePacket({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.dualRoleCommutativity.length} commutativity proofs · ${exported.mixedVetoSupremacy.length} veto traces · ${exported.terminalStateIrreversibility.length} terminal proofs · advisoryOnly: true · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='queue-scheduling-delay'){
+      let raw=benchmarkRawText;
+      if(!raw){
+        const res=await fetch('./data/python-benchmark.json');
+        if(seq!==summarySeq)return;
+        if(!res.ok)throw Error(`Benchmark file HTTP ${res.status}`);
+        raw=await res.text();
+        if(seq!==summarySeq)return;
+        benchmarkRawText=raw;
+      }
+      exported=await buildMarsQueueSchedulingAndDelayHorizonPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.granularityEquivalenceProofs.length} granularity proofs · ${exported.benchmarkDelayHorizonLaw.pairCount} paired runs · advisoryOnly: true · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
     }else{
       const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
       if(seq!==summarySeq)return;
