@@ -1,0 +1,233 @@
+{
+  "consentGranted": true,
+  "contractDigest": "153eea4ea1b6ecf6c9973b1a843ca2fdc66d91ff435b3c27afb17b22cc625fc9",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "idFamiliesCovered": [
+    "alert",
+    "e",
+    "evt",
+    "msg",
+    "pkg",
+    "task"
+  ],
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "maxEventsWindow": 32,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "904950c5f2853e31b4a780f11536cdd6aa1851e6",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "reserveFloorSummaryAudit": {
+    "auditDigest": "a7304436faadf3c7591a89450c309f6c75eb517bf98395433c686dfecf89e491",
+    "excludedZeroFloorResources": [
+      "human_work",
+      "robot_work"
+    ],
+    "fullBoundaryFloorProbe": {
+      "allResourcesAtExactReserveFloor": true,
+      "alphabeticallySorted": true,
+      "humanWorkExcludedAtZero": true,
+      "reportedAtOrBelowReserve": [
+        "battery",
+        "energy",
+        "equipment",
+        "food",
+        "oxygen",
+        "water"
+      ],
+      "robotWorkExcludedAtZero": true
+    },
+    "includedPositiveFloorResourcesSorted": [
+      "battery",
+      "energy",
+      "equipment",
+      "food",
+      "oxygen",
+      "water"
+    ],
+    "liveDepletionProbe": {
+      "aresAtOrBelowReserve": [
+        "water"
+      ],
+      "aresHumanWorkFinal": 0,
+      "aresWaterFinal": 20,
+      "hestiaAtOrBelowReserve": [
+        "oxygen"
+      ],
+      "hestiaHumanWorkFinal": 0,
+      "hestiaOxygenFinal": 0,
+      "prometheusAtOrBelowReserve": [
+        "energy"
+      ],
+      "prometheusEnergyFinal": 7,
+      "summaryEvidenceDigest": "8935d54c7d79c02fea9799d99705e4006787c133d034c0195971bbf9a635fc49"
+    }
+  },
+  "schemaVersion": "mars.event-ledger-window-and-sequence-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "allIdFamiliesCovered": true,
+    "allPartitionsMatchLedger": true,
+    "allReverseChronological": true,
+    "exactBoundaryEvents": 32,
+    "idFamilyCount": 6,
+    "maxEventsWindow": 32,
+    "overflowEvictedEvents": 12,
+    "overflowRetainedEvents": 32,
+    "overflowTotalEvents": 44,
+    "singleEventTamperDetected": true,
+    "trajectoryCount": 3,
+    "underWindowEvents": 15,
+    "zeroFloorResourcesExcluded": true,
+    "zeroIdCollisions": true
+  },
+  "syntheticOnly": true,
+  "tamperSensitivityProbe": {
+    "baselineEvidenceDigest": "42acb0c7467f862508f8e670e74c9b66a773ec99e2ae2369dcab1bd57b6a8662",
+    "baselineFullLedgerDigest": "cd3821d31902945dffe9b996422c3f644aac525fc41d8310e7e13dfd3a144626",
+    "baselineTrajectoryId": "traj-03-overflow-window",
+    "boundaryIndex31ChangedDigest": true,
+    "boundaryIndex31MutatedDigest": "ee8d48944c9e4ba6a4ffa58ac03f1a3bea367ccf2a4b594b4e371c628b61759e",
+    "evictedIndex32DetectedInFullLedger": true,
+    "evictedIndex32FullLedgerDigest": "f375eb0d1163fc0bd32be7f5c840e78318c9535e3a5300fffa98e8e42e334c75",
+    "evictedIndex32IsolatedFromSummary": true,
+    "evictedIndex32SummaryDigest": "42acb0c7467f862508f8e670e74c9b66a773ec99e2ae2369dcab1bd57b6a8662",
+    "headIndex0ChangedDigest": true,
+    "headIndex0MutatedDigest": "fa451225795b89cec4f7f08fcbc9c7904b7a56e5a78d8671f9cd81df5dd252d9",
+    "probeDigest": "1bd99ec8b592c76f1eb4fbf1d63c7615e4dc3f8bf8b6a297a6c8143f893ef7c8"
+  },
+  "targetSystem": "meku-mars-event-ledger-window",
+  "windowTrajectories": [
+    {
+      "distinctAllocatedIdCount": 27,
+      "evictedEvents": 0,
+      "evidenceDigest": "196c1b7b45fa414dfa90d0b3a7f5c382431c654b837e265562a1abd2da5e87ad",
+      "exactBoundaryReached": false,
+      "finalSequence": 27,
+      "finalStep": 3,
+      "firstEvictedEventId": null,
+      "fullLedgerDigest": "196c1b7b45fa414dfa90d0b3a7f5c382431c654b837e265562a1abd2da5e87ad",
+      "habitatPartitionSumMatchesLedger": true,
+      "headEventId": "evt-27",
+      "idFamilyCounts": {
+        "alert": 2,
+        "e": 5,
+        "evt": 15,
+        "msg": 1,
+        "pkg": 1,
+        "task": 3
+      },
+      "lastRetainedEventId": "evt-1",
+      "oldestEventId": "evt-1",
+      "perHabitatEventCounts": {
+        "ARES": 6,
+        "HESTIA": 6,
+        "PROMETHEUS": 3
+      },
+      "regime": "under-window",
+      "retainedEvents": 15,
+      "retainedMatchesFullLedger": true,
+      "reverseChronologicalOrdered": true,
+      "totalEvents": 15,
+      "trajectoryDigest": "256ab7d4978f579ca4f7467e6b1d54eb1ca4a755688996dfd4b603fcfd809277",
+      "trajectoryId": "traj-01-under-window",
+      "windowTruncated": false,
+      "zeroIdCollisions": true
+    },
+    {
+      "distinctAllocatedIdCount": 55,
+      "evictedEvents": 0,
+      "evidenceDigest": "b83ade76c229bcb5aafbc91ae28da2cc2620a0eb917d906776fd96e7aeeec462",
+      "exactBoundaryReached": true,
+      "finalSequence": 55,
+      "finalStep": 5,
+      "firstEvictedEventId": null,
+      "fullLedgerDigest": "b83ade76c229bcb5aafbc91ae28da2cc2620a0eb917d906776fd96e7aeeec462",
+      "habitatPartitionSumMatchesLedger": true,
+      "headEventId": "evt-55",
+      "idFamilyCounts": {
+        "alert": 4,
+        "e": 8,
+        "evt": 32,
+        "msg": 2,
+        "pkg": 2,
+        "task": 7
+      },
+      "lastRetainedEventId": "evt-1",
+      "oldestEventId": "evt-1",
+      "perHabitatEventCounts": {
+        "ARES": 16,
+        "HESTIA": 10,
+        "PROMETHEUS": 6
+      },
+      "regime": "exact-boundary",
+      "retainedEvents": 32,
+      "retainedMatchesFullLedger": true,
+      "reverseChronologicalOrdered": true,
+      "totalEvents": 32,
+      "trajectoryDigest": "9f2b62926c8f64195cea91bc5d073655f14c3b134cdc6f7a5295b6be1bf3b13a",
+      "trajectoryId": "traj-02-exact-boundary",
+      "windowTruncated": false,
+      "zeroIdCollisions": true
+    },
+    {
+      "distinctAllocatedIdCount": 79,
+      "evictedEvents": 12,
+      "evidenceDigest": "42acb0c7467f862508f8e670e74c9b66a773ec99e2ae2369dcab1bd57b6a8662",
+      "exactBoundaryReached": false,
+      "finalSequence": 79,
+      "finalStep": 5,
+      "firstEvictedEventId": "evt-23",
+      "fullLedgerDigest": "cd3821d31902945dffe9b996422c3f644aac525fc41d8310e7e13dfd3a144626",
+      "habitatPartitionSumMatchesLedger": true,
+      "headEventId": "evt-79",
+      "idFamilyCounts": {
+        "alert": 7,
+        "e": 13,
+        "evt": 44,
+        "msg": 2,
+        "pkg": 2,
+        "task": 11
+      },
+      "lastRetainedEventId": "evt-25",
+      "oldestEventId": "evt-1",
+      "perHabitatEventCounts": {
+        "ARES": 20,
+        "HESTIA": 15,
+        "PROMETHEUS": 9
+      },
+      "regime": "overflow-window",
+      "retainedEvents": 32,
+      "retainedMatchesFullLedger": false,
+      "reverseChronologicalOrdered": true,
+      "totalEvents": 44,
+      "trajectoryDigest": "6eef8b1c46b87c66aa7d4472516092a6d9e6bea98a4a82e911aefc0bf2c5ba35",
+      "trajectoryId": "traj-03-overflow-window",
+      "windowTruncated": true,
+      "zeroIdCollisions": true
+    }
+  ],
+  "zeroIdCollisions": true
+}
