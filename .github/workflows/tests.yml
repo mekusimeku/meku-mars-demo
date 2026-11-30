@@ -54,5 +54,9 @@ jobs:
         run: node contract/make-event-ledger-window-and-sequence-packet.mjs | diff - contract/event-ledger-window-and-sequence-packet.json
       - name: Wave 12 evidence conflict & knowledge lifecycle packet is reproducible
         run: node contract/make-evidence-conflict-and-knowledge-lifecycle-packet.mjs | diff - contract/evidence-conflict-and-knowledge-lifecycle-packet.json
-      - name: Verify all 16 static JSON contracts
+      - name: Wave 13 task approval authority & state machine packet is reproducible
+        run: node contract/make-task-approval-authority-and-state-machine-packet.mjs | diff - contract/task-approval-authority-and-state-machine-packet.json
+      - name: Wave 13 queue scheduling & delay horizon packet is reproducible
+        run: node contract/make-queue-scheduling-and-delay-horizon-packet.mjs | diff - contract/queue-scheduling-and-delay-horizon-packet.json
+      - name: Verify all 18 static JSON contracts
         run: node contract/verify-contracts.mjs

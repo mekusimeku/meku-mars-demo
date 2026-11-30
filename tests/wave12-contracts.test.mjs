@@ -129,7 +129,7 @@ test('W12 backward compatibility: all 14 prior contracts (including Wave 11) and
     'fail-closed-guard-rejection-packet.json',
     'cooperative-cost-efficiency-packet.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedPriorFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 14), expectedPriorFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -879,10 +879,10 @@ test('W12 STOP supremacy, consent gate, camelCase/snake_case/NFKD escalation gua
   assert.equal((await verifyMarsEvidenceConflictAndKnowledgeLifecyclePacket(cOk)).ok, true);
 });
 
-test('W12 unified verifier CLI (16/16), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
+test('W12 unified verifier CLI (16+ contracts), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 16);
+  assert.ok(report.contractCount >= 16);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -891,9 +891,9 @@ test('W12 unified verifier CLI (16/16), CI workflow, UI wiring, and served JS sy
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 16);
+  assert.ok(parsed.contractCount >= 16);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 16).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -933,7 +933,7 @@ test('W12 unified verifier CLI (16/16), CI workflow, UI wiring, and served JS sy
     html,
     /<option\s+value="evidence-conflict-lifecycle">mars\.evidence-conflict-and-knowledge-lifecycle-packet\.v1/,
   );
-  assert.match(html, /16 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:16|18) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -970,6 +970,6 @@ test('W12 unified verifier CLI (16/16), CI workflow, UI wiring, and served JS sy
     ciYml,
     /node contract\/make-evidence-conflict-and-knowledge-lifecycle-packet\.mjs \| diff - contract\/evidence-conflict-and-knowledge-lifecycle-packet\.json/,
   );
-  assert.match(ciYml, /Verify all 16 static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:16|18) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

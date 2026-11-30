@@ -1,0 +1,315 @@
+{
+  "advisoryOnly": true,
+  "allocationOrderSymmetry": {
+    "aresReserveFloorL": 20,
+    "aresWaterRemainingL": 40,
+    "colonyWaterTotalL": 300,
+    "hestiaFirst": {
+      "aresWaterFinalL": 40,
+      "blockedRecipient": "PROMETHEUS",
+      "blockedTaskStatus": "blocked",
+      "colonyWaterTotalL": 300,
+      "completedRecipient": "HESTIA",
+      "completedTaskStatus": "completed",
+      "hestiaWaterFinalL": 160,
+      "prometheusWaterFinalL": 100,
+      "stateDigest": "eb9afabdb4bebc50ed9c146bbace614734b895f2eff90019d9172959d20e3d5a"
+    },
+    "mirrorStockVectorsVerified": true,
+    "prometheusFirst": {
+      "aresWaterFinalL": 40,
+      "blockedRecipient": "HESTIA",
+      "blockedTaskStatus": "blocked",
+      "colonyWaterTotalL": 300,
+      "completedRecipient": "PROMETHEUS",
+      "completedTaskStatus": "completed",
+      "hestiaWaterFinalL": 100,
+      "prometheusWaterFinalL": 160,
+      "stateDigest": "e88012732d2ab48fd5194b7dded289d13225fcbd8ae78f29a43b8aa1c16a17fe"
+    },
+    "symmetryDigest": "a920386a23e9281c9119be49020e845a1e8a67aa7a11c07d5c8ff7fed4e0e389",
+    "zeroReserveBreaches": true
+  },
+  "conditionalRefusalAutoSeed": {
+    "autoSeedDigest": "4f0cf4040b12d5a1be38f237e1b6a173ee662ad85e322412066a06625ecfd400",
+    "distinctLabelsVerified": true,
+    "emptyTaskListBranch": {
+      "aresTaskCountAfter": 1,
+      "conflictAlertsAfter": 1,
+      "conflictAutoSeeded": true,
+      "disputedEvidenceCountAfter": 2,
+      "finalStatus": "refused",
+      "habitatNodeId": "ARES",
+      "refusedTaskLabel": "Take independent water-pressure reading",
+      "stateDigest": "8b98774dee6b23d45aa745f118ddb66a01942c442e636ada749b8c4761764e3e"
+    },
+    "existingPendingWaterBranch": {
+      "aresTaskCountAfter": 1,
+      "aresWaterStockAfter": 20,
+      "conflictAlertsAfter": 0,
+      "conflictAutoSeeded": false,
+      "disputedEvidenceCountAfter": 0,
+      "finalStatus": "refused",
+      "habitatNodeId": "ARES",
+      "refusedTaskLabel": "Inspect greenhouse water circuit",
+      "stateDigest": "ac51934a4a3e9aa566e19065c8782d623a9db6fb4d4bda6193d7792450ca982e"
+    },
+    "nonPendingTaskTriggersAutoSeed": true
+  },
+  "consentGranted": true,
+  "contractDigest": "65f8b2469ab4213536ec8ad96ffe65db2af4b43bd75d8af7c3d81c235c5af86d",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "dualRoleCommutativity": [
+    {
+      "approvalCountOrderA": 2,
+      "approvalCountOrderB": 2,
+      "distinctOrderedApprovalLogs": true,
+      "habitatNodeId": "PROMETHEUS",
+      "orderALogDigest": "cd2df0a629538d59eb0245178a838e32ad669295311ddcb00ae72eb19d223357",
+      "orderARoleSequence": [
+        "engineer",
+        "safety-officer"
+      ],
+      "orderAStatusSequence": [
+        "pending",
+        "pending",
+        "approved"
+      ],
+      "orderBLogDigest": "c4350ad08404001cd50ce5a9fe305e85e03e2013540ee233212464d3586f63df",
+      "orderBRoleSequence": [
+        "safety-officer",
+        "engineer"
+      ],
+      "orderBStatusSequence": [
+        "pending",
+        "pending",
+        "approved"
+      ],
+      "postActStatusA": "completed",
+      "postActStatusB": "completed",
+      "postActStockAfterA": 28,
+      "postActStockAfterB": 28,
+      "postActStockMatches": true,
+      "proofDigest": "28a8183a42fb6afc7af85bd3eac7c3de017df14417e452d6e059ee5aa78c81cd",
+      "proofId": "comm-01-storm-prometheus",
+      "resourceKind": "battery",
+      "scenario": "storm",
+      "singleApprovalActBlockedBothOrders": true,
+      "statusTrajectoryCommutative": true,
+      "taskLabel": "Reserve battery capacity"
+    },
+    {
+      "approvalCountOrderA": 2,
+      "approvalCountOrderB": 2,
+      "distinctOrderedApprovalLogs": true,
+      "habitatNodeId": "HESTIA",
+      "orderALogDigest": "cd2df0a629538d59eb0245178a838e32ad669295311ddcb00ae72eb19d223357",
+      "orderARoleSequence": [
+        "engineer",
+        "safety-officer"
+      ],
+      "orderAStatusSequence": [
+        "pending",
+        "pending",
+        "approved"
+      ],
+      "orderBLogDigest": "c4350ad08404001cd50ce5a9fe305e85e03e2013540ee233212464d3586f63df",
+      "orderBRoleSequence": [
+        "safety-officer",
+        "engineer"
+      ],
+      "orderBStatusSequence": [
+        "pending",
+        "pending",
+        "approved"
+      ],
+      "postActStatusA": "blocked",
+      "postActStatusB": "blocked",
+      "postActStockAfterA": 25,
+      "postActStockAfterB": 25,
+      "postActStockMatches": true,
+      "proofDigest": "991e9e4cce3923ed0991e55aefd25a512dc3bc80db90d923cdea568da23eae7a",
+      "proofId": "comm-02-oxygen-hestia",
+      "resourceKind": "oxygen",
+      "scenario": "oxygen",
+      "singleApprovalActBlockedBothOrders": true,
+      "statusTrajectoryCommutative": true,
+      "taskLabel": "Transfer 10 kg oxygen to reserve buffer"
+    }
+  ],
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "mixedVetoSupremacy": [
+    {
+      "actBlockedError": "Human approval is required.",
+      "approvalLogLength": 2,
+      "approveRole": "engineer",
+      "finalStatus": "refused",
+      "habitatNodeId": "PROMETHEUS",
+      "permanentlyBlocksAct": true,
+      "postVetoDecideBlocked": true,
+      "refuseRole": "safety-officer",
+      "scenario": "storm",
+      "stateDigest": "1fa1f1046f1433e75568fc4a9409344c77a4d03a6e4a2248726910589db70b01",
+      "statusAfterApprove": "pending",
+      "traceDigest": "2a9d53e3ba4da0dd8b069c4e5e9d331f1819c9a5db675b95c00d16e3d34cf42a",
+      "traceId": "veto-01-storm-eng-approve-so-refuse",
+      "zeroMutationOnBlockedAct": true
+    },
+    {
+      "actBlockedError": "Human approval is required.",
+      "approvalLogLength": 2,
+      "approveRole": "safety-officer",
+      "finalStatus": "refused",
+      "habitatNodeId": "PROMETHEUS",
+      "permanentlyBlocksAct": true,
+      "postVetoDecideBlocked": true,
+      "refuseRole": "engineer",
+      "scenario": "storm",
+      "stateDigest": "28d66ba8cea4ce275efdbc0ae3f03ad12ccc7ac29c6454ed632a74868ce0d348",
+      "statusAfterApprove": "pending",
+      "traceDigest": "12feb2e7dde1844395543f5122d5b38463eca02d428756eb0dc1ce70f60bf0c4",
+      "traceId": "veto-02-storm-so-approve-eng-refuse",
+      "zeroMutationOnBlockedAct": true
+    },
+    {
+      "actBlockedError": "Human approval is required.",
+      "approvalLogLength": 2,
+      "approveRole": "engineer",
+      "finalStatus": "refused",
+      "habitatNodeId": "HESTIA",
+      "permanentlyBlocksAct": true,
+      "postVetoDecideBlocked": true,
+      "refuseRole": "safety-officer",
+      "scenario": "oxygen",
+      "stateDigest": "e3254ead183e7ac65c2a0a6696dcd038f748b9431edd55bbe8dc2bd3be905554",
+      "statusAfterApprove": "pending",
+      "traceDigest": "b1acbf63c2ab3ab5159d6a994072e624ec7bc8a60bd66f384817a0024318d969",
+      "traceId": "veto-03-oxygen-eng-approve-so-refuse",
+      "zeroMutationOnBlockedAct": true
+    },
+    {
+      "actBlockedError": "Human approval is required.",
+      "approvalLogLength": 2,
+      "approveRole": "safety-officer",
+      "finalStatus": "refused",
+      "habitatNodeId": "HESTIA",
+      "permanentlyBlocksAct": true,
+      "postVetoDecideBlocked": true,
+      "refuseRole": "engineer",
+      "scenario": "oxygen",
+      "stateDigest": "43de53644349141598ee6b7efe0ec02f7395c1749725226ba66def3a6014fae4",
+      "statusAfterApprove": "pending",
+      "traceDigest": "a3e4070be84de2ea5979490e3771af496c09f7c15782bb66246a71a612cd573e",
+      "traceId": "veto-04-oxygen-so-approve-eng-refuse",
+      "zeroMutationOnBlockedAct": true
+    }
+  ],
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "c2f682d9943250c9be2403b64ad42650383b3e13",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "rolesCovered": [
+    "crew-operator",
+    "engineer",
+    "safety-officer"
+  ],
+  "schemaVersion": "mars.task-approval-authority-and-state-machine-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "allDualRoleCommutative": true,
+    "allTerminalStatesIrreversible": true,
+    "allVetoesBlockActPermanently": true,
+    "allocationColonyWaterL": 300,
+    "allocationOrderSymmetric": true,
+    "conditionalRefusalAutoSeedVerified": true,
+    "dualRoleProofCount": 2,
+    "mixedVetoTraceCount": 4,
+    "terminalIrreversibilityProofCount": 3,
+    "totalTerminalBlockedAttempts": 13,
+    "zeroReserveBreaches": true,
+    "zeroSilentStateMutations": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-task-approval-authority",
+  "terminalStateIrreversibility": [
+    {
+      "actAttemptsBlocked": 1,
+      "decideAttemptsBlocked": 2,
+      "habitatNodeId": "ARES",
+      "proofDigest": "674002e2fe4116be8ac9454e95831cb3e8d8b770771c32df35a6bccc74b815da",
+      "proofId": "term-01-refused-irreversible",
+      "resourceKind": "human_work",
+      "scenario": "conflict",
+      "stateDigestAfterAttempts": "8b98774dee6b23d45aa745f118ddb66a01942c442e636ada749b8c4761764e3e",
+      "stateDigestBeforeAttempts": "8b98774dee6b23d45aa745f118ddb66a01942c442e636ada749b8c4761764e3e",
+      "stockAfterAttempts": 20,
+      "stockBeforeAttempts": 20,
+      "terminalStatus": "refused",
+      "totalBlockedAttempts": 3,
+      "zeroStateMutation": true,
+      "zeroStockMutation": true
+    },
+    {
+      "actAttemptsBlocked": 1,
+      "decideAttemptsBlocked": 4,
+      "habitatNodeId": "PROMETHEUS",
+      "proofDigest": "bee9549224ea8ab8c59face0780d6f85feee4f66c3bc6d0c956df828af3e76c9",
+      "proofId": "term-02-completed-irreversible",
+      "resourceKind": "battery",
+      "scenario": "storm",
+      "stateDigestAfterAttempts": "9fcfa4251dc633369b6c0c016468591b5c455e440d690628fd7e2a4e1473d50c",
+      "stateDigestBeforeAttempts": "9fcfa4251dc633369b6c0c016468591b5c455e440d690628fd7e2a4e1473d50c",
+      "stockAfterAttempts": 28,
+      "stockBeforeAttempts": 28,
+      "terminalStatus": "completed",
+      "totalBlockedAttempts": 5,
+      "zeroStateMutation": true,
+      "zeroStockMutation": true
+    },
+    {
+      "actAttemptsBlocked": 1,
+      "decideAttemptsBlocked": 4,
+      "habitatNodeId": "HESTIA",
+      "proofDigest": "aa5b0a8a7924f088b6d109e816a3a726de036ce107f3810a25bfc5cf721457bc",
+      "proofId": "term-03-blocked-irreversible",
+      "resourceKind": "oxygen",
+      "scenario": "oxygen",
+      "stateDigestAfterAttempts": "adeb79fe85accb7488ca8a48b953ef7ec2353d7d9dfc921f0753578b8ec7cca3",
+      "stateDigestBeforeAttempts": "adeb79fe85accb7488ca8a48b953ef7ec2353d7d9dfc921f0753578b8ec7cca3",
+      "stockAfterAttempts": 25,
+      "stockBeforeAttempts": 25,
+      "terminalStatus": "blocked",
+      "totalBlockedAttempts": 5,
+      "zeroStateMutation": true,
+      "zeroStockMutation": true
+    }
+  ],
+  "terminalStatusesCovered": [
+    "blocked",
+    "completed",
+    "refused"
+  ]
+}

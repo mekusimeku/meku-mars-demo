@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 16 static JSON contracts under contract/.
+// Read-only verifier CLI for all 18 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -21,6 +21,8 @@ import { makeFailClosedGuardRejectionPacket } from './make-fail-closed-guard-rej
 import { makeCooperativeCostEfficiencyPacket } from './make-cooperative-cost-efficiency-packet.mjs';
 import { makeEventLedgerWindowAndSequencePacket } from './make-event-ledger-window-and-sequence-packet.mjs';
 import { makeEvidenceConflictAndKnowledgeLifecyclePacket } from './make-evidence-conflict-and-knowledge-lifecycle-packet.mjs';
+import { makeTaskApprovalAuthorityAndStateMachinePacket } from './make-task-approval-authority-and-state-machine-packet.mjs';
+import { makeQueueSchedulingAndDelayHorizonPacket } from './make-queue-scheduling-and-delay-horizon-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -48,6 +50,10 @@ import {
   verifyMarsEventLedgerWindowAndSequencePacket,
   verifyMarsEvidenceConflictAndKnowledgeLifecyclePacket,
 } from './wave12-contracts.mjs';
+import {
+  verifyMarsTaskApprovalAuthorityAndStateMachinePacket,
+  verifyMarsQueueSchedulingAndDelayHorizonPacket,
+} from './wave13-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -105,6 +111,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'cooperative-cost-efficiency-packet.json': {
     bytes: 11476,
     sha256: '9e4bd8e6cfcb32fee5a2e967117a2e3707e17e3393b108ad3a866086fcab8ede',
+  },
+  'event-ledger-window-and-sequence-packet.json': {
+    bytes: 7400,
+    sha256: 'b1273ae5f343b4a3d954c78d5372ab88a7e9322b2537d2ebe53d2c2b3195f4c6',
+  },
+  'evidence-conflict-and-knowledge-lifecycle-packet.json': {
+    bytes: 14429,
+    sha256: 'cbcc4b41a980794b373a1642601a56d85dd7477fd2d67ee727a83d6f11370d7a',
   },
 });
 
@@ -236,6 +250,23 @@ export async function verifyAllContracts() {
       generate: makeEvidenceConflictAndKnowledgeLifecyclePacket,
       verify: async doc =>
         verifyMarsEvidenceConflictAndKnowledgeLifecyclePacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'task-approval-authority-and-state-machine-packet.json',
+      generate: makeTaskApprovalAuthorityAndStateMachinePacket,
+      verify: async doc =>
+        verifyMarsTaskApprovalAuthorityAndStateMachinePacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'queue-scheduling-and-delay-horizon-packet.json',
+      generate: makeQueueSchedulingAndDelayHorizonPacket,
+      verify: async doc =>
+        verifyMarsQueueSchedulingAndDelayHorizonPacket(doc, {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
         }),
