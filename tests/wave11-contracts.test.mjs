@@ -821,7 +821,7 @@ test('W11 unified verifier CLI (14+ contracts), CI workflow, UI wiring, and serv
   );
   assert.match(html, /<option\s+value="fail-closed-guards">mars\.fail-closed-guard-rejection-packet\.v1/);
   assert.match(html, /<option\s+value="cooperative-cost-efficiency">mars\.cooperative-cost-efficiency-packet\.v1/);
-  assert.match(html, /(?:14|16|18|20) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:14|16|18|20|22) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -858,6 +858,6 @@ test('W11 unified verifier CLI (14+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-cooperative-cost-efficiency-packet\.mjs \| diff - contract\/cooperative-cost-efficiency-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:14|16|18|20) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:14|16|18|20|22) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

@@ -113,7 +113,7 @@ test('W14 backward compatibility: all 18 prior contracts (including Wave 13) and
     'task-approval-authority-and-state-machine-packet.json',
     'queue-scheduling-and-delay-horizon-packet.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedPriorFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 18), expectedPriorFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -987,10 +987,10 @@ test('W14 STOP supremacy, consent gate, camelCase/snake_case/NFKD escalation gua
   assert.equal((await verifyMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket(vOk)).ok, true);
 });
 
-test('W14 unified verifier CLI (20/20), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
+test('W14 unified verifier CLI (20+ contracts), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 20);
+  assert.ok(report.contractCount >= 20);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -999,9 +999,9 @@ test('W14 unified verifier CLI (20/20), CI workflow, UI wiring, and served JS sy
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 20);
+  assert.ok(parsed.contractCount >= 20);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 20).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -1048,7 +1048,7 @@ test('W14 unified verifier CLI (20/20), CI workflow, UI wiring, and served JS sy
     html,
     /<option\s+value="summary-validator-equivalence">mars\.summary-validator-rejection-and-canonical-equivalence-packet\.v1/,
   );
-  assert.match(html, /20 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:20|22) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -1089,6 +1089,6 @@ test('W14 unified verifier CLI (20/20), CI workflow, UI wiring, and served JS sy
     ciYml,
     /node contract\/make-summary-validator-rejection-and-canonical-equivalence-packet\.mjs \| diff - contract\/summary-validator-rejection-and-canonical-equivalence-packet\.json/,
   );
-  assert.match(ciYml, /Verify all 20 static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:20|22) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

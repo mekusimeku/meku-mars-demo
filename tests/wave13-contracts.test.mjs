@@ -1034,7 +1034,7 @@ test('W13 unified verifier CLI (18+ contracts), CI workflow, UI wiring, and serv
     html,
     /<option\s+value="queue-scheduling-delay">mars\.queue-scheduling-and-delay-horizon-packet\.v1/,
   );
-  assert.match(html, /(?:18|20) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:18|20|22) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -1071,6 +1071,6 @@ test('W13 unified verifier CLI (18+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-queue-scheduling-and-delay-horizon-packet\.mjs \| diff - contract\/queue-scheduling-and-delay-horizon-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:18|20) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:18|20|22) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

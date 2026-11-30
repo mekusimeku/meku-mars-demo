@@ -1,0 +1,332 @@
+{
+  "advisoryOnly": true,
+  "alertPrecedenceLattice": {
+    "cases": [
+      {
+        "alertKindsInOrder": [],
+        "caseId": "lat-01-baseline-monitoring",
+        "perHabitatActions": {
+          "ARES": "Continue monitoring",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Continue monitoring"
+        },
+        "proofDigest": "5b533559bbcb93bfccfd0b6aa9233fa69866405cda9e111a788e0612324e4621",
+        "recommendationDigest": "a18503ff5e793327482ae7b3595bde240265578390cbd7d93047bc208dfba7b0",
+        "recommendedAction": "Continue monitoring",
+        "scenariosRun": [
+          "baseline"
+        ],
+        "stateDigest": "41f6d43b68eaf57c090ea7fac1c681db6654b3a4c94b9268ecd448da2917356f",
+        "targetHabitat": "ARES",
+        "winningTier": "monitoring"
+      },
+      {
+        "alertKindsInOrder": [
+          "allocation",
+          "reserve"
+        ],
+        "caseId": "lat-02-water-then-allocation",
+        "perHabitatActions": {
+          "ARES": "Protect reserve",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Continue monitoring"
+        },
+        "proofDigest": "346b62ff8a6de08c042005b512cbd52020bcf70222f21b709e12ea2fe0f25181",
+        "recommendationDigest": "beba19d374688b86077348ac6da087553e86f9e1f026c26ffa86f4466b3b98a3",
+        "recommendedAction": "Protect reserve",
+        "scenariosRun": [
+          "water",
+          "allocation"
+        ],
+        "stateDigest": "ce750504150737b188ccb25957b213aed016fef6d0823b16fb98e679317b4ba0",
+        "targetHabitat": "ARES",
+        "winningTier": "reserve"
+      },
+      {
+        "alertKindsInOrder": [
+          "conflict",
+          "reserve"
+        ],
+        "caseId": "lat-03-water-then-conflict",
+        "perHabitatActions": {
+          "ARES": "Request more evidence",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Continue monitoring"
+        },
+        "proofDigest": "cc6eb6bc60cc682a6c63cb9c99b8e96be1ef16910f6b61a564c3751829ac192f",
+        "recommendationDigest": "9dc16d1552fd560aefd986aa0757b138dff5adf6015decc4a0fd3554108a5f84",
+        "recommendedAction": "Request more evidence",
+        "scenariosRun": [
+          "water",
+          "conflict"
+        ],
+        "stateDigest": "7b8e7bb74514d9d4b1c0d182c3c06a94cba9a90cc485d621a0a83f14f77da183",
+        "targetHabitat": "ARES",
+        "winningTier": "conflict"
+      },
+      {
+        "alertKindsInOrder": [
+          "reserve",
+          "conflict"
+        ],
+        "caseId": "lat-04-conflict-then-water",
+        "perHabitatActions": {
+          "ARES": "Request more evidence",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Continue monitoring"
+        },
+        "proofDigest": "dc4c9809f0a90d63072d42b7498a1075051b8ae578fbf7fa8d2ee19f9f280e07",
+        "recommendationDigest": "9dc16d1552fd560aefd986aa0757b138dff5adf6015decc4a0fd3554108a5f84",
+        "recommendedAction": "Request more evidence",
+        "scenariosRun": [
+          "conflict",
+          "water"
+        ],
+        "stateDigest": "32921b2a45a975bdb898b20a6347dba96fd1d38a1f46852a45602289d028d9d0",
+        "targetHabitat": "ARES",
+        "winningTier": "conflict"
+      },
+      {
+        "alertKindsInOrder": [
+          "conflict",
+          "allocation"
+        ],
+        "caseId": "lat-05-storm-allocation-conflict",
+        "perHabitatActions": {
+          "ARES": "Request more evidence",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Protect reserve"
+        },
+        "proofDigest": "e7033d11e20871caf688f5e9c05fcbe4bfc3675f3380924f5ac3b99d4ffb5067",
+        "recommendationDigest": "9dc16d1552fd560aefd986aa0757b138dff5adf6015decc4a0fd3554108a5f84",
+        "recommendedAction": "Request more evidence",
+        "scenariosRun": [
+          "storm",
+          "allocation",
+          "conflict"
+        ],
+        "stateDigest": "d450b201f12df3dc4985e711be4badf8d67a8b8a4aef2c5588ab5942a445e0c6",
+        "targetHabitat": "ARES",
+        "winningTier": "conflict"
+      },
+      {
+        "alertKindsInOrder": [],
+        "caseId": "lat-06-baseline-reset",
+        "perHabitatActions": {
+          "ARES": "Continue monitoring",
+          "HESTIA": "Continue monitoring",
+          "PROMETHEUS": "Continue monitoring"
+        },
+        "proofDigest": "504400ab0124269233ff655750c878f0d0be6d479f2c9451145235800cb99e45",
+        "recommendationDigest": "a18503ff5e793327482ae7b3595bde240265578390cbd7d93047bc208dfba7b0",
+        "recommendedAction": "Continue monitoring",
+        "scenariosRun": [
+          "storm",
+          "water",
+          "allocation",
+          "conflict",
+          "reset"
+        ],
+        "stateDigest": "41f6d43b68eaf57c090ea7fac1c681db6654b3a4c94b9268ecd448da2917356f",
+        "targetHabitat": "ARES",
+        "winningTier": "monitoring"
+      }
+    ],
+    "latticeDigest": "927d9f18b70e04f7572473f2d50b88a5e5acbf0d53eea7330ed7d45c6165f4fc",
+    "orderIndependenceVerified": true,
+    "precedenceOrder": [
+      "conflict",
+      "reserve",
+      "monitoring"
+    ],
+    "resetMatchesCleanBaseline": true,
+    "totalCases": 6
+  },
+  "consentGranted": true,
+  "contractDigest": "e3f71c9215bda81b3c05e0b8cbfac7d43f3474927435734c4a0d615c35afaeea",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "outageSpanningCascadeTraces": {
+    "acceptedConflictingShareTrace": {
+      "acceptedCountAfterFirstReview": 1,
+      "caseId": "cas-02-accepted-then-conflicting-share",
+      "conflictReviewStatusTriggered": true,
+      "finalCompetingPackageStatus": "conflict-review",
+      "finalStep": 6,
+      "habitatsInvolved": [
+        "ARES",
+        "HESTIA"
+      ],
+      "proofDigest": "576ff6538b33f2e7cd56abcdcf3ac468d5daeaa929e717afa4bdc242b91a1f8c",
+      "reviewRefusedOnConflictReview": true,
+      "scenariosRun": [
+        "share",
+        "advance(3)",
+        "review(accept)",
+        "conflicting-share",
+        "advance(3)"
+      ],
+      "stateDigest": "25a07efff37bbd0951e29851bff1bfb7a78e0b0c13ecfd78340d341a6c1844ca"
+    },
+    "allocationWaterClampTrace": {
+      "aresWaterAfterAllocation": 40,
+      "aresWaterAfterClamp": 0,
+      "caseId": "cas-04-allocation-then-water-clamp",
+      "colonyWaterAfterAllocation": 300,
+      "colonyWaterAfterClamp": 260,
+      "habitatsInvolved": [
+        "ARES",
+        "HESTIA",
+        "PROMETHEUS"
+      ],
+      "hestiaWaterAfterAllocation": 160,
+      "nonNegativeClampVerified": true,
+      "proofDigest": "660e4c324ef3a10d098756d58d0a36243c19451c1e32ac74c6efe5979bd4fd01",
+      "reserveAlertFiredOnClamp": true,
+      "scenariosRun": [
+        "allocation(HESTIA-act)",
+        "water(loss-80)",
+        "blocked-second-allocation"
+      ],
+      "secondAllocationBlockedAtZero": true,
+      "stateDigest": "e3f93c68defffcb4d9821620b06ff10d0668375a4f45c41774278ec4fa8e0fdf",
+      "zeroNegativeStockColonyWide": true
+    },
+    "cascadeCount": 4,
+    "cascadesDigest": "04e3121ff34f2a26d10d4b7d1c782a0ff3f5aceea0e1e53afdbad8d4b32f1500",
+    "concurrentThreeHabitatStressTrace": {
+      "aresWaterAfter": 20,
+      "aresWaterTaskStatus": "completed",
+      "caseId": "cas-03-concurrent-three-habitat-stress",
+      "dualRoleApprovalsCompleted": 2,
+      "habitatsInvolved": [
+        "ARES",
+        "HESTIA",
+        "PROMETHEUS"
+      ],
+      "hestiaOxygenAfterBlockedAct": 25,
+      "hestiaOxygenFloor": 20,
+      "hestiaOxygenTaskStatus": "blocked",
+      "prometheusBatteryAfter": 28,
+      "prometheusEnergyAfter": 7,
+      "prometheusStormTaskStatus": "completed",
+      "proofDigest": "688c7880b0f53f45a4aeacd52d7b5fff2e95a585337408b7fd3c517dc4dbeec3",
+      "reserveFloorBlockHeld": true,
+      "scenariosRun": [
+        "storm",
+        "oxygen",
+        "water",
+        "dual-role-decide",
+        "act"
+      ],
+      "stateDigest": "7d8e5ee46c87426656624b17c146a878960baf4b2dfb19cdd72be32aec75bd7c"
+    },
+    "outageReplayBoundaryTrace": {
+      "caseId": "cas-01-outage-replay-boundary",
+      "deliveredMessageCount": 2,
+      "duplicateRejectedCount": 1,
+      "falseKnowledgeRejectedCount": 1,
+      "finalQueueLength": 0,
+      "finalStep": 7,
+      "habitatsInvolved": [
+        "ARES",
+        "HESTIA"
+      ],
+      "proofDigest": "f03de8a202fe41e09fa03d22cc18c537c043461ee5ee772bf13b0e06510ef841",
+      "queuedDuringBlackoutCount": 4,
+      "replayIdSurvivedOutageBoundary": true,
+      "scenariosRun": [
+        "blackout",
+        "share",
+        "false-knowledge",
+        "duplicate",
+        "reconnect",
+        "advance(3)"
+      ],
+      "seenIdCount": 3,
+      "stateDigest": "cd6c6f65848eeed0102aef4e9a17fa8794503a01d0f311a67f6468cda505e185"
+    }
+  },
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "7f687390be2fdf36ab8d6e02a5681035bc64d177",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "reentrancyAndIdempotenceAudit": {
+    "auditDigest": "484745d6b624df3b53d6c1662334e356fb1bbb9dd17335bb17c4d40bbb0feb49",
+    "emptyQueueAdvanceProbe": {
+      "eventsCountAfter": 0,
+      "nodesDigestAfter": "fbfb80b1daefc7a8ed730d143d2eb4866b8e02d7763c69acc7349f2346fd1ab4",
+      "nodesDigestBefore": "fbfb80b1daefc7a8ed730d143d2eb4866b8e02d7763c69acc7349f2346fd1ab4",
+      "nodesUnchanged": true,
+      "queueLengthAfter": 0,
+      "sequenceAfter": 0,
+      "stepAfterFirstAdvance": 1,
+      "stepAfterSecondAdvance": 2,
+      "zeroSpuriousMutations": true
+    },
+    "equalReadingInspectConflictProbe": {
+      "disputedCountAfterEqualStormReadings": 0,
+      "duplicateAlertsOnEqualReadings": 0,
+      "equalObservedValues": [
+        9,
+        9
+      ],
+      "equalReadingsRemainObserved": true,
+      "postConflictRemainingObservedCount": 0,
+      "postConflictTotalConflictAlerts": 1,
+      "postConflictZeroDuplicateAlertsOnReCheck": true,
+      "stateDigest": "54b5bb23ab42c6da787330e23a8be2afba2d27bddd0cc016a100b7f1fcbbf4bc"
+    },
+    "repeatedBlackoutReconnectProbe": {
+      "eventsRecordedCount": 4,
+      "onlineAfterFirstBlackout": false,
+      "onlineAfterFirstReconnect": true,
+      "onlineAfterSecondBlackout": false,
+      "onlineAfterSecondReconnect": true,
+      "peersUnchanged": true,
+      "stateDigest": "6b640c6aff350a4354321c712a79fd6dff662f3dd6b04b213d5027614a95d8c1"
+    }
+  },
+  "schemaVersion": "mars.multi-scenario-composition-and-cascade-invariants-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "allFourCascadesPassed": true,
+    "allSixPrecedenceCasesPassed": true,
+    "baselineResetMatchesCleanState": true,
+    "conflictReviewStatusVerified": true,
+    "emptyQueueAdvanceZeroMutations": true,
+    "equalReadingZeroDuplicateAlerts": true,
+    "nonNegativeWaterClampVerified": true,
+    "precedenceOrderIndependent": true,
+    "repeatedBlackoutReconnectIdempotent": true,
+    "replayRejectionSurvivesOutage": true,
+    "threeHabitatDualRoleAndFloorVerified": true,
+    "totalCascadeTraces": 4,
+    "totalPrecedenceCases": 6
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-multi-scenario-composition-cascade-invariants"
+}
