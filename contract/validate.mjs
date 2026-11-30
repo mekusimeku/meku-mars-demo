@@ -12,6 +12,11 @@ const RE = {
   reserveKey: new RegExp(CONTRACT.patterns.reserveKey),
 };
 const isMatchingString = (v, re) => typeof v === 'string' && re.test(v);
+const isValidIsoUtcMs = (v, re) => {
+  if (!isMatchingString(v, re)) return false;
+  const ms = Date.parse(v);
+  return !Number.isNaN(ms) && new Date(ms).toISOString() === v;
+};
 const keysEqual = (obj, keys) => {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
   const own = Object.keys(obj);
@@ -27,7 +32,7 @@ export async function contractProblem(doc) {
   for (const [k, v] of Object.entries(c.constants)) if (doc[k] !== v) return `CONSTANT_${k}`;
   if (!isMatchingString(doc.sourceCommit, RE.sourceCommit)) return 'SOURCE_COMMIT';
   if (!isMatchingString(doc.simulationId, RE.simulationId)) return 'SIMULATION_ID';
-  if (!isMatchingString(doc.generatedAt, RE.generatedAt) || Number.isNaN(Date.parse(doc.generatedAt))) return 'TIME';
+  if (!isValidIsoUtcMs(doc.generatedAt, RE.generatedAt)) return 'TIME';
   if (!Number.isInteger(doc.seed) || doc.seed < c.limits.seedMin || doc.seed > c.limits.seedMax) return 'SEED';
   if (!nonNeg(doc.step)) return 'STEP';
   if (!Array.isArray(doc.settlements) || doc.settlements.length !== c.settlements.length) return 'SETTLEMENTS';

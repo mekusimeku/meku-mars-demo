@@ -1,0 +1,342 @@
+{
+  "advisoryOnly": true,
+  "consentGranted": true,
+  "contractDigest": "bcdcd9a64c35fdffd2abac170edf464934564a056492081fc4eb5330dd95d336",
+  "controlsHabitat": false,
+  "crossHabitatIsolationMatrix": [
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-01-local-water",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "ARES"
+      ],
+      "proofDigest": "868bf0f25f24d832c722516241924ae5e936743c4308653ab79241f881fc21d6",
+      "scenarioSpec": "water",
+      "uninvolvedAfterDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedBeforeDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedHabitats": [
+        "HESTIA",
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-02-local-conflict",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "ARES"
+      ],
+      "proofDigest": "c18670d1ad0bc8c971d6b47a8030505ced460e172ca633fde9e4321cf1fb7bf7",
+      "scenarioSpec": "conflict",
+      "uninvolvedAfterDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedBeforeDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedHabitats": [
+        "HESTIA",
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-03-local-storm",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "PROMETHEUS"
+      ],
+      "proofDigest": "accbbb60670e3af7543d620c284af9bb1743445782bd731f386d612750ddbf7e",
+      "scenarioSpec": "storm",
+      "uninvolvedAfterDigest": "104073684f61a2fc746b5d2dd3a34b50dd208a640ea97cb20c5816e47f557b91",
+      "uninvolvedBeforeDigest": "104073684f61a2fc746b5d2dd3a34b50dd208a640ea97cb20c5816e47f557b91",
+      "uninvolvedHabitats": [
+        "ARES",
+        "HESTIA"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-04-local-robot",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "HESTIA"
+      ],
+      "proofDigest": "b4c986e9e05651ed4ef8a44afd1569cde2d7d61df0528d506022985a2b0bda47",
+      "scenarioSpec": "robot",
+      "uninvolvedAfterDigest": "c5e4c7b4d89d97443c1e529ac65bf172c1ae50a5c094106785d1e2b96287e508",
+      "uninvolvedBeforeDigest": "c5e4c7b4d89d97443c1e529ac65bf172c1ae50a5c094106785d1e2b96287e508",
+      "uninvolvedHabitats": [
+        "ARES",
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-05-local-oxygen",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "HESTIA"
+      ],
+      "proofDigest": "d4342ff20f03a2aa78a052e8dc63887139367999d98086437b933b7817a007e4",
+      "scenarioSpec": "oxygen",
+      "uninvolvedAfterDigest": "c5e4c7b4d89d97443c1e529ac65bf172c1ae50a5c094106785d1e2b96287e508",
+      "uninvolvedBeforeDigest": "c5e4c7b4d89d97443c1e529ac65bf172c1ae50a5c094106785d1e2b96287e508",
+      "uninvolvedHabitats": [
+        "ARES",
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-06-local-blackout-reconnect",
+      "flowKind": "local-scenario",
+      "involvedHabitats": [
+        "ARES"
+      ],
+      "proofDigest": "6ede995c3a7de64c42944fc8aa2547a66c59fcf2cea6602a2fe8d604bc629c9c",
+      "scenarioSpec": "blackout+reconnect",
+      "uninvolvedAfterDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedBeforeDigest": "84a58eba9d640a97fc6910522fc1c3888a8b4b254fa410822fd26c52c3c50ed4",
+      "uninvolvedHabitats": [
+        "HESTIA",
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-07-flow-share-hestia-to-ares",
+      "flowKind": "governed-inter-habitat",
+      "involvedHabitats": [
+        "ARES",
+        "HESTIA"
+      ],
+      "proofDigest": "b62310eeb34e8622716e5695901b270128ca5a320ae457abcae4c241dd8d9e63",
+      "scenarioSpec": "share+advance(3)",
+      "uninvolvedAfterDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedBeforeDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedHabitats": [
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-08-flow-false-knowledge-hestia-to-ares",
+      "flowKind": "governed-inter-habitat",
+      "involvedHabitats": [
+        "ARES",
+        "HESTIA"
+      ],
+      "proofDigest": "1d6d49935cd283ba798a765f216093d720e6f0a2210a069c337396715ebed000",
+      "scenarioSpec": "false-knowledge+advance(2)",
+      "uninvolvedAfterDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedBeforeDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedHabitats": [
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-09-flow-allocation-ares-to-hestia",
+      "flowKind": "governed-inter-habitat",
+      "involvedHabitats": [
+        "ARES",
+        "HESTIA"
+      ],
+      "proofDigest": "84e795af5d6d5f4bc3c9b002a6b14bb70488f599467cf5542ba1d8976216f406",
+      "scenarioSpec": "allocation(60L:ARES->HESTIA)",
+      "uninvolvedAfterDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedBeforeDigest": "881cc608579bfa06d428f2bf0e80a67c8374e11dbb24ba78d982b56d8f71ea6f",
+      "uninvolvedHabitats": [
+        "PROMETHEUS"
+      ]
+    },
+    {
+      "allInvolvedMutated": true,
+      "allUninvolvedByteIdentical": true,
+      "caseId": "iso-10-flow-allocation-ares-to-prometheus",
+      "flowKind": "governed-inter-habitat",
+      "involvedHabitats": [
+        "ARES",
+        "PROMETHEUS"
+      ],
+      "proofDigest": "506b30f39ce84e7ca25868e06428f15b696906fbdf0167011dbe223684a6f5f6",
+      "scenarioSpec": "allocation(60L:ARES->PROMETHEUS)",
+      "uninvolvedAfterDigest": "5b1f7522706e5fbb6dd0e709bb4a816cfe111b0a1ae64d9aaba082191008604c",
+      "uninvolvedBeforeDigest": "5b1f7522706e5fbb6dd0e709bb4a816cfe111b0a1ae64d9aaba082191008604c",
+      "uninvolvedHabitats": [
+        "HESTIA"
+      ]
+    }
+  ],
+  "dataClass": "public-synthetic",
+  "deepCopyReferenceIsolation": {
+    "deliveryPayloadIsolation": {
+      "aresStatusAfterAccept": "accepted",
+      "aresStatusAfterReject": "rejected",
+      "distinctPayloadAndEvidenceArrays": true,
+      "hestiaLocalStatusPreserved": "local-verified",
+      "hestiaMemoryDigestAfterAccept": "9e5a06a2751d6a7cac648430fdcd2391bb38870450a7fed22c0ff7b895a8ba96",
+      "hestiaMemoryDigestBefore": "9e5a06a2751d6a7cac648430fdcd2391bb38870450a7fed22c0ff7b895a8ba96",
+      "hestiaMemoryUnchangedAfterAccept": true,
+      "hestiaMemoryUnchangedAfterReject": true,
+      "messagesDigestAfterAccept": "95aa2088e394d3456c3b5d7e6d13677331b0763df867fd14dbbef2136df83242",
+      "messagesDigestBefore": "95aa2088e394d3456c3b5d7e6d13677331b0763df867fd14dbbef2136df83242",
+      "messagesUnchangedAfterAccept": true,
+      "messagesUnchangedAfterReject": true
+    },
+    "isolationDigest": "be68c1088a00b1f905312e8da1a13bc6f0b305f1411d0f15d38503eaec61a85c",
+    "stockReferenceIsolation": {
+      "aresWaterAfterDirectMutation": 1,
+      "aresWaterBeforeMutation": 100,
+      "distinctStockReferencesAcrossAllThreeHabitats": true,
+      "hestiaStockDigestAfter": "97af72ae8499d5be65b6aa3e73be74fcbea79ef80edcb4989e149108e6824075",
+      "hestiaStockDigestBefore": "97af72ae8499d5be65b6aa3e73be74fcbea79ef80edcb4989e149108e6824075",
+      "peersUnaliased": true,
+      "prometheusStockDigestAfter": "97af72ae8499d5be65b6aa3e73be74fcbea79ef80edcb4989e149108e6824075",
+      "prometheusStockDigestBefore": "97af72ae8499d5be65b6aa3e73be74fcbea79ef80edcb4989e149108e6824075"
+    }
+  },
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "3a47d07b65aeb8bb6dcc3b8c898885b7d1c9faf3",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "publicSummaryRedactionAudit": {
+    "auditDigest": "33f9c425746347f79f047c62af3abe39596d48646c573a06dadd02c18f52b200",
+    "eventKeyCount": 4,
+    "eventKeysSortedDigest": "3977d5eab524c97659f419952c1f69ec5f071b4960423e6d327e931175689b49",
+    "exportedEventCount": 29,
+    "exportedHabitatCount": 3,
+    "habitatKeyCount": 6,
+    "habitatKeysSorted": [
+      "alerts",
+      "atOrBelowReserve",
+      "name",
+      "online",
+      "pendingTasks",
+      "quarantinedPackages"
+    ],
+    "habitatKeysSortedDigest": "f296f8084be6f916773d4ba59c42842d62f2e662ecccea176e5deac163bdb55a",
+    "internalStatePopulatedFields": [
+      "actor",
+      "cost",
+      "detail",
+      "focus",
+      "measurement",
+      "method",
+      "reason",
+      "seen",
+      "senderLabel",
+      "source",
+      "stock",
+      "uncertainty",
+      "unit",
+      "value",
+      "why"
+    ],
+    "leakedFieldCount": 0,
+    "leakedInternalFields": [],
+    "presentInInternalStateCount": 15,
+    "sentinelValuesChecked": 6,
+    "sentinelValuesLeaked": 0,
+    "summaryEvidenceDigest": "93d44430efdaa6f73f0d0a53ded700b56e16ca469fc5e72b5d59ea3022d9f6b7",
+    "topLevelKeyCount": 15,
+    "topLevelKeysSortedDigest": "1386b668415485c870476ebd83f5412aeb804610c774e452bdb777fbcb639601",
+    "zeroLeakageVerified": true
+  },
+  "readonlyContract": true,
+  "reserveThresholdAndZeroFloorAudit": {
+    "auditDigest": "1f7df80fd1afdd28f498e6b2243006adb998ffbdbc956fa71ee0f9cde765409b",
+    "energyBoundaryProbe": {
+      "habitatNodeId": "PROMETHEUS",
+      "inSummaryAtOrBelowReserve": true,
+      "reserveAlertFired": true,
+      "reserveFloor": 10,
+      "resourceKind": "energy",
+      "stateDigest": "226f9a528eb8364c92f342e9b7ac48b57c29d502f16ce926df0c56c65f902531",
+      "stockAfter": 7
+    },
+    "humanWorkZeroFloorProbe": {
+      "completedTasksCount": 20,
+      "finalStock": 0,
+      "habitatNodeId": "HESTIA",
+      "inSummaryAtOrBelowReserve": false,
+      "initialStock": 20,
+      "reserveAlertsFired": 0,
+      "reserveFloor": 0,
+      "resourceKind": "human_work",
+      "stateDigest": "e4aff49cebda130c627fae3868337a7a38cb7829f2ad9018a16ae69391bd2eb1",
+      "stockAfterTwentyFirstAttempt": 0,
+      "twentyFirstTaskBlocked": true,
+      "twentyFirstTaskStatus": "blocked"
+    },
+    "oxygenAboveFloorBlockedProbe": {
+      "habitatNodeId": "HESTIA",
+      "inSummaryAtOrBelowReserve": false,
+      "projectedStockIfAllowed": 15,
+      "requestedTransferQty": 10,
+      "reserveAlertFired": false,
+      "reserveFloor": 20,
+      "resourceKind": "oxygen",
+      "stateDigest": "adeb79fe85accb7488ca8a48b953ef7ec2353d7d9dfc921f0753578b8ec7cca3",
+      "stockAfterBlockedAct": 25,
+      "stockAfterLoss": 25,
+      "taskStatusAfterAct": "blocked",
+      "transferBlockedBySafetyGate": true
+    },
+    "waterBoundaryProbe": {
+      "habitatNodeId": "ARES",
+      "inSummaryAtOrBelowReserve": true,
+      "reserveAlertFired": true,
+      "reserveFloor": 20,
+      "resourceKind": "water",
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stockAfter": 20
+    }
+  },
+  "schemaVersion": "mars.habitat-isolation-and-projection-redaction-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "allIsolationCasesPassed": true,
+    "allUninvolvedPeersByteIdentical": true,
+    "deepCopyIsolationVerified": true,
+    "governedFlowCaseCount": 4,
+    "humanWorkZeroFloorExcluded": true,
+    "internalFieldsPopulatedAndStripped": 15,
+    "localScenarioCaseCount": 6,
+    "oxygenAboveFloorStillBlocksTransfer": true,
+    "publicSummaryZeroLeakage": true,
+    "reserveThresholdAlertsVerified": true,
+    "totalIsolationCases": 10
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-habitat-isolation-projection-redaction"
+}
