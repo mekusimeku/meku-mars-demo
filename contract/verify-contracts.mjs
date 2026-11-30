@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 14 static JSON contracts under contract/.
+// Read-only verifier CLI for all 16 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -19,6 +19,8 @@ import { makeColonyResourceConservationPacket } from './make-colony-resource-con
 import { makeSeedRobustnessInvariantsPacket } from './make-seed-robustness-invariants-packet.mjs';
 import { makeFailClosedGuardRejectionPacket } from './make-fail-closed-guard-rejection-packet.mjs';
 import { makeCooperativeCostEfficiencyPacket } from './make-cooperative-cost-efficiency-packet.mjs';
+import { makeEventLedgerWindowAndSequencePacket } from './make-event-ledger-window-and-sequence-packet.mjs';
+import { makeEvidenceConflictAndKnowledgeLifecyclePacket } from './make-evidence-conflict-and-knowledge-lifecycle-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -42,6 +44,10 @@ import {
   verifyMarsFailClosedGuardRejectionPacket,
   verifyMarsCooperativeCostEfficiencyPacket,
 } from './wave11-contracts.mjs';
+import {
+  verifyMarsEventLedgerWindowAndSequencePacket,
+  verifyMarsEvidenceConflictAndKnowledgeLifecyclePacket,
+} from './wave12-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -91,6 +97,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'seed-robustness-invariants-packet.json': {
     bytes: 12988,
     sha256: '6adb132ae2fe62e923fcc1207fbb1b080be37b7c6f562e158827d612ea1f2d11',
+  },
+  'fail-closed-guard-rejection-packet.json': {
+    bytes: 13602,
+    sha256: 'bd262f5d6a30464442491e76f6bc86eac7bf5f196f89c685343f6aa20cc58f97',
+  },
+  'cooperative-cost-efficiency-packet.json': {
+    bytes: 11476,
+    sha256: '9e4bd8e6cfcb32fee5a2e967117a2e3707e17e3393b108ad3a866086fcab8ede',
   },
 });
 
@@ -205,6 +219,23 @@ export async function verifyAllContracts() {
       generate: makeCooperativeCostEfficiencyPacket,
       verify: async doc =>
         verifyMarsCooperativeCostEfficiencyPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'event-ledger-window-and-sequence-packet.json',
+      generate: makeEventLedgerWindowAndSequencePacket,
+      verify: async doc =>
+        verifyMarsEventLedgerWindowAndSequencePacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'evidence-conflict-and-knowledge-lifecycle-packet.json',
+      generate: makeEvidenceConflictAndKnowledgeLifecyclePacket,
+      verify: async doc =>
+        verifyMarsEvidenceConflictAndKnowledgeLifecyclePacket(doc, {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
         }),

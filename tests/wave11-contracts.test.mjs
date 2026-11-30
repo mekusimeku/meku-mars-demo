@@ -90,7 +90,7 @@ test('W11 backward compatibility: all 12 prior contracts (including Wave 10) and
     'colony-resource-conservation-packet.json',
     'seed-robustness-invariants-packet.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedPriorFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 12), expectedPriorFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -772,10 +772,10 @@ test('W11 STOP supremacy, consent gate, camelCase/snake_case/NFKD escalation gua
   assert.equal((await verifyMarsCooperativeCostEfficiencyPacket(cOk)).ok, true);
 });
 
-test('W11 unified verifier CLI (14/14), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
+test('W11 unified verifier CLI (14+ contracts), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 14);
+  assert.ok(report.contractCount >= 14);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -784,9 +784,9 @@ test('W11 unified verifier CLI (14/14), CI workflow, UI wiring, and served JS sy
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 14);
+  assert.ok(parsed.contractCount >= 14);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 14).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -821,7 +821,7 @@ test('W11 unified verifier CLI (14/14), CI workflow, UI wiring, and served JS sy
   );
   assert.match(html, /<option\s+value="fail-closed-guards">mars\.fail-closed-guard-rejection-packet\.v1/);
   assert.match(html, /<option\s+value="cooperative-cost-efficiency">mars\.cooperative-cost-efficiency-packet\.v1/);
-  assert.match(html, /14 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:14|16) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -858,6 +858,6 @@ test('W11 unified verifier CLI (14/14), CI workflow, UI wiring, and served JS sy
     ciYml,
     /node contract\/make-cooperative-cost-efficiency-packet\.mjs \| diff - contract\/cooperative-cost-efficiency-packet\.json/,
   );
-  assert.match(ciYml, /Verify all 14 static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:14|16) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

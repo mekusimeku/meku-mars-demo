@@ -803,7 +803,7 @@ test('W9 unified verifier CLI (10+ contracts), CI workflow, and UI links wire al
   );
   assert.match(html, /<option\s+value="blackout-replay">mars\.blackout-replay-packet\.v1/);
   assert.match(html, /<option\s+value="human-intent-recommendation">mars\.human-intent-recommendation-packet\.v1/);
-  assert.match(html, /(?:10|12|14) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:10|12|14|16) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsBlackoutReplayPacket\b/);
@@ -826,6 +826,6 @@ test('W9 unified verifier CLI (10+ contracts), CI workflow, and UI links wire al
     ciYml,
     /node contract\/make-human-intent-recommendation-packet\.mjs \| diff - contract\/human-intent-recommendation-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:10|12|14) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:10|12|14|16) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

@@ -50,5 +50,9 @@ jobs:
         run: node contract/make-fail-closed-guard-rejection-packet.mjs | diff - contract/fail-closed-guard-rejection-packet.json
       - name: Wave 11 cooperative cost-efficiency packet is reproducible
         run: node contract/make-cooperative-cost-efficiency-packet.mjs | diff - contract/cooperative-cost-efficiency-packet.json
-      - name: Verify all 14 static JSON contracts
+      - name: Wave 12 event ledger window & sequence packet is reproducible
+        run: node contract/make-event-ledger-window-and-sequence-packet.mjs | diff - contract/event-ledger-window-and-sequence-packet.json
+      - name: Wave 12 evidence conflict & knowledge lifecycle packet is reproducible
+        run: node contract/make-evidence-conflict-and-knowledge-lifecycle-packet.mjs | diff - contract/evidence-conflict-and-knowledge-lifecycle-packet.json
+      - name: Verify all 16 static JSON contracts
         run: node contract/verify-contracts.mjs

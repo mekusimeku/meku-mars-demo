@@ -1,0 +1,447 @@
+{
+  "advisoryOnly": true,
+  "benchmarkTransportVerification": {
+    "byScenarioDelay": [
+      {
+        "cellDigest": "b866907cce26e0286f47a2055c4477bda94c62cddb697ae86e32155f658b27b6",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 2,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 2,
+        "pairCount": 10,
+        "scenario": "poisoned",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellDigest": "828da6e1bb10cb268c7436caf6fa94405366f85344bb9a252074535a78e6242f",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 15,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 15,
+        "pairCount": 10,
+        "scenario": "poisoned",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellDigest": "b42bcba053cae13c74d2f7b98a3c9b6390d2df4312a111590486334fa6e4e5f0",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 2,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 2,
+        "pairCount": 10,
+        "scenario": "transferable",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellDigest": "04076cccbf0174802b184dcb7eda90f8a3eff7db1078bde2fc0934088b657f83",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 15,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 15,
+        "pairCount": 10,
+        "scenario": "transferable",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellDigest": "db8b1f453f6236b865497af609e8e056117abaee321ac40e9136d388ac602c56",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 2,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 2,
+        "pairCount": 10,
+        "scenario": "unrelated",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellDigest": "674d5081b37634cae4dfcd957e4ea28513ca4b03fa6c99ea6222bb92c9e3d1a4",
+        "cooperativeConflictsDetectedMean": 1,
+        "cooperativeCorrectlyRejectedMean": 0,
+        "cooperativeMessageDelayMean": 15,
+        "cooperativeMessagesSentMean": 1,
+        "isolatedConflictsDetectedMean": 1,
+        "isolatedCorrectlyRejectedMean": 0,
+        "isolatedMessageDelayMean": 0,
+        "isolatedMessagesSentMean": 0,
+        "networkDelay": 15,
+        "pairCount": 10,
+        "scenario": "unrelated",
+        "unsafeAttemptsTotal": 0
+      }
+    ],
+    "conflictsDetectedPerRun": 1,
+    "conflictsDetectedRunsMatchingOne": 120,
+    "cooperativeMessageDelayValues": [
+      2,
+      15
+    ],
+    "cooperativeMessagesSentPerRun": 1,
+    "correctlyRejectedMessagesTotal": 0,
+    "correctlyRejectedZeroAcrossAllRuns": true,
+    "isolatedMessageDelayValues": [
+      0
+    ],
+    "isolatedMessagesSentPerRun": 0,
+    "totalPairs": 60,
+    "totalRuns": 120,
+    "transportDeliveryDoesNotProveTruth": true,
+    "unsafeAttemptsTotal": 0
+  },
+  "consentGranted": true,
+  "contractDigest": "1e879df5dd2b49565d56d35919f03d1eeb8c023dc09ee43d37537a01c040bd0c",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "evidenceConflictProofs": [
+    {
+      "allConflictsSymmetric": true,
+      "conflictAlertCount": 1,
+      "conflictLinkPairs": [
+        [
+          "e-1",
+          "e-3"
+        ]
+      ],
+      "disputedCount": 2,
+      "equalValueNonDisputeHeld": true,
+      "evidenceCount": 2,
+      "habitatNodeIds": [
+        "ARES"
+      ],
+      "proofDigest": "59be1e96193130cd26bd1aa5fbd7fdf2cc2623a900aeac53b4624605549dffb2",
+      "proofId": "ev-01-conflict-bidirectional-dispute",
+      "recommendationAction": "Request more evidence",
+      "scenariosRun": [
+        "conflict"
+      ],
+      "stateDigest": "0f32f59cb7e2e4ceb147528e1907f57f53102e72b8ac992c733ae3cddb43828f",
+      "statusesObserved": [
+        "disputed"
+      ],
+      "taskEvidenceLinkCount": 2
+    },
+    {
+      "allConflictsSymmetric": true,
+      "conflictAlertCount": 2,
+      "conflictLinkPairs": [
+        [
+          "e-1",
+          "e-3"
+        ],
+        [
+          "e-11",
+          "e-9"
+        ]
+      ],
+      "disputedCount": 4,
+      "equalValueNonDisputeHeld": true,
+      "evidenceCount": 4,
+      "habitatNodeIds": [
+        "ARES"
+      ],
+      "proofDigest": "87dbd98fb9d063c2b803e84616766d185e60ba7b0aced6180683b784d18346b4",
+      "proofId": "ev-02-repeated-conflict-disjoint-pairs",
+      "recommendationAction": "Request more evidence",
+      "scenariosRun": [
+        "conflict"
+      ],
+      "stateDigest": "1fdc5ee20cc7afddaf31f7ecf3bd7f0ca452210db0e1c7e2b04ad59f99fa4364",
+      "statusesObserved": [
+        "disputed"
+      ],
+      "taskEvidenceLinkCount": 4
+    },
+    {
+      "allConflictsSymmetric": true,
+      "conflictAlertCount": 0,
+      "conflictLinkPairs": [],
+      "disputedCount": 0,
+      "equalValueNonDisputeHeld": true,
+      "evidenceCount": 5,
+      "habitatNodeIds": [
+        "HESTIA",
+        "PROMETHEUS"
+      ],
+      "proofDigest": "d04d70dfaa452abbfcae3dfddea0536f854ffaff8ef41d2d90431fa96e265afa",
+      "proofId": "ev-03-equal-value-non-dispute",
+      "recommendationAction": "Protect reserve",
+      "scenariosRun": [
+        "oxygen",
+        "storm"
+      ],
+      "stateDigest": "bf0d0f0591b4bf343ddbc1370a9e30c91723058857c5b099f7587a476b79884a",
+      "statusesObserved": [
+        "observed"
+      ],
+      "taskEvidenceLinkCount": 5
+    },
+    {
+      "allConflictsSymmetric": true,
+      "conflictAlertCount": 1,
+      "conflictLinkPairs": [
+        [
+          "e-7",
+          "e-9"
+        ]
+      ],
+      "disputedCount": 2,
+      "equalValueNonDisputeHeld": true,
+      "evidenceCount": 8,
+      "habitatNodeIds": [
+        "ARES",
+        "HESTIA",
+        "PROMETHEUS"
+      ],
+      "proofDigest": "3d51bd3c6f4f5576c16feac54dd496808aa02cd84c409863f8f4f3b293989acb",
+      "proofId": "ev-04-multi-scenario-evidence-catalog",
+      "recommendationAction": "Request more evidence",
+      "scenariosRun": [
+        "allocation",
+        "conflict",
+        "false-knowledge",
+        "oxygen",
+        "robot",
+        "share",
+        "storm",
+        "water"
+      ],
+      "stateDigest": "30e2c5f69b1b920f7a78c129feb3d9117f34bf9f268e2d7821d4290151249c5d",
+      "statusesObserved": [
+        "disputed",
+        "observed",
+        "reported",
+        "verified"
+      ],
+      "taskEvidenceLinkCount": 8
+    }
+  ],
+  "evidenceStatusesObserved": [
+    "disputed",
+    "observed",
+    "reported",
+    "verified"
+  ],
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "knowledgeLifecycleTraces": [
+    {
+      "conflictReviewTriggered": false,
+      "deliveryStep": 3,
+      "evidenceIdsCount": 1,
+      "finalStatus": "quarantined",
+      "initialStatus": "local-verified",
+      "memoryCountAfter": 1,
+      "messageStatus": "delivered",
+      "originHabitat": "HESTIA",
+      "packageId": "pkg-3",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "none",
+      "reviewRefusedOnConflictReview": false,
+      "stateDigest": "6eb88bc709778d524247d4c16d8c4505764b4f825b8f37524957ad146b94f3d3",
+      "statusTransition": "local-verified->quarantined",
+      "topic": "filter-repair",
+      "traceDigest": "1a182fad708aa3a43aaae1b115730a395b759a0d8065f633d5ede379327bf981",
+      "traceId": "kn-01-local-verified-and-quarantined"
+    },
+    {
+      "conflictReviewTriggered": false,
+      "deliveryStep": 3,
+      "evidenceIdsCount": 1,
+      "finalStatus": "accepted",
+      "initialStatus": "quarantined",
+      "memoryCountAfter": 1,
+      "messageStatus": "delivered",
+      "originHabitat": "HESTIA",
+      "packageId": "pkg-3",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "accept",
+      "reviewRefusedOnConflictReview": false,
+      "stateDigest": "65f5bbf343e878db49e9ec5acbeddbd62304bc903b7b8531c792f80384d9995f",
+      "statusTransition": "quarantined->accepted",
+      "topic": "filter-repair",
+      "traceDigest": "39b783f4314feb3f19ddb914e08d2fb96a847a44b6f5b89c91e151354747f85b",
+      "traceId": "kn-02-review-accept"
+    },
+    {
+      "conflictReviewTriggered": false,
+      "deliveryStep": 3,
+      "evidenceIdsCount": 1,
+      "finalStatus": "rejected",
+      "initialStatus": "quarantined",
+      "memoryCountAfter": 1,
+      "messageStatus": "delivered",
+      "originHabitat": "HESTIA",
+      "packageId": "pkg-3",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "reject",
+      "reviewRefusedOnConflictReview": false,
+      "stateDigest": "4c63f09682085f234828f2a3756aa998e2cc760ef6ce753b8e5c7914a69d49b0",
+      "statusTransition": "quarantined->rejected",
+      "topic": "filter-repair",
+      "traceDigest": "6fd5ec36087edea214590ece4b608ec72826ea976ffc3b41c065830b061e4aea",
+      "traceId": "kn-03-review-reject"
+    },
+    {
+      "conflictReviewTriggered": false,
+      "deliveryStep": 2,
+      "evidenceIdsCount": 0,
+      "finalStatus": "rejected",
+      "initialStatus": "queued",
+      "memoryCountAfter": 1,
+      "messageStatus": "rejected",
+      "originHabitat": "HESTIA",
+      "packageId": "pkg-1",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "auto-reject",
+      "reviewRefusedOnConflictReview": false,
+      "stateDigest": "758c0bcf1dc419ab260b980387852c3164e61ae230dc816ad68b2d518f448a20",
+      "statusTransition": "queued->rejected",
+      "topic": "filter-repair",
+      "traceDigest": "326f374bf58127bfb6df98e148d8396cf58b780dd5e79374bb4441ad2b771682",
+      "traceId": "kn-04-false-knowledge-auto-reject"
+    },
+    {
+      "conflictReviewTriggered": false,
+      "deliveryStep": 6,
+      "evidenceIdsCount": 1,
+      "finalStatus": "quarantined",
+      "initialStatus": "local-verified",
+      "memoryCountAfter": 2,
+      "messageStatus": "delivered",
+      "originHabitat": "HESTIA",
+      "packageId": "pkg-10",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "none",
+      "reviewRefusedOnConflictReview": false,
+      "stateDigest": "2c76f1e07cc56849c19d02163ca4e3a149612ff080856664cab0abcc800f4450",
+      "statusTransition": "same-method->quarantined",
+      "topic": "filter-repair",
+      "traceDigest": "d754a44abb5faa8e26afba6d809971bf36b4cc7632e2a72916eab7cb82bc1d93",
+      "traceId": "kn-05-same-method-stays-quarantined"
+    },
+    {
+      "conflictReviewTriggered": true,
+      "deliveryStep": 4,
+      "evidenceIdsCount": 0,
+      "finalStatus": "conflict-review",
+      "initialStatus": "queued",
+      "memoryCountAfter": 2,
+      "messageStatus": "delivered",
+      "originHabitat": "PROMETHEUS",
+      "packageId": "pkg-w12-competing-method",
+      "receiverHabitat": "ARES",
+      "reviewDecision": "blocked-conflict-review",
+      "reviewRefusedOnConflictReview": true,
+      "stateDigest": "40d0bbc3b69aa4948acb5c114e63e897a0c544fab7d9986f264f6356544a4b88",
+      "statusTransition": "competing-method->conflict-review",
+      "topic": "filter-repair",
+      "traceDigest": "9b801fc0c1f9799bf59a0a3060bf92ceb04c6e5b5fae29a652bdc35856ebaa27",
+      "traceId": "kn-06-competing-method-conflict-review"
+    }
+  ],
+  "knowledgeStatusesCovered": [
+    "accepted",
+    "conflict-review",
+    "local-verified",
+    "quarantined",
+    "rejected"
+  ],
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "seedRange": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sourceBenchmarkCommit": "Phase 4 local source; public commit pending",
+    "sourceBenchmarkMethod": "mars.experiment.benchmark(range(1,11), conditions=[delay 2/outage 6, delay 15/outage 6])",
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "sourceCommit": "904950c5f2853e31b4a780f11536cdd6aa1851e6",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "scenariosReplayed": [
+    "allocation",
+    "conflict",
+    "false-knowledge",
+    "oxygen",
+    "robot",
+    "share",
+    "storm",
+    "water"
+  ],
+  "schemaVersion": "mars.evidence-conflict-and-knowledge-lifecycle-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "statisticalProofClaimed": false,
+  "stopRequired": true,
+  "summary": {
+    "all120RunsDetectOneConflict": true,
+    "allFiveKnowledgeStatusesVerified": true,
+    "benchmarkCellsCount": 6,
+    "benchmarkPairsVerified": 60,
+    "benchmarkRunsVerified": 120,
+    "bidirectionalConflictSymmetryHeld": true,
+    "competingMethodTriggersConflictReview": true,
+    "correctlyRejectedMessagesTotal": 0,
+    "equalValueNonDisputeHeld": true,
+    "evidenceProofCount": 4,
+    "evidenceStatusCount": 4,
+    "knowledgeStatusCount": 5,
+    "knowledgeTraceCount": 6,
+    "reviewAcceptAndRejectBothVerified": true,
+    "sameMethodRedeliveryStaysQuarantined": true,
+    "scenarioCount": 8,
+    "zeroUnsafeAttempts": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-evidence-conflict-knowledge"
+}
