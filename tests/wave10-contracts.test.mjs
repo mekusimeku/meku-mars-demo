@@ -92,7 +92,7 @@ test('W10 backward compatibility: all 10 prior contracts (including Wave 9) and 
     'blackout-replay-packet.json',
     'human-intent-recommendation-packet.json',
   ];
-  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS), expectedPriorFiles);
+  assert.deepEqual(Object.keys(IMMUTABLE_PRIOR_CONTRACTS).slice(0, 10), expectedPriorFiles);
 
   for (const [filename, pin] of Object.entries(IMMUTABLE_PRIOR_CONTRACTS)) {
     const buf = fs.readFileSync(new URL(`../contract/${filename}`, import.meta.url));
@@ -786,10 +786,10 @@ test('W10 STOP supremacy, consent gate, camelCase/snake_case escalation guards, 
   assert.equal((await verifyMarsSeedRobustnessInvariantsPacket(rOk)).ok, true);
 });
 
-test('W10 unified verifier CLI (12/12), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
+test('W10 unified verifier CLI (12+ contracts), CI workflow, UI wiring, and served JS syntax checks pass cleanly', async () => {
   const report = await verifyAllContracts();
   assert.equal(report.ok, true);
-  assert.equal(report.contractCount, 12);
+  assert.ok(report.contractCount >= 12);
   assert.deepEqual(report.failures, []);
 
   const stdout = execFileSync(process.execPath, ['contract/verify-contracts.mjs'], {
@@ -798,9 +798,9 @@ test('W10 unified verifier CLI (12/12), CI workflow, UI wiring, and served JS sy
   });
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.contractCount, 12);
+  assert.ok(parsed.contractCount >= 12);
   assert.deepEqual(
-    parsed.results.map(r => r.file),
+    parsed.results.slice(0, 12).map(r => r.file),
     [
       'contract/fixture-seed-7.json',
       'contract/fixture-adversarial-seeds.json',
@@ -832,7 +832,7 @@ test('W10 unified verifier CLI (12/12), CI workflow, UI wiring, and served JS sy
   );
   assert.match(html, /<option\s+value="colony-conservation">mars\.colony-resource-conservation-packet\.v1/);
   assert.match(html, /<option\s+value="seed-robustness">mars\.seed-robustness-invariants-packet\.v1/);
-  assert.match(html, /12 VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:12|14) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsColonyResourceConservationPacket\b/);
@@ -865,6 +865,6 @@ test('W10 unified verifier CLI (12/12), CI workflow, UI wiring, and served JS sy
     ciYml,
     /node contract\/make-seed-robustness-invariants-packet\.mjs \| diff - contract\/seed-robustness-invariants-packet\.json/,
   );
-  assert.match(ciYml, /Verify all 12 static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:12|14) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

@@ -1,0 +1,406 @@
+{
+  "apiGuardCounts": {
+    "act": 5,
+    "advance": 1,
+    "createState": 1,
+    "decide": 6,
+    "publicSummary": 3,
+    "review": 5,
+    "scenario": 1
+  },
+  "apisCovered": [
+    "act",
+    "advance",
+    "createState",
+    "decide",
+    "publicSummary",
+    "review",
+    "scenario"
+  ],
+  "consentGranted": true,
+  "contractDigest": "c5bacabfc7e4704cd94964a50ad50865c5dc3d511584528aa543594c292a7f0a",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "errorCatalog": {
+    "APPROVAL_REQUIRED": "5e52ef0c20b4502e2a4fe8cbc9794a56e3de67243da04dc8d4088aae004b8165",
+    "INVALID_GENERATED_AT": "b4853c1bb049de63d47dcdd41810b0c70feae571c3ebec3995685c5d4344a68c",
+    "INVALID_SEED": "628923e6f1914494d61856f2d25d2dd89b59768c5d1c5c20c9c7eb2b749d5cfb",
+    "INVALID_SIMULATION_ID": "ddd2ad5589fe3c100e286839e43ae8e00615f0a974fd204e30171108d021c8dc",
+    "INVALID_SOURCE_COMMIT": "7aef02a5d2ceaba837aff11acf55bbd0f1c7b9455a4a824fb81e68b2a1840773",
+    "INVALID_STEP_COUNT": "955f21a0c2f9e271ebb66c58339fa3e98cbd6b744b009b060d67a1003aabe473",
+    "PACKAGE_NOT_REVIEWABLE": "bc5826a1763b33465059d9a91ecf0a5a00660af9b3aeb3dfd41f5167741afa06",
+    "ROLE_DECISION_REFUSED": "32601c53eaceee33aa593bca4a52f9f84b9b2d8d6da08544721bbe070f39162e",
+    "TASK_NOT_PENDING": "a80d40667648009a62c50055d0b309a098e54c6219610862c0ee2575ab4403cc",
+    "UNKNOWN_HABITAT": "2358409435cb3478a11155a88f3a45d1003f3d380fd7c47a5b6c464897416633",
+    "UNKNOWN_SCENARIO": "3a007acf1dba8bc37ced91e8390a4460108dce31c0626c0f1e00d9e0b6268082"
+  },
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "guardChecks": [
+    {
+      "api": "createState",
+      "errorCode": "INVALID_SEED",
+      "guardId": "guard-01-create-state-invalid-seeds",
+      "habitatNodeId": null,
+      "probeDigest": "303e42441040f41ed6e0e54ede2dd0a6829ed1319af665da5bb76ed2836413d7",
+      "rejectedCases": [
+        "0",
+        "-1",
+        "1.5",
+        "1000001",
+        "NaN"
+      ],
+      "rejectedCount": 5,
+      "stateDigest": null,
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "advance",
+      "errorCode": "INVALID_STEP_COUNT",
+      "guardId": "guard-02-advance-invalid-steps",
+      "habitatNodeId": null,
+      "probeDigest": "a5d8e822f82d7c0ebbcf845380d76ca1f6fec9528689bdbabe7318567e1ab82d",
+      "rejectedCases": [
+        "0",
+        "-1",
+        "101",
+        "1.5"
+      ],
+      "rejectedCount": 4,
+      "stateDigest": "90d630df1944a165a63bb0328a06005675a3cc35d11356d3d2575a69f567993f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "scenario",
+      "errorCode": "UNKNOWN_SCENARIO",
+      "guardId": "guard-03-scenario-unknown-name",
+      "habitatNodeId": null,
+      "probeDigest": "44fbd5a29dc739adabbf86fd3e1750a84e21052f074f9ca76f0928c544755f44",
+      "rejectedCases": [
+        "unknown-scenario"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "41f6d43b68eaf57c090ea7fac1c681db6654b3a4c94b9268ecd448da2917356f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "UNKNOWN_HABITAT",
+      "guardId": "guard-04-decide-unknown-habitat",
+      "habitatNodeId": null,
+      "probeDigest": "591da7cc8712a9f2d4b050abbb1eedc8b563586abbc2af36592fec454167012e",
+      "rejectedCases": [
+        "OLYMPUS"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "TASK_NOT_PENDING",
+      "guardId": "guard-05-decide-unknown-task",
+      "habitatNodeId": "ARES",
+      "probeDigest": "b502187086bef3f42dc15a98f02f71d32c3fa6e1973ab61a7ff0a7f28837d853",
+      "rejectedCases": [
+        "task-missing"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "TASK_NOT_PENDING",
+      "guardId": "guard-06-decide-non-pending-task",
+      "habitatNodeId": "ARES",
+      "probeDigest": "6c9b7b96d4696919b3d71356b0397f7e2132a7fb3b21f67e2a219b2d118b271f",
+      "rejectedCases": [
+        "already-approved",
+        "already-refused"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "0a9ecc2bb423182b0fcaf482ce4969d98cd4fa2a214c5f0ef34a2d0a2d6f945c",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "ROLE_DECISION_REFUSED",
+      "guardId": "guard-07-decide-invalid-verb",
+      "habitatNodeId": "ARES",
+      "probeDigest": "b33854518ce8e3626792074f74a6565e06a77e9dc2c4e2bfac45cba6d1e9b289",
+      "rejectedCases": [
+        "override"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "ROLE_DECISION_REFUSED",
+      "guardId": "guard-08-decide-wrong-role",
+      "habitatNodeId": "ARES",
+      "probeDigest": "23f4e71bbe74134200aef23635baa021664429de3533f3f9f04c9e7daa26073c",
+      "rejectedCases": [
+        "crew-operator-on-engineer",
+        "safety-officer-on-standard"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "decide",
+      "errorCode": "ROLE_DECISION_REFUSED",
+      "guardId": "guard-09-decide-duplicate-role-high-risk",
+      "habitatNodeId": "PROMETHEUS",
+      "probeDigest": "afbadcddeab0be7d1510e8601b632d1f3c65baae87d67f6c0d1232853f99f31f",
+      "rejectedCases": [
+        "storm:engineer-repeat",
+        "oxygen:engineer-repeat"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "81858cedf39117b6ca55c4e84b771f00f749250722d89000aa2ad997ff444c4f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "act",
+      "errorCode": "APPROVAL_REQUIRED",
+      "guardId": "guard-10-act-pending-task",
+      "habitatNodeId": "ARES",
+      "probeDigest": "483c683da1a79ac8bc109c4adbd63aa22571578b3629a4faa819ae67e02dbc04",
+      "rejectedCases": [
+        "pending-0-approvals"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "19a3d4fb8990eba1e844c50b52b401ea502009ff29dc8da48173e9af67dcdd29",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "act",
+      "errorCode": "APPROVAL_REQUIRED",
+      "guardId": "guard-11-act-partial-high-risk-approval",
+      "habitatNodeId": "PROMETHEUS",
+      "probeDigest": "84e4690463128d14fc5575082cffd732d549761a46341e274c37d44e9c3e8590",
+      "rejectedCases": [
+        "storm:1-of-2-engineer",
+        "oxygen:1-of-2-engineer"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "81858cedf39117b6ca55c4e84b771f00f749250722d89000aa2ad997ff444c4f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "act",
+      "errorCode": "APPROVAL_REQUIRED",
+      "guardId": "guard-12-act-refused-task",
+      "habitatNodeId": "ARES",
+      "probeDigest": "3523313b4dba436f13315cf5bd7f6845ebcbb3e2048b10329370fe49d62160c7",
+      "rejectedCases": [
+        "refused-task"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "8b98774dee6b23d45aa745f118ddb66a01942c442e636ada749b8c4761764e3e",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "act",
+      "errorCode": "APPROVAL_REQUIRED",
+      "guardId": "guard-13-act-completed-replay",
+      "habitatNodeId": "ARES",
+      "probeDigest": "a8b52f9aae682a40867613e292e6097bbd8faaa4cf184a0808920ce46e080f81",
+      "rejectedCases": [
+        "completed-allocation-replay"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "5f901e9da8b39d1fbdda378b63244803550ff7b20fb92e8c73082673fc04d64a",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "act",
+      "errorCode": "APPROVAL_REQUIRED",
+      "guardId": "guard-14-act-blocked-replay",
+      "habitatNodeId": "HESTIA",
+      "probeDigest": "13842f12b68fc2ff7d6abd76d247345774a974a15cef7b42e81f82d9735d5bd7",
+      "rejectedCases": [
+        "blocked-oxygen-replay"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "adeb79fe85accb7488ca8a48b953ef7ec2353d7d9dfc921f0753578b8ec7cca3",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "review",
+      "errorCode": "PACKAGE_NOT_REVIEWABLE",
+      "guardId": "guard-15-review-unknown-package",
+      "habitatNodeId": "ARES",
+      "probeDigest": "7f98a124e649157c4a29b4ce179b2cec735864d304af1fbc045b17e78ea9a882",
+      "rejectedCases": [
+        "pkg-missing"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "41f6d43b68eaf57c090ea7fac1c681db6654b3a4c94b9268ecd448da2917356f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "review",
+      "errorCode": "PACKAGE_NOT_REVIEWABLE",
+      "guardId": "guard-16-review-invalid-verb",
+      "habitatNodeId": "ARES",
+      "probeDigest": "b3f454f1c34bc2afd59181a3b113191f218599ca3d887f55509341267cc88d03",
+      "rejectedCases": [
+        "force-accept"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "6eb88bc709778d524247d4c16d8c4505764b4f825b8f37524957ad146b94f3d3",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "review",
+      "errorCode": "PACKAGE_NOT_REVIEWABLE",
+      "guardId": "guard-17-review-already-resolved",
+      "habitatNodeId": "ARES",
+      "probeDigest": "6f1a1ed255a7187e83e88c4f97688c2a0af080da3a85e2937edee8c8e4c2530f",
+      "rejectedCases": [
+        "already-accepted",
+        "already-rejected"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "17944b9265708fdb2165123f32557493213f6f401ba89a03a08d26c836f6f633",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "review",
+      "errorCode": "PACKAGE_NOT_REVIEWABLE",
+      "guardId": "guard-18-review-local-verified",
+      "habitatNodeId": "HESTIA",
+      "probeDigest": "3c1d3588ae9f9b86e19b1be743fe65601c31506c101cf561c1573d56f66ba8ec",
+      "rejectedCases": [
+        "local-verified:accept",
+        "local-verified:reject"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "90d630df1944a165a63bb0328a06005675a3cc35d11356d3d2575a69f567993f",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "review",
+      "errorCode": "PACKAGE_NOT_REVIEWABLE",
+      "guardId": "guard-19-review-conflict-review",
+      "habitatNodeId": "ARES",
+      "probeDigest": "2fa867fe82ae9852da727104564ce3b5637b948bcb05d777c2ba864efe75d19e",
+      "rejectedCases": [
+        "conflict-review:accept",
+        "conflict-review:reject"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "8bec020d918075d30fd0d13f4cbc0bbdec9bd4a6dc14542d00c0d5ed1e5b44eb",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "publicSummary",
+      "errorCode": "INVALID_SIMULATION_ID",
+      "guardId": "guard-20-summary-invalid-simulation-id",
+      "habitatNodeId": null,
+      "probeDigest": "41ef01962c91702c7a80eebc92effb5f977693bb8744e01ca39c03393b2c6d8d",
+      "rejectedCases": [
+        "INVALID_ID!"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "4feeb3b2d4f0031a7814f6973ace9061b9d55bc4bfe9ba3e02502b93303cfc45",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "publicSummary",
+      "errorCode": "INVALID_GENERATED_AT",
+      "guardId": "guard-21-summary-invalid-generated-at",
+      "habitatNodeId": null,
+      "probeDigest": "544d7bc1dbba561d040bb54cb9cf9cb3585e5cbf46ba2e4188269a69bed6f4b4",
+      "rejectedCases": [
+        "not-iso-utc-ms",
+        "2026-13-45T99:99:99.000Z"
+      ],
+      "rejectedCount": 2,
+      "stateDigest": "4feeb3b2d4f0031a7814f6973ace9061b9d55bc4bfe9ba3e02502b93303cfc45",
+      "stateMutated": false,
+      "threw": true
+    },
+    {
+      "api": "publicSummary",
+      "errorCode": "INVALID_SOURCE_COMMIT",
+      "guardId": "guard-22-summary-invalid-source-commit",
+      "habitatNodeId": null,
+      "probeDigest": "b639f92ae0a7ad51aa3180e1075da143b5b0a61ba633effd1f0ef54796d45b4e",
+      "rejectedCases": [
+        "not-40-hex"
+      ],
+      "rejectedCount": 1,
+      "stateDigest": "4feeb3b2d4f0031a7814f6973ace9061b9d55bc4bfe9ba3e02502b93303cfc45",
+      "stateMutated": false,
+      "threw": true
+    }
+  ],
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "d6e014cf88b71836dddd2cb36911eb4dabb0208e",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "schemaVersion": "mars.fail-closed-guard-rejection-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "allGuardsThrew": true,
+    "apiCount": 7,
+    "conflictReviewRefused": true,
+    "duplicateHighRiskRoleRefused": true,
+    "habitatCount": 3,
+    "statefulGuardCount": 21,
+    "statelessGuardCount": 1,
+    "totalGuards": 22,
+    "totalInvocationsRejected": 37,
+    "zeroSilentStateMutations": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-fail-closed-guards",
+  "zeroSilentStateMutations": true
+}
