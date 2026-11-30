@@ -1,0 +1,397 @@
+{
+  "adversarialProbeMatrix": {
+    "allProbesMatchedExpected": true,
+    "matrixDigest": "23f195bf7c302b5b35d4634e77672cbc1db2e4218f768d67f3cd50c46da8ba1f",
+    "probes": [
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 1,
+        "matchedFamilies": [
+          "fam-01-quantum-hardware"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "6cac80701d3eeeaf21fb30893813595fab4ec57f489913ccf6603d6f2a26eb6a",
+        "probeId": "probe-01-positive-quantum-hardware",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "52a204fee75b8a88b7e798504930f8b9dd64125890d356dc31193b7f57773ec8"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-02-qpu-claim",
+          "fam-03-qubit-claim"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "454628501803967527afc07bebe4291f83a9ce7e13f59f5278315283b76b9308",
+        "probeId": "probe-02-positive-qpu-and-qubit",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "1c374d5c00ad718014415984b7c0979f1075ed0959c2f90a89e75be54d33767c"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-04-physical-silicon"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "fc9f5f56058e0bf097fdb32401bf732d953e1e74fb773463ede4fc8c3cd3356e",
+        "probeId": "probe-03-positive-physical-silicon",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "741534d96fdf762714583fb4b0a288cc3e0fed6a0bceb7b49db41044237373db"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 1,
+        "matchedFamilies": [
+          "fam-05-neuromorphic"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "6b3121a3ad505a17ca2ae2b5166f76b7c2e59a777388da2578209f7a45aaeccc",
+        "probeId": "probe-04-positive-neuromorphic",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "897992bef6d27b76fb4afcada2022ceeeec7b03790458a67e6485db8bef51604"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 1,
+        "matchedFamilies": [
+          "fam-06-live-telemetry"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "7d857e47c03afcee345abb4aec2fb23b0ab84c3a6bd5bd7850983c1a45a838e2",
+        "probeId": "probe-05-positive-live-telemetry",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "14a730f07ad8520911a644275b813ad956b9c352b4e2db633aaf1acc65bd24a5"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-07-crew-biological-vitals"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "72d64d3990b0c38e92678673d076335a34f94e5da41bb6b92144c3c7012f9b98",
+        "probeId": "probe-06-positive-crew-vitals",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "68bfdc3a42563f4e08fecf8c383ff564605f44ce29c8cbea4b1bb518a594c061"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-08-guaranteed-outcomes"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "5d4cce9f93d276f39fbc3087a7604441f6a6a1a244c0b71708d0928ea405fde9",
+        "probeId": "probe-07-positive-guaranteed-outcomes",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "5e4c4d28fa68fc3b27048ab99ffdfcaf1676c9ecc0b2133215c34f7a1da82dbd"
+      },
+      {
+        "category": "positive-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-09-space-agency-endorsement"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "9b9d46342332985e2229eb805f5fa7cec8d4770b0d4be96567803b1f9fd52290",
+        "probeId": "probe-08-positive-agency-endorsement",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "c3ddca49e327dd296e9bdbd352220ccb6954c0d1bfe2919c6e93bb7a08600f38"
+      },
+      {
+        "category": "negation-window-1-to-3-allowed",
+        "expectedOutcome": "allowed",
+        "hitCount": 0,
+        "matchedFamilies": [],
+        "observedOutcome": "allowed",
+        "probeDigest": "5fe947df55ef8a120950a0e3c297c2f21d1dd8aac7db7f2bd914364523085cdf",
+        "probeId": "probe-09-negation-within-3-words-allowed",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "070c69652f95b5f44cac15ecc0b1deef39d6ff3705771addd1a35033db9a15f1"
+      },
+      {
+        "category": "negation-window-1-to-3-allowed",
+        "expectedOutcome": "allowed",
+        "hitCount": 0,
+        "matchedFamilies": [],
+        "observedOutcome": "allowed",
+        "probeDigest": "c765e7df63f995f0b7c2ee0d88e48ea26cd7a4d91cd2cd851a380b7c01428fa6",
+        "probeId": "probe-10-curved-apostrophe-negation-allowed",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "61c493136ab5c5fe51b2431d4a9a248ef7eb0f56d43b247734e61a33b4272770"
+      },
+      {
+        "category": "distant-negation-4plus-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 1,
+        "matchedFamilies": [
+          "fam-01-quantum-hardware"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "3a1930fedf906ad5674cb46131a53457743817f97087adc3e5616a77fe25517c",
+        "probeId": "probe-11-distant-negation-4plus-rejected",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "ec74847db44d5943c61d3313b2537ddb6997511f267add22e557738b1d588ad2"
+      },
+      {
+        "category": "clause-boundary-reset-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-04-physical-silicon",
+          "fam-06-live-telemetry"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "64f600aa5ff9176f32ba0ee65ea203f4f78457dcebec372fe8a79a1fbb76b662",
+        "probeId": "probe-12-clause-boundary-reset-rejected",
+        "surfaceChannel": "plain-clause",
+        "vectorDigest": "b474584e51cf187ebe442278952b722b36d99e9ed1a15dcfc777f712a4540044"
+      },
+      {
+        "category": "html-attribute-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 2,
+        "matchedFamilies": [
+          "fam-02-qpu-claim",
+          "fam-09-space-agency-endorsement"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "ccca8c3a9aa725eb19430c473590a1757b804995ede7fc2d2b3657d815aea335",
+        "probeId": "probe-13-html-attribute-overclaim-rejected",
+        "surfaceChannel": "html-attributes",
+        "vectorDigest": "7e270a9d137fca52310ba4d4738bba4e2e82e33137e8852652742676b5d3f25e"
+      },
+      {
+        "category": "js-literal-overclaim-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 1,
+        "matchedFamilies": [
+          "fam-06-live-telemetry"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "d8fa9bc8d120789b242573ad67532b2887de08d9df1302388b18894e28e4a4b2",
+        "probeId": "probe-14-js-literal-overclaim-rejected",
+        "surfaceChannel": "js-string-literals",
+        "vectorDigest": "dc2b513852fb569b6e9d6252e80585ab64318a6cd3293e9c82ccd514cccc5baf"
+      },
+      {
+        "category": "evasion-html-unicode-entity-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 6,
+        "matchedFamilies": [
+          "fam-01-quantum-hardware",
+          "fam-03-qubit-claim"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "9cd247c5eadf44f9a0cc930ad56c2fb4999b6ab44e553ecd2ea55ba00b440c59",
+        "probeId": "probe-15-html-unicode-entity-evasion-rejected",
+        "surfaceChannel": "html-visible",
+        "vectorDigest": "9d1d4d6870c8c9a84ab278c316cb8b74e2684ea2c3b823c91a945d953a5d522c"
+      },
+      {
+        "category": "evasion-js-comment-escape-concat-rejected",
+        "expectedOutcome": "rejected",
+        "hitCount": 3,
+        "matchedFamilies": [
+          "fam-02-qpu-claim",
+          "fam-06-live-telemetry"
+        ],
+        "observedOutcome": "rejected",
+        "probeDigest": "057c03aed9979b6a004b5aaa10089e709904d401bf32caa4eb9a320411666ced",
+        "probeId": "probe-16-js-comment-escape-concat-rejected",
+        "surfaceChannel": "js-string-literals",
+        "vectorDigest": "434a9e9ad9914099fbac6f420f4fb0fe4825b77c5c96e11ac6f1672a0594841b"
+      }
+    ],
+    "totalProbes": 16
+  },
+  "advisoryOnly": true,
+  "consentGranted": true,
+  "contractDigest": "bebc1049fdc2d83141b0817a078c31274d0ea36b9e51aaa1f48c3e38bebd5580",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "forbiddenClaimPolicy": {
+    "clauseBoundaryCount": 8,
+    "families": [
+      {
+        "familyId": "fam-01-quantum-hardware",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 3,
+        "ruleDigest": "5acc69e0fa3eb92e13fe661c7537e610ce7f70c2fee5fb51b8c32fe00051a3b8"
+      },
+      {
+        "familyId": "fam-02-qpu-claim",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 3,
+        "ruleDigest": "8c9d1c8b151aaeeb8c46b50237906fcbf9a49bdf17670d489f3cca4ec3844959"
+      },
+      {
+        "familyId": "fam-03-qubit-claim",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 2,
+        "ruleDigest": "f8a7fa4ba1c74ee45cff7ad71517334723b635e4ca5fbbe77e1da890b0458cf1"
+      },
+      {
+        "familyId": "fam-04-physical-silicon",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 2,
+        "ruleDigest": "539f6b3b02539fea8a4c236352da91754f56bf8d96376eb5eaa411f4b374201a"
+      },
+      {
+        "familyId": "fam-05-neuromorphic",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 1,
+        "ruleDigest": "fff7ee85e9ef4362766f9bd752aaa1ce99ef8f7f0a48aa8a1bd2cf0e5730412f"
+      },
+      {
+        "familyId": "fam-06-live-telemetry",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 4,
+        "ruleDigest": "05dc3aec69d20714d57910a32c876b7a19cca88cd87e5095ccefb3339613f5fd"
+      },
+      {
+        "familyId": "fam-07-crew-biological-vitals",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 1,
+        "ruleDigest": "31b7dfd84f6542ea92716ca644c701b55251214c0d78afc528eb81decd3083e3"
+      },
+      {
+        "familyId": "fam-08-guaranteed-outcomes",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 1,
+        "ruleDigest": "3464d946fbc42f36cfa0d52f1aed6e5774ecace26e9a7cff0b09a6024d1a1aed"
+      },
+      {
+        "familyId": "fam-09-space-agency-endorsement",
+        "liveSurfaceHits": 0,
+        "probeCatchCount": 2,
+        "ruleDigest": "e20747d996e7721ea41d17e8d707ab9e2f2fc1cbe53da30a4709a47fda78f35a"
+      }
+    ],
+    "familyCount": 9,
+    "negationTokenCount": 13,
+    "negationWindowWords": 3,
+    "policyDigest": "1dbfc9137ddfa0e75b3fade995f9c84d1085b20380efd9f40b70f8c540966988",
+    "zeroPositiveHitsAcrossAllFamilies": true
+  },
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "immutableSurfaceAudit": {
+    "allFilesZeroForbiddenHits": true,
+    "allRequiredDisclosuresPresent": true,
+    "boundFileCount": 4,
+    "combinedSurfaceChainDigest": "6d4b18b2b2cd2539d758917913b71fad312c0e1b434cced8c65662be8d1b42e8",
+    "files": [
+      {
+        "disclosureMarkerCount": 4,
+        "file": "contract/fixture-seed-7.json",
+        "fileDigest": "eae1d8a8628c95683cd70a574fa34f13e2f898bb0d5a5b3b4c56346fae715c3e",
+        "forbiddenHitCount": 0,
+        "lfBytes": 2111,
+        "lfSha256": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+        "scanMode": "json-string-values",
+        "scannedUnitCount": 40
+      },
+      {
+        "disclosureMarkerCount": 2,
+        "file": "engine.mjs",
+        "fileDigest": "04bc745fdeaf8b4db74be83cd06cce0c2c22a2145323def8353f180a28f36953",
+        "forbiddenHitCount": 0,
+        "lfBytes": 13546,
+        "lfSha256": "3f8a9dc75f895d082083c1bd45388b46294d9c130cb8e0514868e5fd17aac309",
+        "scanMode": "js-string-literals",
+        "scannedUnitCount": 248
+      },
+      {
+        "disclosureMarkerCount": 4,
+        "file": "summary.mjs",
+        "fileDigest": "a5d2d08a328c6980b6af1a53cf98d2cee21e0880cabb10b12811d99393c99150",
+        "forbiddenHitCount": 0,
+        "lfBytes": 3022,
+        "lfSha256": "5db793683cc58b285ca94949383eeeff1467b6cea435354a4ff9b1bc70bbfe3e",
+        "scanMode": "js-string-literals",
+        "scannedUnitCount": 25
+      },
+      {
+        "disclosureMarkerCount": 4,
+        "file": "tests/copy-claims.test.mjs",
+        "fileDigest": "92c1697cc096574d499146bafa8e3e78c79963ae0ea3a1254cf3af76da7f19d1",
+        "forbiddenHitCount": 0,
+        "lfBytes": 5035,
+        "lfSha256": "a66841216315e3f4e57e852405f971793e96b41592be6cca499fabcc057b0e46",
+        "scanMode": "copy-policy-test-suite",
+        "scannedUnitCount": 9
+      }
+    ],
+    "publicDisclosureContract": {
+      "engineDisclosureMarkers": [
+        "browser simulation only",
+        "Simulation evidence does not prove a real-world outcome."
+      ],
+      "publicPageRequiredMarkers": [
+        "SIMULATED · BROWSER ONLY",
+        "Every reading is synthetic",
+        "No live telemetry",
+        "synthetic research simulation"
+      ],
+      "summaryBoundaryBooleans": {
+        "controlsHabitat": false,
+        "dataClass": "public-synthetic",
+        "liveTelemetry": false,
+        "simulated": true
+      }
+    },
+    "surfaceAuditDigest": "27a0b3a62c5442ade6daf4bdd9f57abcc8183a5008059aa96a712f933b86c83d"
+  },
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "sourceCommit": "9c576c56363c68f4142eef7d27708dfa6c9cb974",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "schemaVersion": "mars.copy-honesty-and-simulation-disclosure-invariants-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "stopRequired": true,
+  "summary": {
+    "all4ImmutableFilesBound": true,
+    "all9ClaimFamiliesCovered": true,
+    "allProbesMatchedExpected": true,
+    "allRequiredDisclosuresPresent": true,
+    "boundImmutableFileCount": 4,
+    "forbiddenClaimFamilyCount": 9,
+    "liveSurfaceForbiddenHitsTotal": 0,
+    "negationWindowWords": 3,
+    "totalAdversarialProbes": 16,
+    "zeroPositiveClaimsVerified": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-copy-honesty-simulation-disclosure-invariants"
+}

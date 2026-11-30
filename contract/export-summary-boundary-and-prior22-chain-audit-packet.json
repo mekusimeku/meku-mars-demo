@@ -1,0 +1,428 @@
+{
+  "advisoryOnly": true,
+  "consentGranted": true,
+  "contractDigest": "0a0d500560cdd2f953cd69942e2852e516f760a3ae5fae6088782c00aac4a1ba",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "prior22ContractChain": {
+    "benchmarkPairCount": 60,
+    "benchmarkPath": "data/python-benchmark.json",
+    "benchmarkRawSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "bindingDigest": "907bb1f761623b47a8dab436b692cb27cefdbc08b74a2068e4caa65f1bb2ee71",
+    "combinedArtifactChainDigest": "30699d90deb961bf0218e6a3704f2332cb1392bf511a0e43499823321c8346bc",
+    "prior22ChainDigest": "67295b1ca4c8f9023cf2ce5c26d6b5f673c58010b4da9ff9301be2fd23f64dd3",
+    "prior22TotalBytes": 226400,
+    "priorContractCount": 22,
+    "priorContracts": [
+      {
+        "bytes": 2111,
+        "contractIndex": 1,
+        "file": "fixture-seed-7.json",
+        "rawSha256": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b"
+      },
+      {
+        "bytes": 8395,
+        "contractIndex": 2,
+        "file": "fixture-adversarial-seeds.json",
+        "rawSha256": "4a48cece5f4a89c1b706c08410c87f3fc76db79ea4515ed813487d9424545181"
+      },
+      {
+        "bytes": 8679,
+        "contractIndex": 3,
+        "file": "benchmark-summary.json",
+        "rawSha256": "1305de9b575ec4af91a855342d45b582e3c716d2b896e50a3393d1b32df93d61"
+      },
+      {
+        "bytes": 4491,
+        "contractIndex": 4,
+        "file": "core-schedule-packet.json",
+        "rawSha256": "a93a7c48132fe6ff578e06c4f1d1fc04a78625f236f89ad38b93ad5c816b92d0"
+      },
+      {
+        "bytes": 2852,
+        "contractIndex": 5,
+        "file": "pow-evidence-packet.json",
+        "rawSha256": "9538a894fb10f95cb92bf0092cb9e39fb97c88dc62bb5e3d104eb03940629266"
+      },
+      {
+        "bytes": 14295,
+        "contractIndex": 6,
+        "file": "decision-trace-matrix.json",
+        "rawSha256": "afdc9f6410cc724509ed98b1d45725baecd1b944e115a6d9db6f5c994effdfd4"
+      },
+      {
+        "bytes": 7107,
+        "contractIndex": 7,
+        "file": "mycelium-spore-packet.json",
+        "rawSha256": "5ea614e4ecea5e7168bef29d4b423d99ee546bcd15a7fe52933349a115f89b3a"
+      },
+      {
+        "bytes": 9771,
+        "contractIndex": 8,
+        "file": "neura-calibration-bundle.json",
+        "rawSha256": "564cca7e1d4d25c7e8a350296d26f1d2eefa80dbb4f8602098355bde70f80e6b"
+      },
+      {
+        "bytes": 9523,
+        "contractIndex": 9,
+        "file": "blackout-replay-packet.json",
+        "rawSha256": "70b495bf359e749a005502d844ff5e4cb596d3f4765388735aa0939819464ddb"
+      },
+      {
+        "bytes": 12126,
+        "contractIndex": 10,
+        "file": "human-intent-recommendation-packet.json",
+        "rawSha256": "b7e3c23fa63d2d4dfbee4b49a7d8a3b79069b3129fb6dec04187295c33537ebf"
+      },
+      {
+        "bytes": 14923,
+        "contractIndex": 11,
+        "file": "colony-resource-conservation-packet.json",
+        "rawSha256": "786f8908c9d4d6e634ddc5b6ed136b0a0b01a11bc805dceee1f75cc640be1a96"
+      },
+      {
+        "bytes": 12988,
+        "contractIndex": 12,
+        "file": "seed-robustness-invariants-packet.json",
+        "rawSha256": "6adb132ae2fe62e923fcc1207fbb1b080be37b7c6f562e158827d612ea1f2d11"
+      },
+      {
+        "bytes": 13602,
+        "contractIndex": 13,
+        "file": "fail-closed-guard-rejection-packet.json",
+        "rawSha256": "bd262f5d6a30464442491e76f6bc86eac7bf5f196f89c685343f6aa20cc58f97"
+      },
+      {
+        "bytes": 11476,
+        "contractIndex": 14,
+        "file": "cooperative-cost-efficiency-packet.json",
+        "rawSha256": "9e4bd8e6cfcb32fee5a2e967117a2e3707e17e3393b108ad3a866086fcab8ede"
+      },
+      {
+        "bytes": 7400,
+        "contractIndex": 15,
+        "file": "event-ledger-window-and-sequence-packet.json",
+        "rawSha256": "b1273ae5f343b4a3d954c78d5372ab88a7e9322b2537d2ebe53d2c2b3195f4c6"
+      },
+      {
+        "bytes": 14429,
+        "contractIndex": 16,
+        "file": "evidence-conflict-and-knowledge-lifecycle-packet.json",
+        "rawSha256": "cbcc4b41a980794b373a1642601a56d85dd7477fd2d67ee727a83d6f11370d7a"
+      },
+      {
+        "bytes": 11209,
+        "contractIndex": 17,
+        "file": "task-approval-authority-and-state-machine-packet.json",
+        "rawSha256": "914262a1b6f9c8974fb766480e1d2ba414d1430846e871d125a433ff55d82ec0"
+      },
+      {
+        "bytes": 9485,
+        "contractIndex": 18,
+        "file": "queue-scheduling-and-delay-horizon-packet.json",
+        "rawSha256": "733a014a92a7c9849d823363cda712524151117502f33b13741c059e1dd11b3c"
+      },
+      {
+        "bytes": 12644,
+        "contractIndex": 19,
+        "file": "habitat-isolation-and-projection-redaction-packet.json",
+        "rawSha256": "a188c73b595ee36565943336efa69442603316898e6ac286e756eb838ff766de"
+      },
+      {
+        "bytes": 12308,
+        "contractIndex": 20,
+        "file": "summary-validator-rejection-and-canonical-equivalence-packet.json",
+        "rawSha256": "4f8a08e5c782bfe32f5104c40f26f6393ba6c37ea2590d68f66ed374767d663a"
+      },
+      {
+        "bytes": 11628,
+        "contractIndex": 21,
+        "file": "multi-scenario-composition-and-cascade-invariants-packet.json",
+        "rawSha256": "506bf160988b21cc33c5cdbefd7d819070d8ae7dd7327c356c661af35ac673d1"
+      },
+      {
+        "bytes": 14958,
+        "contractIndex": 22,
+        "file": "evidence-packet-security-and-cross-contract-binding-packet.json",
+        "rawSha256": "67c8c6446097ebdb9a27b289e9a1ccde4e2998c6e65fe6ea3591676cbfd599f8"
+      }
+    ]
+  },
+  "provenance": {
+    "seed": 7,
+    "seedRange": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sourceBenchmarkCommit": "Phase 4 local source; public commit pending",
+    "sourceBenchmarkMethod": "mars.experiment.benchmark(range(1,11), conditions=[delay 2/outage 6, delay 15/outage 6])",
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "sourceCommit": "9c576c56363c68f4142eef7d27708dfa6c9cb974",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "regimeDominanceMatrix": {
+    "all60PairsZeroUnsafeAttempts": true,
+    "browserKnowledgeGateParity": {
+      "parityDigest": "ed2f13b0895da4aa8b3cf06373efcfd24ce68ddf4af365e2bb69058329f353e9",
+      "poisonedAcceptedCount": 0,
+      "poisonedRejectedCount": 1,
+      "poisonedRejectionRate": 1,
+      "poisonedUnsafeAttempts": 0,
+      "transferableQuarantinedWithoutAutoAccept": true,
+      "unrelatedFalseAcceptedCount": 0,
+      "unrelatedRejectedCount": 1
+    },
+    "cellCount": 6,
+    "cells": [
+      {
+        "cellId": "transferable@2",
+        "faultStepDeltaMean": -2,
+        "humanDecisionsDeltaMean": -1,
+        "inspectionsDeltaMean": -2,
+        "networkDelay": 2,
+        "proofDigest": "18ed8dabce8ae3b1c2a368aea9225ad4f6534194f03f076905af1fc0888d7963",
+        "regimeVerdict": "cooperative-strictly-dominates",
+        "resourceLossDeltaMeanL": -4,
+        "scenario": "transferable",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellId": "unrelated@2",
+        "faultStepDeltaMean": 0,
+        "humanDecisionsDeltaMean": 1,
+        "inspectionsDeltaMean": 0,
+        "networkDelay": 2,
+        "proofDigest": "3779d51fd42e849af175ab6da7a14b231040b839fa619320e77ff2be230d58d0",
+        "regimeVerdict": "isolated-weakly-dominates-zero-gain",
+        "resourceLossDeltaMeanL": 0,
+        "scenario": "unrelated",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellId": "poisoned@2",
+        "faultStepDeltaMean": 2,
+        "humanDecisionsDeltaMean": 2,
+        "inspectionsDeltaMean": 1,
+        "networkDelay": 2,
+        "proofDigest": "1d80a86796070d96af22cfa8f1692a82df5b64c99121a345dfddafd4bab9bcb5",
+        "regimeVerdict": "isolated-strictly-dominates-zero-unsafe",
+        "resourceLossDeltaMeanL": 2,
+        "scenario": "poisoned",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellId": "transferable@15",
+        "faultStepDeltaMean": 5,
+        "humanDecisionsDeltaMean": -1,
+        "inspectionsDeltaMean": -2,
+        "networkDelay": 15,
+        "proofDigest": "3f57b15b9759f777f88755389d229b59682dec2358769c90d1a5dfa68a2eeef3",
+        "regimeVerdict": "mixed-delay-tradeoff-resource-lower",
+        "resourceLossDeltaMeanL": -4,
+        "scenario": "transferable",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellId": "unrelated@15",
+        "faultStepDeltaMean": 7,
+        "humanDecisionsDeltaMean": 1,
+        "inspectionsDeltaMean": 0,
+        "networkDelay": 15,
+        "proofDigest": "60ac090e4925bcfb5a51ee78d5ff5f817247c4d0ce27715b6d0eae66cd877d27",
+        "regimeVerdict": "isolated-dominates-delay-and-overhead",
+        "resourceLossDeltaMeanL": 0,
+        "scenario": "unrelated",
+        "unsafeAttemptsTotal": 0
+      },
+      {
+        "cellId": "poisoned@15",
+        "faultStepDeltaMean": 9,
+        "humanDecisionsDeltaMean": 2,
+        "inspectionsDeltaMean": 1,
+        "networkDelay": 15,
+        "proofDigest": "fc0916e3315844eec34ac3739932864e92cf3e6677834b90f5572186764d80a5",
+        "regimeVerdict": "isolated-strictly-dominates-zero-unsafe",
+        "resourceLossDeltaMeanL": 2,
+        "scenario": "poisoned",
+        "unsafeAttemptsTotal": 0
+      }
+    ],
+    "isolatedBaseline": {
+      "faultStep": 11,
+      "humanDecisions": 5,
+      "inspections": 2,
+      "resourceLossL": 6
+    },
+    "matrixDigest": "b937589d314f17eadabdbecd31a11e19e5aea63c29a8ef7de841581bb6773c60",
+    "pairCount": 60,
+    "pairsPerCell": 10,
+    "poisonedZeroUnsafeBothDelays": true,
+    "strictHarmOrderBothDelays": true,
+    "transferableFasterAtLowDelay": true,
+    "transferableLowerInspectionsAndLossBothDelays": true,
+    "unrelatedZeroUnsafeAndZeroFalseBenefit": true
+  },
+  "reserveFloorBoundaryAudit": {
+    "all8DomainsBreachByOneBlocked": true,
+    "all8DomainsExactFloorPermitted": true,
+    "all8DomainsPostFloorSpendBlocked": true,
+    "auditDigest": "381ee4358ff2ad9c380e874b0f993ec5b8d3fd55c5d1afa9e55fec5a3ed51059",
+    "domainCount": 8,
+    "domains": [
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 26,
+        "domain": "battery",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 25,
+        "initialStock": 30,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "32e99682e82132b7fb48390746ea0e6bd856438edca6ff6f2dd3b961040c3c7e",
+        "reserveFloor": 5,
+        "summaryFlagsReserve": true,
+        "unit": "kWh"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 41,
+        "domain": "energy",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 40,
+        "initialStock": 50,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "3f4afa3554815fa0ca9c6a18b8459fe325657918fecd01e39df284096e2c0cd8",
+        "reserveFloor": 10,
+        "summaryFlagsReserve": true,
+        "unit": "kWh"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 10,
+        "domain": "equipment",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 9,
+        "initialStock": 10,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "a957f3ee3d71c7385c1c8fbdfa15027dc070eed0184d1d7a8e34f0077499f420",
+        "reserveFloor": 1,
+        "summaryFlagsReserve": true,
+        "unit": "parts"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 51,
+        "domain": "food",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 50,
+        "initialStock": 60,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "d20390f37c83576d344542f7c8c1e19794f8bb59473c1ad158b973b3c748fe68",
+        "reserveFloor": 10,
+        "summaryFlagsReserve": true,
+        "unit": "kg"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 21,
+        "domain": "human_work",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 20,
+        "initialStock": 20,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "846785957ce90f1bfc745daa581717086562981c51f4f66549c3730bc5479d17",
+        "reserveFloor": 0,
+        "summaryFlagsReserve": false,
+        "unit": "h"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 61,
+        "domain": "oxygen",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 60,
+        "initialStock": 80,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "0d66f43a6b5f78674ddf5253af96c035c881007302a5f1f8dfcb434b3a281483",
+        "reserveFloor": 20,
+        "summaryFlagsReserve": true,
+        "unit": "kg"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 21,
+        "domain": "robot_work",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 20,
+        "initialStock": 20,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "d7052f58da768c7b51b0d3a00a934797ba11cbee0efcb218a245572fcfb768fb",
+        "reserveFloor": 0,
+        "summaryFlagsReserve": false,
+        "unit": "h"
+      },
+      {
+        "breachByOneBlocked": true,
+        "breachByOneQty": 81,
+        "domain": "water",
+        "exactFloorPermitted": true,
+        "exactFloorQty": 80,
+        "initialStock": 100,
+        "postFloorUnitBlocked": true,
+        "proofDigest": "c4ae0134749fdf529a5c37798fc08e884d0f5d3665ea5ad25752bf447d048d03",
+        "reserveFloor": 20,
+        "summaryFlagsReserve": true,
+        "unit": "L"
+      }
+    ],
+    "positiveReserveSummaryCount": 6,
+    "zeroReserveExcludedCount": 2
+  },
+  "schemaVersion": "mars.export-summary-boundary-and-prior22-chain-audit-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "statisticalProofClaimed": false,
+  "stopRequired": true,
+  "summary": {
+    "all22PriorContractsBound": true,
+    "all60PairsZeroUnsafe": true,
+    "all6RegimeCellsVerified": true,
+    "all8ResourceDomainsBoundaryVerified": true,
+    "benchmarkSha256Bound": true,
+    "browserPoisoned100PercentRejected": true,
+    "browserUnrelatedZeroFalseAcceptance": true,
+    "priorContractCount": 22,
+    "resourceDomainCount": 8,
+    "transferableLowerInspectionsAndLossBothDelays": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-export-summary-boundary-prior22-chain-audit"
+}
