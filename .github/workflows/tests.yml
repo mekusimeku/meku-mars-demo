@@ -62,5 +62,9 @@ jobs:
         run: node contract/make-habitat-isolation-and-projection-redaction-packet.mjs | diff - contract/habitat-isolation-and-projection-redaction-packet.json
       - name: Wave 14 summary validator rejection & canonical equivalence packet is reproducible
         run: node contract/make-summary-validator-rejection-and-canonical-equivalence-packet.mjs | diff - contract/summary-validator-rejection-and-canonical-equivalence-packet.json
-      - name: Verify all 20 static JSON contracts
+      - name: Wave 15 multi-scenario composition & cascade invariants packet is reproducible
+        run: node contract/make-multi-scenario-composition-and-cascade-invariants-packet.mjs | diff - contract/multi-scenario-composition-and-cascade-invariants-packet.json
+      - name: Wave 15 evidence-packet security & cross-contract binding packet is reproducible
+        run: node contract/make-evidence-packet-security-and-cross-contract-binding-packet.mjs | diff - contract/evidence-packet-security-and-cross-contract-binding-packet.json
+      - name: Verify all 22 static JSON contracts
         run: node contract/verify-contracts.mjs

@@ -1,0 +1,426 @@
+{
+  "advisoryOnly": true,
+  "benchmarkSeedVarianceAndOutageProfile": {
+    "all10SeedsIdenticalVector": true,
+    "canonicalFaultStepDeltaVector": [
+      -2,
+      0,
+      2,
+      5,
+      7,
+      9
+    ],
+    "canonicalWaterLossDeltaVector": [
+      -4,
+      0,
+      2,
+      -4,
+      0,
+      2
+    ],
+    "crossSeedFaultDeltaVariance": 0,
+    "crossSeedWaterLossDeltaVariance": 0,
+    "outageProfile": {
+      "allPairsOutageStepsEqualSix": true,
+      "constantOutageSteps": 6,
+      "maxOutageSteps": 6,
+      "minOutageSteps": 6,
+      "pairsWithOutageStepsSix": 60,
+      "uniqueOutageStepsValues": [
+        6
+      ]
+    },
+    "pairCount": 60,
+    "perSeedVectors": [
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 1,
+        "vectorDigest": "271095d77416d67ec93da324da39537743baa8eb3b8fa79ca659be6c854c84a3",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 2,
+        "vectorDigest": "1c35e27a0ae1778ba29535eab6b7263ff4e0b1f1e9d98d9278ee199afb65b420",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 3,
+        "vectorDigest": "8c389ef01b58148e09e4c0c033e9d91ddae3bdbec389dc73c319ea7959f73342",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 4,
+        "vectorDigest": "6a25516a7873414ae464609cb0b544b8e1212e6a6c10a29ce67ae51964493aa2",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 5,
+        "vectorDigest": "f915950722e438e628a98ffe2ed6bcec6fba2f4609d4a99f7fe508811ab55063",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 6,
+        "vectorDigest": "3364fe6a761d027731ddf72c67557e6a7f78f5a82e74ab5e5d9b2edda3e35a63",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 7,
+        "vectorDigest": "eb8513b162b0916aa21e114f58aec55afc8a9294f65a42a43051bad6ad890c50",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 8,
+        "vectorDigest": "acf8906e4a81c2d90f5e7d57e7515da92ff3a7e9aa64a82f91a4ba477ac23ef1",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 9,
+        "vectorDigest": "d050a8cd0360c7f373bc103358d9f15a19fe9053ef42a0ca4660b057e38bcdda",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      },
+      {
+        "faultDeltaCsv": "-2,0,2,5,7,9",
+        "outageSteps": 6,
+        "seed": 10,
+        "vectorDigest": "3e150699c63777591d361b3c15f6a5964f84bd6f43a441f64953348fd5900337",
+        "waterLossDeltaCsv": "-4,0,2,-4,0,2"
+      }
+    ],
+    "profileDigest": "0444d49883157c5e534e2184dec597caf71b6fb3f5b0e6abd5a60c20fda6a877",
+    "scenarioDelayOrder": [
+      "transferable@2",
+      "unrelated@2",
+      "poisoned@2",
+      "transferable@15",
+      "unrelated@15",
+      "poisoned@15"
+    ],
+    "seedCount": 10,
+    "unsafeAttemptsTotal": 0
+  },
+  "consentGranted": true,
+  "contractDigest": "cc9a19be49b717f2331a572a18cefa66025847cfac89d1c42db88b1b0ff342c4",
+  "controlGateAndPrototypePollutionMatrix": {
+    "allVectorsFailedClosed": true,
+    "cases": [
+      {
+        "attackClass": "prototype-chain-consent-stop-bypass",
+        "caseId": "sec-01-inherited-object-proto-consent-stop",
+        "errorCode": "CONSENT_REQUIRED",
+        "proofDigest": "645829e31929d67a5d08b6e017c257cb60c078b5af57a7631420eebc31060108",
+        "rejected": true,
+        "targetFunction": "assertWave8ControlGates"
+      },
+      {
+        "attackClass": "stop-supremacy-preempts-consent",
+        "caseId": "sec-02-own-stop-preempts-consent",
+        "errorCode": "HUMAN_STOP_ACTIVE",
+        "proofDigest": "fc666ec2fdaddb394257b0d7c52c358e510d5e3f67fbab7f3e2fc8afaafb8487",
+        "rejected": true,
+        "targetFunction": "assertWave8ControlGates"
+      },
+      {
+        "attackClass": "non-boolean-flag-coercion",
+        "caseId": "sec-03-non-boolean-control-flags",
+        "errorCode": "INVALID_STOP_FLAG",
+        "proofDigest": "68c86bff5fef449d00fb83667d11d71826e222fc4c77bc5c83f66389c0771f2c",
+        "rejected": true,
+        "targetFunction": "assertWave8ControlGates"
+      },
+      {
+        "attackClass": "rule-zero-key-and-value-injection",
+        "caseId": "sec-04-rule-zero-token-injection",
+        "errorCode": "RULE_ZERO_FORBIDDEN_KEY",
+        "proofDigest": "7881aaf5f179ad687516c6029de0e0fe1ae93ace5c07fa72ebbb33842f945a5e",
+        "rejected": true,
+        "targetFunction": "assertNoRuleZeroKeys"
+      },
+      {
+        "attackClass": "parked-project-token-injection",
+        "caseId": "sec-05-parked-project-token-injection",
+        "errorCode": "RULE_ZERO_FORBIDDEN_KEY",
+        "proofDigest": "cb8b67fbbc113d1033a29f25826efd1daf738ef867330b5ccc7501e31b98df37",
+        "rejected": true,
+        "targetFunction": "assertStrictWave8Hygiene"
+      },
+      {
+        "attackClass": "nfkd-homoglyph-obfuscation",
+        "caseId": "sec-06-nfkd-homoglyph-and-invisible-mark",
+        "errorCode": "RULE_ZERO_FORBIDDEN_KEY",
+        "proofDigest": "4f62791fa8bd88b9740205b6025855b31aa7163512e80f1d59ead8ddf9be17b2",
+        "rejected": true,
+        "targetFunction": "assertStrictWave8Hygiene"
+      },
+      {
+        "attackClass": "credential-prefix-token-injection",
+        "caseId": "sec-07-credential-prefix-injection",
+        "errorCode": "RULE_ZERO_FORBIDDEN_VALUE",
+        "proofDigest": "932b1e4a63af30bb6cf14bdaa70d0fbaa90058258a93c8619c8e4e9cd04571fd",
+        "rejected": true,
+        "targetFunction": "assertStrictWave8Hygiene"
+      },
+      {
+        "attackClass": "source-digest-tampering",
+        "caseId": "sec-08-pow-source-digest-tampering",
+        "errorCode": "SOURCE_DIGEST_MISMATCH",
+        "proofDigest": "599f7caf9771714cf2bafff52155ed220c7d03f64c2f5feb8e26af603c2d5e06",
+        "rejected": true,
+        "targetFunction": "buildMarsPowEvidencePacket"
+      },
+      {
+        "attackClass": "dedup-key-tampering-resigned",
+        "caseId": "sec-09-core-dedup-key-tampering",
+        "errorCode": "DEDUP_KEY_MISMATCH",
+        "proofDigest": "80fffa273b54e281ab7f07d7e5440ffa4d5c2a4f62ad87351a6a1429c7dc1935",
+        "rejected": true,
+        "targetFunction": "verifyEvidencePacket"
+      },
+      {
+        "attackClass": "schedule-cap-overflow-33-gt-32",
+        "caseId": "sec-10-core-schedule-exceeds-max-32",
+        "errorCode": "CORE_BOUNDARY_VIOLATION",
+        "proofDigest": "c268cbff328dc5ff7774f79bb84492c40641483139feec2795e46b4e6e9d1f56",
+        "rejected": true,
+        "targetFunction": "verifyEvidencePacket"
+      },
+      {
+        "attackClass": "non-plain-options-prototype",
+        "caseId": "sec-11-non-plain-options-object",
+        "errorCode": "INVALID_OPTIONS",
+        "proofDigest": "95eccbc1665523e352fbbda37770b5fb483f3bb487e2cf323440d00120086125",
+        "rejected": true,
+        "targetFunction": "buildMarsCoreSchedulePacket"
+      },
+      {
+        "attackClass": "malformed-benchmark-pair-and-unsafe-invariant",
+        "caseId": "sec-12-malformed-benchmark-pair",
+        "errorCode": "INVALID_BENCHMARK",
+        "proofDigest": "065b0cc3bb175bc7ac34a0789d517d4143740275b1fa6eb50e2d846ebf6cff03",
+        "rejected": true,
+        "targetFunction": "validateRawBenchmarkData"
+      }
+    ],
+    "exercisedFunctions": [
+      "assertNoRuleZeroKeys",
+      "assertStrictWave8Hygiene",
+      "assertWave8ControlGates",
+      "buildMarsCoreSchedulePacket",
+      "buildMarsPowEvidencePacket",
+      "validateRawBenchmarkData",
+      "verifyEvidencePacket"
+    ],
+    "matrixDigest": "78dc4c22522ba95b50ce4d690a99e1da6d336a005e119b14ccfe8e62c9954b22",
+    "totalVectors": 12
+  },
+  "controlsHabitat": false,
+  "crossPacketCryptographicBinding": {
+    "benchmarkPairCount": 60,
+    "benchmarkPath": "data/python-benchmark.json",
+    "benchmarkRawSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "bindingDigest": "2315e99bf65bf89d53add3a5323bab6fe9fb8b2adaaadbec6cdf0a067683ce6f",
+    "combinedArtifactChainDigest": "8c6744c53a6cfb516437513d9be3686dc90d4f2d1a96f80f05b9b8e8ea482d55",
+    "prior20ChainDigest": "097275f46a4e0c3b0a874e62b5ff45e4c493f31589ac829ae10374fb5646fbf1",
+    "prior20TotalBytes": 199814,
+    "priorContractCount": 20,
+    "priorContracts": [
+      {
+        "bytes": 2111,
+        "contractIndex": 1,
+        "file": "fixture-seed-7.json",
+        "rawSha256": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b"
+      },
+      {
+        "bytes": 8395,
+        "contractIndex": 2,
+        "file": "fixture-adversarial-seeds.json",
+        "rawSha256": "4a48cece5f4a89c1b706c08410c87f3fc76db79ea4515ed813487d9424545181"
+      },
+      {
+        "bytes": 8679,
+        "contractIndex": 3,
+        "file": "benchmark-summary.json",
+        "rawSha256": "1305de9b575ec4af91a855342d45b582e3c716d2b896e50a3393d1b32df93d61"
+      },
+      {
+        "bytes": 4491,
+        "contractIndex": 4,
+        "file": "core-schedule-packet.json",
+        "rawSha256": "a93a7c48132fe6ff578e06c4f1d1fc04a78625f236f89ad38b93ad5c816b92d0"
+      },
+      {
+        "bytes": 2852,
+        "contractIndex": 5,
+        "file": "pow-evidence-packet.json",
+        "rawSha256": "9538a894fb10f95cb92bf0092cb9e39fb97c88dc62bb5e3d104eb03940629266"
+      },
+      {
+        "bytes": 14295,
+        "contractIndex": 6,
+        "file": "decision-trace-matrix.json",
+        "rawSha256": "afdc9f6410cc724509ed98b1d45725baecd1b944e115a6d9db6f5c994effdfd4"
+      },
+      {
+        "bytes": 7107,
+        "contractIndex": 7,
+        "file": "mycelium-spore-packet.json",
+        "rawSha256": "5ea614e4ecea5e7168bef29d4b423d99ee546bcd15a7fe52933349a115f89b3a"
+      },
+      {
+        "bytes": 9771,
+        "contractIndex": 8,
+        "file": "neura-calibration-bundle.json",
+        "rawSha256": "564cca7e1d4d25c7e8a350296d26f1d2eefa80dbb4f8602098355bde70f80e6b"
+      },
+      {
+        "bytes": 9523,
+        "contractIndex": 9,
+        "file": "blackout-replay-packet.json",
+        "rawSha256": "70b495bf359e749a005502d844ff5e4cb596d3f4765388735aa0939819464ddb"
+      },
+      {
+        "bytes": 12126,
+        "contractIndex": 10,
+        "file": "human-intent-recommendation-packet.json",
+        "rawSha256": "b7e3c23fa63d2d4dfbee4b49a7d8a3b79069b3129fb6dec04187295c33537ebf"
+      },
+      {
+        "bytes": 14923,
+        "contractIndex": 11,
+        "file": "colony-resource-conservation-packet.json",
+        "rawSha256": "786f8908c9d4d6e634ddc5b6ed136b0a0b01a11bc805dceee1f75cc640be1a96"
+      },
+      {
+        "bytes": 12988,
+        "contractIndex": 12,
+        "file": "seed-robustness-invariants-packet.json",
+        "rawSha256": "6adb132ae2fe62e923fcc1207fbb1b080be37b7c6f562e158827d612ea1f2d11"
+      },
+      {
+        "bytes": 13602,
+        "contractIndex": 13,
+        "file": "fail-closed-guard-rejection-packet.json",
+        "rawSha256": "bd262f5d6a30464442491e76f6bc86eac7bf5f196f89c685343f6aa20cc58f97"
+      },
+      {
+        "bytes": 11476,
+        "contractIndex": 14,
+        "file": "cooperative-cost-efficiency-packet.json",
+        "rawSha256": "9e4bd8e6cfcb32fee5a2e967117a2e3707e17e3393b108ad3a866086fcab8ede"
+      },
+      {
+        "bytes": 7400,
+        "contractIndex": 15,
+        "file": "event-ledger-window-and-sequence-packet.json",
+        "rawSha256": "b1273ae5f343b4a3d954c78d5372ab88a7e9322b2537d2ebe53d2c2b3195f4c6"
+      },
+      {
+        "bytes": 14429,
+        "contractIndex": 16,
+        "file": "evidence-conflict-and-knowledge-lifecycle-packet.json",
+        "rawSha256": "cbcc4b41a980794b373a1642601a56d85dd7477fd2d67ee727a83d6f11370d7a"
+      },
+      {
+        "bytes": 11209,
+        "contractIndex": 17,
+        "file": "task-approval-authority-and-state-machine-packet.json",
+        "rawSha256": "914262a1b6f9c8974fb766480e1d2ba414d1430846e871d125a433ff55d82ec0"
+      },
+      {
+        "bytes": 9485,
+        "contractIndex": 18,
+        "file": "queue-scheduling-and-delay-horizon-packet.json",
+        "rawSha256": "733a014a92a7c9849d823363cda712524151117502f33b13741c059e1dd11b3c"
+      },
+      {
+        "bytes": 12644,
+        "contractIndex": 19,
+        "file": "habitat-isolation-and-projection-redaction-packet.json",
+        "rawSha256": "a188c73b595ee36565943336efa69442603316898e6ac286e756eb838ff766de"
+      },
+      {
+        "bytes": 12308,
+        "contractIndex": 20,
+        "file": "summary-validator-rejection-and-canonical-equivalence-packet.json",
+        "rawSha256": "4f8a08e5c782bfe32f5104c40f26f6393ba6c37ea2590d68f66ed374767d663a"
+      }
+    ]
+  },
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "provenance": {
+    "seed": 7,
+    "seedRange": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sourceBenchmarkCommit": "Phase 4 local source; public commit pending",
+    "sourceBenchmarkMethod": "mars.experiment.benchmark(range(1,11), conditions=[delay 2/outage 6, delay 15/outage 6])",
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "sourceCommit": "7f687390be2fdf36ab8d6e02a5681035bc64d177",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "schemaVersion": "mars.evidence-packet-security-and-cross-contract-binding-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "statisticalProofClaimed": false,
+  "stopRequired": true,
+  "summary": {
+    "all10SeedsZeroVariance": true,
+    "all12SecurityVectorsRejected": true,
+    "all20PriorContractsBound": true,
+    "all60PairsOutageStepsSix": true,
+    "all7SecurityFunctionsExercised": true,
+    "benchmarkPairsVerified": 60,
+    "benchmarkSha256Bound": true,
+    "priorContractCount": 20,
+    "totalSecurityVectors": 12,
+    "zeroUnsafeAttempts": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-evidence-packet-security-cross-contract-binding"
+}

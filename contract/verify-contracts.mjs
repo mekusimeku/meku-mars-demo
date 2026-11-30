@@ -1,9 +1,10 @@
-// Read-only verifier CLI for all 20 static JSON contracts under contract/.
+// Read-only verifier CLI for all 22 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { canonical, sha256Hex } from '../summary.mjs';
 import { contractProblem } from './validate.mjs';
 import { makeFixture } from './make-fixture.mjs';
 import { makeAdversarialFixture } from './make-adversarial-fixture.mjs';
@@ -25,6 +26,8 @@ import { makeTaskApprovalAuthorityAndStateMachinePacket } from './make-task-appr
 import { makeQueueSchedulingAndDelayHorizonPacket } from './make-queue-scheduling-and-delay-horizon-packet.mjs';
 import { makeHabitatIsolationAndProjectionRedactionPacket } from './make-habitat-isolation-and-projection-redaction-packet.mjs';
 import { makeSummaryValidatorRejectionAndCanonicalEquivalencePacket } from './make-summary-validator-rejection-and-canonical-equivalence-packet.mjs';
+import { makeMultiScenarioCompositionAndCascadeInvariantsPacket } from './make-multi-scenario-composition-and-cascade-invariants-packet.mjs';
+import { makeEvidencePacketSecurityAndCrossContractBindingPacket } from './make-evidence-packet-security-and-cross-contract-binding-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -60,6 +63,10 @@ import {
   verifyMarsHabitatIsolationAndProjectionRedactionPacket,
   verifyMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket,
 } from './wave14-contracts.mjs';
+import {
+  verifyMarsMultiScenarioCompositionAndCascadeInvariantsPacket,
+  verifyMarsEvidencePacketSecurityAndCrossContractBindingPacket,
+} from './wave15-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -134,6 +141,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
     bytes: 9485,
     sha256: '733a014a92a7c9849d823363cda712524151117502f33b13741c059e1dd11b3c',
   },
+  'habitat-isolation-and-projection-redaction-packet.json': {
+    bytes: 12644,
+    sha256: 'a188c73b595ee36565943336efa69442603316898e6ac286e756eb838ff766de',
+  },
+  'summary-validator-rejection-and-canonical-equivalence-packet.json': {
+    bytes: 12308,
+    sha256: '4f8a08e5c782bfe32f5104c40f26f6393ba6c37ea2590d68f66ed374767d663a',
+  },
 });
 
 function sha256Buffer(buf) {
@@ -150,6 +165,14 @@ export async function verifyAllContracts() {
 
   const schemaContractBuf = readFileSync(new URL('./meku.mars.sim-summary.v0.json', import.meta.url));
   const schemaContractSha256 = sha256Buffer(schemaContractBuf);
+
+  const prior20Entries = Object.entries(IMMUTABLE_PRIOR_CONTRACTS).map(([file, pin], idx) => ({
+    bytes: pin.bytes,
+    contractIndex: idx + 1,
+    file,
+    rawSha256: pin.sha256,
+  }));
+  const prior20ChainDigest = await sha256Hex(canonical(prior20Entries));
 
   const specs = [
     {
@@ -304,6 +327,24 @@ export async function verifyAllContracts() {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
           expectedSchemaContractSha256: schemaContractSha256,
+        }),
+    },
+    {
+      file: 'multi-scenario-composition-and-cascade-invariants-packet.json',
+      generate: makeMultiScenarioCompositionAndCascadeInvariantsPacket,
+      verify: async doc =>
+        verifyMarsMultiScenarioCompositionAndCascadeInvariantsPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'evidence-packet-security-and-cross-contract-binding-packet.json',
+      generate: makeEvidencePacketSecurityAndCrossContractBindingPacket,
+      verify: async doc =>
+        verifyMarsEvidencePacketSecurityAndCrossContractBindingPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+          expectedPrior20ChainDigest: prior20ChainDigest,
         }),
     },
   ];
