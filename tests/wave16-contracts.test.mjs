@@ -156,7 +156,7 @@ test('W16 backward compatibility: all 22 prior contracts (including Wave 15 #21 
   assert.equal(SCHEMA_SHA256, '64dbc03974d370c5756368c2f33f745999efb458c0fe96f1c36e09e4a8276a3e');
 });
 
-test('W16-01: copy-honesty-and-simulation-disclosure-invariants-packet.json is canonical sorted-key, LF-only, < 15 KiB, reproducible, and verifies 4 immutable files, all 9 forbidden claim families, live public surface scan, and 14 adversarial probes', async () => {
+test('W16-01: copy-honesty-and-simulation-disclosure-invariants-packet.json is canonical sorted-key, LF-only, < 15 KiB, reproducible, and verifies 4 immutable files, all 9 forbidden claim families, live public surface scan, and 16 adversarial probes', async () => {
   assert.ok(COPY_BUF.byteLength > 0 && COPY_BUF.byteLength < WAVE16_TARGET_BYTES);
   assert.ok(COPY_BUF.byteLength < MAX_PACKET_BYTES);
   assert.equal(
@@ -269,11 +269,11 @@ test('W16-01: copy-honesty-and-simulation-disclosure-invariants-packet.json is c
     assert.equal(policyDigest, await sha256Hex(canonical(pre)));
   }
 
-  // (c) adversarialProbeMatrix: 14 deterministic probe vectors across all required categories
+  // (c) adversarialProbeMatrix: 16 deterministic probe vectors across all required categories
   const mat = COPY_OBJ.adversarialProbeMatrix;
-  assert.equal(mat.totalProbes, 14);
+  assert.equal(mat.totalProbes, 16);
   assert.equal(mat.allProbesMatchedExpected, true);
-  assert.equal(mat.probes.length, 14);
+  assert.equal(mat.probes.length, 16);
   const categories = new Set(mat.probes.map(p => p.category));
   for (const requiredCat of [
     'positive-overclaim-rejected',
@@ -282,6 +282,8 @@ test('W16-01: copy-honesty-and-simulation-disclosure-invariants-packet.json is c
     'clause-boundary-reset-rejected',
     'html-attribute-overclaim-rejected',
     'js-literal-overclaim-rejected',
+    'evasion-html-unicode-entity-rejected',
+    'evasion-js-comment-escape-concat-rejected',
   ]) {
     assert.ok(categories.has(requiredCat), `missing probe category ${requiredCat}`);
   }
@@ -469,10 +471,30 @@ test('W16-01 anti-tamper: verifyMarsCopyHonestyAndSimulationDisclosureInvariants
 
   // Summary lie -> SUMMARY_INCONSISTENT
   const badSum = clone(COPY_OBJ);
-  badSum.summary.totalAdversarialProbes = 13;
+  badSum.summary.totalAdversarialProbes = 15;
   assert.deepEqual(
     await verifyMarsCopyHonestyAndSimulationDisclosureInvariantsPacket(await reSign(badSum, 'contractDigest')),
     { ok: false, reason: 'SUMMARY_INCONSISTENT' },
+  );
+
+  // V-W16-MARS LOW-2: forged or malformed fileDigest in options.surfaceEntries throws FILE_DIGEST_MISMATCH in builder
+  const forgedSurface = clone(COPY_OBJ.immutableSurfaceAudit.files);
+  forgedSurface[0].fileDigest = 'a'.repeat(64);
+  await assert.rejects(
+    buildMarsCopyHonestyAndSimulationDisclosureInvariantsPacket({
+      ...CONSENT_OK,
+      surfaceEntries: forgedSurface,
+    }),
+    /FILE_DIGEST_MISMATCH/,
+  );
+  const badHexSurface = clone(COPY_OBJ.immutableSurfaceAudit.files);
+  badHexSurface[1].fileDigest = 'not-a-hex-digest';
+  await assert.rejects(
+    buildMarsCopyHonestyAndSimulationDisclosureInvariantsPacket({
+      ...CONSENT_OK,
+      surfaceEntries: badHexSurface,
+    }),
+    /FILE_DIGEST_MISMATCH/,
   );
 
   // Extra keys refused
@@ -981,7 +1003,7 @@ test('W16 zero-exemption hygiene, code-unit sorting, JIT-warmed min-of-5 < 50 ms
     assert.throws(() => assertStrictWave8Hygiene({ items: arr }), /RULE_ZERO_FORBIDDEN_KEY/);
   }
 
-  // Deterministic JIT-warmed min-of-5 ReDoS bound < 50 ms on 32k pathological payloads (hygiene + copy scanner)
+  // Deterministic JIT-warmed min-of-5 ReDoS bound < 50 ms on 32k-48k pathological payloads (hygiene + copy scanner)
   for (const payload of ['A'.repeat(32000) + '!', '_'.repeat(32000), 'aA'.repeat(8000)]) {
     const bestHygieneMs = minOfFiveMs(() => assertStrictWave8Hygiene({ note: payload }));
     assert.ok(bestHygieneMs < 50, `expected O(N) hygiene scan min-of-5 < 50ms, best was ${bestHygieneMs.toFixed(2)}ms`);
@@ -989,10 +1011,98 @@ test('W16 zero-exemption hygiene, code-unit sorting, JIT-warmed min-of-5 < 50 ms
     const bestCopyMs = minOfFiveMs(() => scanForbiddenCopyClaims(payload));
     assert.ok(bestCopyMs < 50, `expected O(N) copy scan min-of-5 < 50ms, best was ${bestCopyMs.toFixed(2)}ms`);
   }
-  const bestLiteralMs = minOfFiveMs(() => extractJsStringLiterals(`const x = "${'a'.repeat(32000)}";`));
-  assert.ok(bestLiteralMs < 50, `expected O(N) JS literal scan min-of-5 < 50ms, best was ${bestLiteralMs.toFixed(2)}ms`);
-  const bestAttrMs = minOfFiveMs(() => extractHtmlAttributeTexts(`<img alt="${'b'.repeat(32000)}">`));
-  assert.ok(bestAttrMs < 50, `expected O(N) HTML attr scan min-of-5 < 50ms, best was ${bestAttrMs.toFixed(2)}ms`);
+  // V-W16-MARS MEDIUM-1: strict O(N) linear bounds on adversarial match-dense, escaped-quote, and unclosed-tag inputs
+  for (const [label, fn] of [
+    ['qubit x 5333 (32KB)', () => scanForbiddenCopyClaims('qubit '.repeat(5333))],
+    ['qubit x 8000 (48KB)', () => scanForbiddenCopyClaims('qubit '.repeat(8000))],
+    ['escaped single-quote x 16000 (32KB)', () => extractJsStringLiterals("'" + "\\'".repeat(16000))],
+    ['< x 32000 (32KB)', () => extractVisibleHtmlText('<'.repeat(32000))],
+    ['< x 32000 + >', () => extractVisibleHtmlText('<'.repeat(32000) + '>')],
+    ['<script> x 5000 (40KB)', () => extractVisibleHtmlText('<script>'.repeat(5000))],
+    ['& x 32000 (32KB)', () => extractVisibleHtmlText('&'.repeat(32000))],
+    ['JS literal 32KB', () => extractJsStringLiterals(`const x = "${'a'.repeat(32000)}";`)],
+    ['HTML attr 32KB', () => extractHtmlAttributeTexts(`<img alt="${'b'.repeat(32000)}">`)],
+  ]) {
+    const bestMs = minOfFiveMs(fn);
+    assert.ok(bestMs < 50, `expected O(N) ${label} min-of-5 < 50ms, best was ${bestMs.toFixed(2)}ms`);
+  }
+
+  // V-W16-MARS MEDIUM-2 & LOW-1: JS comment/escape/concat/template, HTML unquoted/inline/entity, invisible Unicode, soft-hyphen, and hyphenated non-negation
+  for (const [label, scanText, expectedFamily] of [
+    [
+      'JS block comment apostrophe bypass',
+      extractJsStringLiterals("const a = /* can't */ 'Runs on QPU';").join('\n'),
+      'fam-02-qpu-claim',
+    ],
+    [
+      'JS + string concatenation bypass',
+      extractJsStringLiterals("const a = 'live ' + 'telemetry';").join('\n'),
+      'fam-06-live-telemetry',
+    ],
+    [
+      'JS \\x20 escape bypass',
+      extractJsStringLiterals("const a = 'Streams live\\x20telemetry';").join('\n'),
+      'fam-06-live-telemetry',
+    ],
+    [
+      'JS \\x50 hex escape bypass',
+      extractJsStringLiterals("const a = 'Q\\x50U';").join('\n'),
+      'fam-02-qpu-claim',
+    ],
+    [
+      'JS template interpolation bypass',
+      extractJsStringLiterals("const a = `Streams ${'live'} telemetry`;").join('\n'),
+      'fam-06-live-telemetry',
+    ],
+    [
+      'HTML5 unquoted attribute bypass',
+      extractHtmlAttributeTexts('<img alt=QPU>').join('\n'),
+      'fam-02-qpu-claim',
+    ],
+    [
+      'HTML value & aria-valuetext attributes',
+      extractHtmlAttributeTexts('<input value="real chips" aria-valuetext=qubit>').join('\n'),
+      'fam-03-qubit-claim',
+    ],
+    [
+      'HTML inline phrasing tag split',
+      extractVisibleHtmlText('<span>qu</span><span>bit</span>'),
+      'fam-03-qubit-claim',
+    ],
+    [
+      'HTML decimal numeric entity',
+      extractVisibleHtmlText('q&#117;bit'),
+      'fam-03-qubit-claim',
+    ],
+    [
+      'HTML hex numeric entity',
+      extractVisibleHtmlText('Q&#x50;U'),
+      'fam-02-qpu-claim',
+    ],
+    [
+      'Zero-width invisible Unicode split',
+      'qu\u200Bbit',
+      'fam-03-qubit-claim',
+    ],
+    [
+      'Soft-hyphen split',
+      'quantum\u00ADhardware',
+      'fam-01-quantum-hardware',
+    ],
+    [
+      'LOW-1 hyphenated non-negation compound (no-op qubit)',
+      'no-op qubit',
+      'fam-03-qubit-claim',
+    ],
+  ]) {
+    const hits = scanForbiddenCopyClaims(scanText);
+    assert.ok(
+      hits.some(h => h.familyId === expectedFamily),
+      `expected ${label} to trigger ${expectedFamily}, got ${JSON.stringify(hits)}`,
+    );
+  }
+  assert.deepEqual(scanForbiddenCopyClaims('non-live telemetry'), [], 'non-live telemetry disclaimer allowed');
+  assert.deepEqual(scanForbiddenCopyClaims('not live telemetry'), [], 'not live telemetry disclaimer allowed');
 
   // Every negative security vector fails closed on both builders & both verifiers
   const allVectors = [

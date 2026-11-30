@@ -166,7 +166,7 @@ export const IMMUTABLE_COPY_SURFACE_PINS = Object.freeze([
     lfBytes: 13546,
     lfSha256: '3f8a9dc75f895d082083c1bd45388b46294d9c130cb8e0514868e5fd17aac309',
     scanMode: 'js-string-literals',
-    scannedUnitCount: 249,
+    scannedUnitCount: 248,
   }),
   Object.freeze({
     disclosureMarkerCount: 4,
@@ -241,10 +241,17 @@ const ALLOWED_SCAN_MODES = new Set([
   'json-string-values',
 ]);
 const ALLOWED_PROBE_OUTCOMES = new Set(['allowed', 'rejected']);
-const ALLOWED_PROBE_CHANNELS = new Set(['html-attributes', 'js-string-literals', 'plain-clause']);
+const ALLOWED_PROBE_CHANNELS = new Set([
+  'html-attributes',
+  'html-visible',
+  'js-string-literals',
+  'plain-clause',
+]);
 const ALLOWED_PROBE_CATEGORIES = new Set([
   'clause-boundary-reset-rejected',
   'distant-negation-4plus-rejected',
+  'evasion-html-unicode-entity-rejected',
+  'evasion-js-comment-escape-concat-rejected',
   'html-attribute-overclaim-rejected',
   'js-literal-overclaim-rejected',
   'negation-window-1-to-3-allowed',
@@ -371,9 +378,9 @@ const PROBE_ENTRY_KEYS = [
 ];
 
 const COPY_SUMMARY_KEYS = [
-  'all14ProbesMatchedExpected',
   'all4ImmutableFilesBound',
   'all9ClaimFamiliesCovered',
+  'allProbesMatchedExpected',
   'allRequiredDisclosuresPresent',
   'boundImmutableFileCount',
   'forbiddenClaimFamilyCount',
@@ -651,7 +658,7 @@ function getHabitatRecordsFromSummary(summaryDoc) {
 }
 
 // ============================================================================
-// Copy-Honesty & Simulation Disclosure Scanner (O(N), browser + Node safe)
+// Copy-Honesty & Simulation Disclosure Scanner (strictly O(N), browser + Node)
 // ============================================================================
 
 const NEGATION_WORD_SET = new Set(NEGATION_WORDS);
@@ -667,40 +674,631 @@ const COMPILED_CLAIM_FAMILIES = Object.freeze(
 );
 
 const RE_CLAUSE_SPLIT = /[.!?\n:;—–]/;
-const RE_HTML_ATTR =
-  /\b(?:content|alt|aria-label|aria-description|title|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-const RE_JS_LITERAL = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
+const RE_INVISIBLE_CF_OR_SHY = /[\p{Cf}\u00AD]/u;
+const RE_INVISIBLE_CF_OR_SHY_G = /[\p{Cf}\u00AD]+/gu;
+const RE_NON_ASCII_ANY = /[^\x20-\x7E]/;
+
+const NAMED_HTML_ENTITIES = Object.freeze({
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lsquo: "'",
+  lt: '<',
+  nbsp: ' ',
+  quot: '"',
+  rsquo: "'",
+  shy: '\u00AD',
+});
+
+const INLINE_PHRASING_TAGS = new Set([
+  'a',
+  'abbr',
+  'b',
+  'bdi',
+  'bdo',
+  'cite',
+  'code',
+  'data',
+  'del',
+  'dfn',
+  'em',
+  'i',
+  'ins',
+  'kbd',
+  'mark',
+  'q',
+  's',
+  'samp',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'time',
+  'u',
+  'var',
+  'wbr',
+]);
+
+const TARGET_HTML_ATTRS = new Set([
+  'alt',
+  'aria-description',
+  'aria-label',
+  'aria-valuetext',
+  'content',
+  'placeholder',
+  'title',
+  'value',
+]);
+
+const REGEX_PREFIX_KEYWORDS = new Set([
+  'await',
+  'case',
+  'delete',
+  'do',
+  'else',
+  'in',
+  'instanceof',
+  'new',
+  'of',
+  'return',
+  'throw',
+  'typeof',
+  'void',
+  'yield',
+]);
+
+function isAsciiWs(ch) {
+  return ch === 32 || ch === 9 || ch === 10 || ch === 13 || ch === 12;
+}
+
+function isAsciiLetter(ch) {
+  return (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122);
+}
+
+function isAsciiDigit(ch) {
+  return ch >= 48 && ch <= 57;
+}
+
+function isHexDigit(ch) {
+  return (
+    (ch >= 48 && ch <= 57) ||
+    (ch >= 65 && ch <= 70) ||
+    (ch >= 97 && ch <= 102)
+  );
+}
+
+function isIdentStart(ch) {
+  return isAsciiLetter(ch) || ch === 95 || ch === 36;
+}
+
+function isIdentPart(ch) {
+  return isIdentStart(ch) || isAsciiDigit(ch);
+}
+
+function decodeNumericCodePoint(code) {
+  if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) return ' ';
+  if (code >= 0xd800 && code <= 0xdfff) return ' ';
+  if (code === 39 || code === 8216 || code === 8217) return "'";
+  if (code === 0x00ad) return '\u00AD';
+  if (code < 0x20 || code === 0x7f) return ' ';
+  return String.fromCodePoint(code);
+}
 
 function decodeHtmlEntities(str) {
-  return String(str)
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;|&apos;|&rsquo;/g, "'")
-    .replace(/&[a-z#0-9]+;/gi, ' ');
+  const input = String(str);
+  const len = input.length;
+  let amp = input.indexOf('&', 0);
+  if (amp === -1) return input;
+  const parts = [];
+  let pos = 0;
+  while (amp !== -1) {
+    if (amp > pos) parts.push(input.slice(pos, amp));
+    const maxSemi = Math.min(len, amp + 33);
+    let semi = -1;
+    for (let k = amp + 1; k < maxSemi; k += 1) {
+      if (input.charCodeAt(k) === 59) {
+        semi = k;
+        break;
+      }
+    }
+    if (semi === -1) {
+      parts.push('&');
+      pos = amp + 1;
+      amp = input.indexOf('&', pos);
+      continue;
+    }
+    const body = input.slice(amp + 1, semi);
+    let decoded = null;
+    if (body.length >= 2 && body.charCodeAt(0) === 35) {
+      const c1 = body.charCodeAt(1);
+      if (c1 === 120 || c1 === 88) {
+        const hex = body.slice(2);
+        if (hex.length >= 1 && hex.length <= 8 && /^[0-9a-fA-F]+$/.test(hex)) {
+          decoded = decodeNumericCodePoint(parseInt(hex, 16));
+        }
+      } else {
+        const dec = body.slice(1);
+        if (dec.length >= 1 && dec.length <= 8 && /^[0-9]+$/.test(dec)) {
+          decoded = decodeNumericCodePoint(parseInt(dec, 10));
+        }
+      }
+    } else if (/^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(body)) {
+      const lower = body.toLowerCase();
+      decoded = hasOwn(NAMED_HTML_ENTITIES, lower) ? NAMED_HTML_ENTITIES[lower] : ' ';
+    }
+    if (decoded !== null) {
+      parts.push(decoded);
+      pos = semi + 1;
+    } else {
+      parts.push('&');
+      pos = amp + 1;
+    }
+    amp = input.indexOf('&', pos);
+  }
+  if (pos < len) parts.push(input.slice(pos));
+  return parts.join('');
+}
+
+function scanHtmlLinear(html, collectAttrs) {
+  const n = html.length;
+  const lastGt = html.lastIndexOf('>');
+  if (lastGt === -1) {
+    return { text: collectAttrs ? '' : html, attrs: [] };
+  }
+  const lower = html.toLowerCase();
+  const textParts = collectAttrs ? null : [];
+  const attrs = collectAttrs ? [] : null;
+  let i = 0;
+
+  while (i < n) {
+    if (i > lastGt) {
+      if (textParts) textParts.push(html.slice(i));
+      break;
+    }
+    const ch = html.charCodeAt(i);
+    if (ch !== 60) {
+      const nextLt = html.indexOf('<', i);
+      if (nextLt === -1) {
+        if (textParts) textParts.push(html.slice(i));
+        break;
+      }
+      if (textParts) textParts.push(html.slice(i, nextLt));
+      i = nextLt;
+      continue;
+    }
+
+    // HTML comment <!-- ... -->
+    if (html.startsWith('<!--', i)) {
+      const closeComment = html.indexOf('-->', i + 4);
+      if (closeComment === -1) break;
+      if (textParts) textParts.push(' ');
+      i = closeComment + 3;
+      continue;
+    }
+
+    if (i + 1 >= n) {
+      if (textParts) textParts.push('<');
+      break;
+    }
+    const nextCh = html.charCodeAt(i + 1);
+    const isClosing = nextCh === 47;
+    const isDecl = nextCh === 33 || nextCh === 63;
+
+    if (!isClosing && !isDecl && !isAsciiLetter(nextCh)) {
+      if (textParts) textParts.push('<');
+      i += 1;
+      continue;
+    }
+
+    if (isDecl) {
+      const gt = html.indexOf('>', i + 2);
+      if (gt === -1) break;
+      if (textParts) textParts.push(' ');
+      i = gt + 1;
+      continue;
+    }
+
+    let j = isClosing ? i + 2 : i + 1;
+    if (j >= n || !isAsciiLetter(html.charCodeAt(j))) {
+      if (textParts) textParts.push('<');
+      i += 1;
+      continue;
+    }
+
+    const nameStart = j;
+    while (j < n) {
+      const c = html.charCodeAt(j);
+      if (isAsciiLetter(c) || isAsciiDigit(c) || c === 45 || c === 58) {
+        j += 1;
+      } else {
+        break;
+      }
+    }
+    const tagName = lower.slice(nameStart, j);
+
+    // Advance linearly through tag attributes until '>' (or EOF)
+    let closedTag = false;
+    while (j < n) {
+      while (j < n && isAsciiWs(html.charCodeAt(j))) j += 1;
+      if (j >= n) break;
+      const tc = html.charCodeAt(j);
+      if (tc === 62) {
+        j += 1;
+        closedTag = true;
+        break;
+      }
+      if (tc === 47) {
+        j += 1;
+        continue;
+      }
+      const attrStart = j;
+      while (j < n) {
+        const ac = html.charCodeAt(j);
+        if (isAsciiWs(ac) || ac === 61 || ac === 62 || ac === 47) break;
+        j += 1;
+      }
+      const attrName = lower.slice(attrStart, j);
+      while (j < n && isAsciiWs(html.charCodeAt(j))) j += 1;
+      if (j < n && html.charCodeAt(j) === 61) {
+        j += 1;
+        while (j < n && isAsciiWs(html.charCodeAt(j))) j += 1;
+        if (j >= n) break;
+        const qc = html.charCodeAt(j);
+        let val = '';
+        if (qc === 34 || qc === 39) {
+          const valStart = j + 1;
+          const endQuote = html.indexOf(qc === 34 ? '"' : "'", valStart);
+          if (endQuote === -1) {
+            val = html.slice(valStart);
+            j = n;
+          } else {
+            val = html.slice(valStart, endQuote);
+            j = endQuote + 1;
+          }
+        } else {
+          const valStart = j;
+          while (j < n) {
+            const vc = html.charCodeAt(j);
+            if (isAsciiWs(vc) || vc === 62) break;
+            if (vc === 47 && j + 1 < n && html.charCodeAt(j + 1) === 62) break;
+            j += 1;
+          }
+          val = html.slice(valStart, j);
+        }
+        if (attrs && !isClosing && TARGET_HTML_ATTRS.has(attrName)) {
+          attrs.push(decodeHtmlEntities(val));
+        }
+      } else if (j === attrStart) {
+        j += 1;
+      }
+    }
+
+    i = j;
+    if (!closedTag) break;
+
+    if (!isClosing && (tagName === 'script' || tagName === 'style')) {
+      const closeNeedle = tagName === 'script' ? '</script' : '</style';
+      const closeStart = lower.indexOf(closeNeedle, i);
+      if (closeStart === -1) break;
+      const closeGt = html.indexOf('>', closeStart + closeNeedle.length);
+      if (closeGt === -1) break;
+      i = closeGt + 1;
+      if (textParts) textParts.push(' ');
+      continue;
+    }
+
+    if (textParts && !INLINE_PHRASING_TAGS.has(tagName)) {
+      textParts.push(' ');
+    }
+  }
+
+  return { text: textParts ? textParts.join('') : '', attrs: attrs ?? [] };
 }
 
 export function extractVisibleHtmlText(html) {
   if (typeof html !== 'string') {
     throw Error('INVALID_COPY_INPUT: HTML text must be a string.');
   }
-  return decodeHtmlEntities(
-    html
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  ).replace(/\s+/g, ' ');
+  const { text } = scanHtmlLinear(html, false);
+  return decodeHtmlEntities(text).replace(/\s+/g, ' ');
 }
 
 export function extractHtmlAttributeTexts(html) {
   if (typeof html !== 'string') {
     throw Error('INVALID_COPY_INPUT: HTML text must be a string.');
   }
-  const out = [];
-  RE_HTML_ATTR.lastIndex = 0;
-  let m;
-  while ((m = RE_HTML_ATTR.exec(html)) !== null) {
-    out.push(decodeHtmlEntities(m[1] ?? m[2] ?? ''));
+  return scanHtmlLinear(html, true).attrs;
+}
+
+function decodeJsEscapeAt(src, escPos, n) {
+  if (escPos >= n) return { ch: '', nextPos: n };
+  const c = src.charCodeAt(escPos);
+  switch (c) {
+    case 110:
+      return { ch: '\n', nextPos: escPos + 1 };
+    case 114:
+      return { ch: '\r', nextPos: escPos + 1 };
+    case 116:
+      return { ch: '\t', nextPos: escPos + 1 };
+    case 98:
+      return { ch: '\b', nextPos: escPos + 1 };
+    case 102:
+      return { ch: '\f', nextPos: escPos + 1 };
+    case 118:
+      return { ch: '\v', nextPos: escPos + 1 };
+    case 48:
+      return { ch: '\0', nextPos: escPos + 1 };
+    case 39:
+      return { ch: "'", nextPos: escPos + 1 };
+    case 34:
+      return { ch: '"', nextPos: escPos + 1 };
+    case 96:
+      return { ch: '`', nextPos: escPos + 1 };
+    case 92:
+      return { ch: '\\', nextPos: escPos + 1 };
+    case 10:
+      return { ch: '', nextPos: escPos + 1 };
+    case 13:
+      return { ch: '', nextPos: escPos + 1 < n && src.charCodeAt(escPos + 1) === 10 ? escPos + 2 : escPos + 1 };
+    case 120: {
+      if (escPos + 2 < n && isHexDigit(src.charCodeAt(escPos + 1)) && isHexDigit(src.charCodeAt(escPos + 2))) {
+        return { ch: String.fromCharCode(parseInt(src.slice(escPos + 1, escPos + 3), 16)), nextPos: escPos + 3 };
+      }
+      return { ch: 'x', nextPos: escPos + 1 };
+    }
+    case 117: {
+      if (escPos + 1 < n && src.charCodeAt(escPos + 1) === 123) {
+        const limit = Math.min(n, escPos + 10);
+        let close = -1;
+        for (let k = escPos + 2; k < limit; k += 1) {
+          if (src.charCodeAt(k) === 125) {
+            close = k;
+            break;
+          }
+          if (!isHexDigit(src.charCodeAt(k))) break;
+        }
+        if (close > escPos + 2) {
+          const code = parseInt(src.slice(escPos + 2, close), 16);
+          if (code >= 0 && code <= 0x10ffff) {
+            return { ch: String.fromCodePoint(code), nextPos: close + 1 };
+          }
+        }
+        return { ch: 'u', nextPos: escPos + 1 };
+      }
+      if (
+        escPos + 4 < n &&
+        isHexDigit(src.charCodeAt(escPos + 1)) &&
+        isHexDigit(src.charCodeAt(escPos + 2)) &&
+        isHexDigit(src.charCodeAt(escPos + 3)) &&
+        isHexDigit(src.charCodeAt(escPos + 4))
+      ) {
+        return { ch: String.fromCharCode(parseInt(src.slice(escPos + 1, escPos + 5), 16)), nextPos: escPos + 5 };
+      }
+      return { ch: 'u', nextPos: escPos + 1 };
+    }
+    default:
+      return { ch: src[escPos], nextPos: escPos + 1 };
   }
-  return out;
+}
+
+function readJsQuotedLiteral(src, quotePos, n) {
+  const quoteCh = src.charCodeAt(quotePos);
+  const parts = [];
+  let i = quotePos + 1;
+  let segStart = i;
+  while (i < n) {
+    const c = src.charCodeAt(i);
+    if (c === quoteCh) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      return { value: parts.join(''), nextPos: i + 1 };
+    }
+    if (c === 10 || c === 13) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      return { value: parts.join(''), nextPos: i + 1 };
+    }
+    if (c === 92) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      const dec = decodeJsEscapeAt(src, i + 1, n);
+      parts.push(dec.ch);
+      i = dec.nextPos;
+      segStart = i;
+      continue;
+    }
+    i += 1;
+  }
+  if (i > segStart) parts.push(src.slice(segStart, i));
+  return { value: parts.join(''), nextPos: n };
+}
+
+function readJsTemplateLiteral(src, tickPos, n, depth) {
+  const parts = [];
+  let i = tickPos + 1;
+  let segStart = i;
+  while (i < n) {
+    const c = src.charCodeAt(i);
+    if (c === 96) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      return { value: parts.join(''), nextPos: i + 1 };
+    }
+    if (c === 92) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      const dec = decodeJsEscapeAt(src, i + 1, n);
+      parts.push(dec.ch);
+      i = dec.nextPos;
+      segStart = i;
+      continue;
+    }
+    if (c === 36 && i + 1 < n && src.charCodeAt(i + 1) === 123) {
+      if (i > segStart) parts.push(src.slice(segStart, i));
+      if (depth < 32) {
+        const innerOut = [];
+        i = lexJsRange(src, i + 2, n, true, innerOut, depth + 1);
+        if (innerOut.length > 0) {
+          parts.push(innerOut.join(' '));
+        } else {
+          parts.push(' ');
+        }
+      } else {
+        i += 2;
+      }
+      segStart = i;
+      continue;
+    }
+    i += 1;
+  }
+  if (i > segStart) parts.push(src.slice(segStart, i));
+  return { value: parts.join(''), nextPos: n };
+}
+
+function skipJsRegexLiteral(src, slashPos, n) {
+  let i = slashPos + 1;
+  let inClass = false;
+  while (i < n) {
+    const c = src.charCodeAt(i);
+    if (c === 10 || c === 13) return i;
+    if (c === 92) {
+      i += 2;
+      continue;
+    }
+    if (c === 91) {
+      inClass = true;
+      i += 1;
+      continue;
+    }
+    if (c === 93) {
+      inClass = false;
+      i += 1;
+      continue;
+    }
+    if (c === 47 && !inClass) {
+      i += 1;
+      while (i < n && isAsciiLetter(src.charCodeAt(i))) i += 1;
+      return i;
+    }
+    i += 1;
+  }
+  return n;
+}
+
+function lexJsRange(src, startPos, n, stopAtCloseBrace, out, depth) {
+  let i = startPos;
+  let braceDepth = 0;
+  let canStartRegex = true;
+  let pendingStringIdx = -1;
+  let sawPlusAfterString = false;
+
+  while (i < n) {
+    const c = src.charCodeAt(i);
+    if (isAsciiWs(c)) {
+      i += 1;
+      continue;
+    }
+
+    // Comments (keep pendingStringIdx / sawPlusAfterString across comments)
+    if (c === 47 && i + 1 < n) {
+      const c1 = src.charCodeAt(i + 1);
+      if (c1 === 47) {
+        const nl = src.indexOf('\n', i + 2);
+        i = nl === -1 ? n : nl + 1;
+        continue;
+      }
+      if (c1 === 42) {
+        const endComment = src.indexOf('*/', i + 2);
+        i = endComment === -1 ? n : endComment + 2;
+        continue;
+      }
+      if (canStartRegex) {
+        pendingStringIdx = -1;
+        sawPlusAfterString = false;
+        i = skipJsRegexLiteral(src, i, n);
+        canStartRegex = false;
+        continue;
+      }
+    }
+
+    // String & template literals
+    if (c === 39 || c === 34 || c === 96) {
+      const parsed =
+        c === 96 ? readJsTemplateLiteral(src, i, n, depth) : readJsQuotedLiteral(src, i, n);
+      if (pendingStringIdx !== -1 && sawPlusAfterString) {
+        out[pendingStringIdx] += parsed.value;
+        sawPlusAfterString = false;
+      } else {
+        pendingStringIdx = out.length;
+        out.push(parsed.value);
+        sawPlusAfterString = false;
+      }
+      i = parsed.nextPos;
+      canStartRegex = false;
+      continue;
+    }
+
+    // '+' string concatenation operator (exclude '++' and '+=')
+    if (c === 43) {
+      const nextC = i + 1 < n ? src.charCodeAt(i + 1) : 0;
+      if (nextC !== 43 && nextC !== 61 && pendingStringIdx !== -1 && !sawPlusAfterString) {
+        sawPlusAfterString = true;
+      } else {
+        pendingStringIdx = -1;
+        sawPlusAfterString = false;
+      }
+      i += nextC === 43 || nextC === 61 ? 2 : 1;
+      canStartRegex = true;
+      continue;
+    }
+
+    pendingStringIdx = -1;
+    sawPlusAfterString = false;
+
+    // Template interpolation brace tracking
+    if (c === 123) {
+      braceDepth += 1;
+      i += 1;
+      canStartRegex = true;
+      continue;
+    }
+    if (c === 125) {
+      if (stopAtCloseBrace && braceDepth === 0) {
+        return i + 1;
+      }
+      if (braceDepth > 0) braceDepth -= 1;
+      i += 1;
+      canStartRegex = false;
+      continue;
+    }
+
+    // Identifiers / keywords
+    if (isIdentStart(c)) {
+      const idStart = i;
+      i += 1;
+      while (i < n && isIdentPart(src.charCodeAt(i))) i += 1;
+      const word = src.slice(idStart, i);
+      canStartRegex = REGEX_PREFIX_KEYWORDS.has(word);
+      continue;
+    }
+
+    // Numbers
+    if (isAsciiDigit(c)) {
+      i += 1;
+      while (i < n) {
+        const nc = src.charCodeAt(i);
+        if (isAsciiDigit(nc) || isAsciiLetter(nc) || nc === 46 || nc === 95) {
+          i += 1;
+        } else {
+          break;
+        }
+      }
+      canStartRegex = false;
+      continue;
+    }
+
+    // Closing delimiters cannot precede regex; other punctuation can
+    canStartRegex = !(c === 41 || c === 93);
+    i += 1;
+  }
+
+  return n;
 }
 
 export function extractJsStringLiterals(src) {
@@ -708,11 +1306,7 @@ export function extractJsStringLiterals(src) {
     throw Error('INVALID_COPY_INPUT: JS source text must be a string.');
   }
   const out = [];
-  RE_JS_LITERAL.lastIndex = 0;
-  let m;
-  while ((m = RE_JS_LITERAL.exec(src)) !== null) {
-    out.push(m[1] ?? m[2] ?? m[3] ?? '');
-  }
+  lexJsRange(src, 0, src.length, false, out, 0);
   return out;
 }
 
@@ -735,31 +1329,71 @@ function collectJsonStrings(value, out, depth = 0) {
   }
 }
 
-export function scanForbiddenCopyClaims(text) {
-  if (typeof text !== 'string') {
-    throw Error('INVALID_COPY_INPUT: Scan input must be a string.');
+function isNegatedWithinWindow(baseClause, matchIndex) {
+  // Directly attached hyphen prefix (e.g. "non-live telemetry" or "not-live telemetry")
+  if (matchIndex > 0 && baseClause.charCodeAt(matchIndex - 1) === 45) {
+    let end = matchIndex - 1;
+    let start = end;
+    while (start > 0 && baseClause.charCodeAt(start - 1) > 32 && baseClause.charCodeAt(start - 1) !== 45) {
+      start -= 1;
+    }
+    const attached = baseClause
+      .slice(start, end)
+      .replace(/^[^\w']+|[^\w']+$/g, '')
+      .toLowerCase();
+    if (attached === 'non' || NEGATION_WORD_SET.has(attached)) {
+      return true;
+    }
   }
-  const hits = [];
-  const clauses = text.split(RE_CLAUSE_SPLIT);
-  for (let clauseIdx = 0; clauseIdx < clauses.length; clauseIdx += 1) {
-    const clause = clauses[clauseIdx]
-      .replace(/[‘’]/g, "'")
-      .replace(/[-‐‑_/]+/g, ' ')
-      .replace(/\s+/g, ' ');
-    for (const fam of COMPILED_CLAIM_FAMILIES) {
-      fam.reGlobal.lastIndex = 0;
-      let match;
-      while ((match = fam.reGlobal.exec(clause)) !== null) {
-        const prefixWords = clause
-          .slice(0, match.index)
-          .trim()
-          .split(' ')
-          .filter(Boolean)
-          .slice(-NEGATION_WINDOW_WORDS);
-        const negated = prefixWords.some(w =>
-          NEGATION_WORD_SET.has(w.replace(/[^\w']/g, '').toLowerCase()),
-        );
-        if (!negated) {
+
+  // O(1) backward scan collecting at most NEGATION_WINDOW_WORDS (3) space-delimited tokens.
+  // Hyphens inside words (e.g. "no-op") stay attached so "no-op qubit" is NOT false-negated.
+  let pos = matchIndex - 1;
+  let collected = 0;
+  while (pos >= 0 && collected < NEGATION_WINDOW_WORDS) {
+    while (pos >= 0 && baseClause.charCodeAt(pos) <= 32) pos -= 1;
+    if (pos < 0) break;
+    const tokEnd = pos + 1;
+    while (pos >= 0 && baseClause.charCodeAt(pos) > 32) pos -= 1;
+    const tokStart = pos + 1;
+    const rawTok = baseClause.slice(tokStart, tokEnd);
+    const cleaned = rawTok.replace(/^[^\w'-]+|[^\w'-]+$/g, '').toLowerCase();
+    if (cleaned.length > 0) {
+      collected += 1;
+      if (NEGATION_WORD_SET.has(cleaned)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function normalizeClauseForScan(rawClause, replaceInvisibleWithSpace) {
+  let text = rawClause;
+  if (RE_NON_ASCII_ANY.test(text)) {
+    text = text.normalize('NFKD');
+    text = text.replace(RE_INVISIBLE_CF_OR_SHY_G, replaceInvisibleWithSpace ? ' ' : '');
+  }
+  // Normalize curly apostrophes, Unicode dashes -> ASCII '-', slashes/underscores -> ' ', collapse spaces.
+  // Keep '-' intact in baseClause; replace '-' -> ' ' 1-to-1 in matchClause so character offsets match 1:1.
+  const baseClause = text
+    .replace(/[‘’]/g, "'")
+    .replace(/[‐‑]/g, '-')
+    .replace(/[_/]+/g, ' ')
+    .replace(/\s+/g, ' ');
+  const matchClause = baseClause.replace(/-/g, ' ');
+  return { baseClause, matchClause };
+}
+
+function scanSingleClausePass(clauseIdx, baseClause, matchClause, hits, seenHitKeys) {
+  for (const fam of COMPILED_CLAIM_FAMILIES) {
+    fam.reGlobal.lastIndex = 0;
+    let match;
+    while ((match = fam.reGlobal.exec(matchClause)) !== null) {
+      if (!isNegatedWithinWindow(baseClause, match.index)) {
+        const hitKey = `${clauseIdx}|${fam.familyId}|${match.index}|${match[0].toLowerCase()}`;
+        if (!seenHitKeys || !seenHitKeys.has(hitKey)) {
+          if (seenHitKeys) seenHitKeys.add(hitKey);
           hits.push({
             clauseIndex: clauseIdx,
             familyId: fam.familyId,
@@ -767,6 +1401,25 @@ export function scanForbiddenCopyClaims(text) {
           });
         }
       }
+    }
+  }
+}
+
+export function scanForbiddenCopyClaims(text) {
+  if (typeof text !== 'string') {
+    throw Error('INVALID_COPY_INPUT: Scan input must be a string.');
+  }
+  const hits = [];
+  const clauses = text.split(RE_CLAUSE_SPLIT);
+  for (let clauseIdx = 0; clauseIdx < clauses.length; clauseIdx += 1) {
+    const rawClause = clauses[clauseIdx];
+    const hasInvisibleOrShy = RE_NON_ASCII_ANY.test(rawClause) && RE_INVISIBLE_CF_OR_SHY.test(rawClause);
+    const seenHitKeys = hasInvisibleOrShy ? new Set() : null;
+    const passA = normalizeClauseForScan(rawClause, false);
+    scanSingleClausePass(clauseIdx, passA.baseClause, passA.matchClause, hits, seenHitKeys);
+    if (hasInvisibleOrShy) {
+      const passB = normalizeClauseForScan(rawClause, true);
+      scanSingleClausePass(clauseIdx, passB.baseClause, passB.matchClause, hits, seenHitKeys);
     }
   }
   return hits;
@@ -879,7 +1532,7 @@ const ADVERSARIAL_PROBE_SPECS = Object.freeze([
     surfaceChannel: 'html-attributes',
     expectedOutcome: 'rejected',
     expectedFamilies: Object.freeze(['fam-02-qpu-claim', 'fam-09-space-agency-endorsement']),
-    text: '<meta name="description" content="Synthetic demo"><img alt="Powered by a QPU" aria-label="SpaceX certified">',
+    text: '<meta name="description" content="Synthetic demo"><img alt=QPU aria-label="SpaceX certified">',
   }),
   Object.freeze({
     probeId: 'probe-14-js-literal-overclaim-rejected',
@@ -888,6 +1541,22 @@ const ADVERSARIAL_PROBE_SPECS = Object.freeze([
     expectedOutcome: 'rejected',
     expectedFamilies: Object.freeze(['fam-06-live-telemetry']),
     text: 'const msg = "Streams live telemetry"; const note = `Zero live telemetry`;',
+  }),
+  Object.freeze({
+    probeId: 'probe-15-html-unicode-entity-evasion-rejected',
+    category: 'evasion-html-unicode-entity-rejected',
+    surfaceChannel: 'html-visible',
+    expectedOutcome: 'rejected',
+    expectedFamilies: Object.freeze(['fam-01-quantum-hardware', 'fam-03-qubit-claim']),
+    text: '<p><span>qu</span><span>bit</span> q&#117;bit qu\u200Bbit quantum\u00ADhardware no-op qubit</p>',
+  }),
+  Object.freeze({
+    probeId: 'probe-16-js-comment-escape-concat-rejected',
+    category: 'evasion-js-comment-escape-concat-rejected',
+    surfaceChannel: 'js-string-literals',
+    expectedOutcome: 'rejected',
+    expectedFamilies: Object.freeze(['fam-02-qpu-claim', 'fam-06-live-telemetry']),
+    text: "const a = /* can't */ 'Q\\x50U'; const b = 'live ' + 'telemetry'; const c = `Streams ${'live'} telemetry`;",
   }),
 ]);
 
@@ -1045,6 +1714,8 @@ async function runCopyHonestyProbeSuite() {
     let scanText = spec.text;
     if (spec.surfaceChannel === 'html-attributes') {
       scanText = extractHtmlAttributeTexts(spec.text).join('\n');
+    } else if (spec.surfaceChannel === 'html-visible') {
+      scanText = extractVisibleHtmlText(spec.text);
     } else if (spec.surfaceChannel === 'js-string-literals') {
       scanText = extractJsStringLiterals(spec.text).join('\n');
     }
@@ -1121,10 +1792,11 @@ async function runCopyHonestyProbeSuite() {
   return { forbiddenClaimPolicy, adversarialProbeMatrix };
 }
 
-function validateAndNormalizeSurfaceEntries(entries) {
+async function validateAndNormalizeSurfaceEntries(entries) {
   if (!Array.isArray(entries) || entries.length !== IMMUTABLE_COPY_SURFACE_PINS.length) {
     throw Error('IMMUTABLE_SURFACE_BINDING_MISMATCH: Expected exactly 4 immutable surface files.');
   }
+  const normalized = [];
   for (let i = 0; i < IMMUTABLE_COPY_SURFACE_PINS.length; i += 1) {
     const row = entries[i];
     const pin = IMMUTABLE_COPY_SURFACE_PINS[i];
@@ -1141,8 +1813,17 @@ function validateAndNormalizeSurfaceEntries(entries) {
     ) {
       throw Error(`IMMUTABLE_SURFACE_BINDING_MISMATCH: Surface entry '${pin.file}' drifted from frozen pin.`);
     }
+    if (typeof row.fileDigest !== 'string' || !RE_HEX64.test(row.fileDigest)) {
+      throw Error(`FILE_DIGEST_MISMATCH: Surface entry '${pin.file}' has invalid fileDigest format.`);
+    }
+    const { fileDigest, ...pre } = row;
+    const expectedFileDigest = await sha256Hex(canonical(pre));
+    if (fileDigest !== expectedFileDigest) {
+      throw Error(`FILE_DIGEST_MISMATCH: Surface entry '${pin.file}' fileDigest does not match canonical preimage.`);
+    }
+    normalized.push(sortKeysDeep(row));
   }
-  return entries.map(sortKeysDeep);
+  return normalized;
 }
 
 /**
@@ -1177,7 +1858,7 @@ export async function buildMarsCopyHonestyAndSimulationDisclosureInvariantsPacke
 
   let surfaceFiles = null;
   if (hasOwn(opts, 'surfaceEntries')) {
-    surfaceFiles = validateAndNormalizeSurfaceEntries(opts.surfaceEntries);
+    surfaceFiles = await validateAndNormalizeSurfaceEntries(opts.surfaceEntries);
   } else {
     const nodeSurface = await loadNodeImmutableSurfaceAuditIfAvailable();
     if (nodeSurface?.error) {
@@ -1217,12 +1898,13 @@ export async function buildMarsCopyHonestyAndSimulationDisclosureInvariantsPacke
     forbiddenClaimPolicy.families.reduce((acc, f) => acc + f.liveSurfaceHits, 0);
 
   const summary = sortKeysDeep({
-    all14ProbesMatchedExpected:
-      adversarialProbeMatrix.allProbesMatchedExpected && adversarialProbeMatrix.totalProbes === 14,
     all4ImmutableFilesBound: immutableSurfaceAudit.boundFileCount === 4,
     all9ClaimFamiliesCovered:
       forbiddenClaimPolicy.familyCount === 9 &&
       forbiddenClaimPolicy.families.every(f => f.probeCatchCount >= 1),
+    allProbesMatchedExpected:
+      adversarialProbeMatrix.allProbesMatchedExpected &&
+      adversarialProbeMatrix.totalProbes === ADVERSARIAL_PROBE_SPECS.length,
     allRequiredDisclosuresPresent: immutableSurfaceAudit.allRequiredDisclosuresPresent,
     boundImmutableFileCount: immutableSurfaceAudit.boundFileCount,
     forbiddenClaimFamilyCount: forbiddenClaimPolicy.familyCount,
@@ -1537,15 +2219,15 @@ export async function verifyMarsCopyHonestyAndSimulationDisclosureInvariantsPack
   const sum = packet.summary;
   if (
     !keysEqual(sum, COPY_SUMMARY_KEYS) ||
-    sum.all14ProbesMatchedExpected !== true ||
     sum.all4ImmutableFilesBound !== true ||
     sum.all9ClaimFamiliesCovered !== true ||
+    sum.allProbesMatchedExpected !== true ||
     sum.allRequiredDisclosuresPresent !== true ||
     sum.boundImmutableFileCount !== 4 ||
     sum.forbiddenClaimFamilyCount !== 9 ||
     sum.liveSurfaceForbiddenHitsTotal !== 0 ||
     sum.negationWindowWords !== NEGATION_WINDOW_WORDS ||
-    sum.totalAdversarialProbes !== 14 ||
+    sum.totalAdversarialProbes !== ADVERSARIAL_PROBE_SPECS.length ||
     sum.zeroPositiveClaimsVerified !== true
   ) {
     return { ok: false, reason: 'SUMMARY_INCONSISTENT' };
