@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 22 static JSON contracts under contract/.
+// Read-only verifier CLI for all 24 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -28,6 +28,8 @@ import { makeHabitatIsolationAndProjectionRedactionPacket } from './make-habitat
 import { makeSummaryValidatorRejectionAndCanonicalEquivalencePacket } from './make-summary-validator-rejection-and-canonical-equivalence-packet.mjs';
 import { makeMultiScenarioCompositionAndCascadeInvariantsPacket } from './make-multi-scenario-composition-and-cascade-invariants-packet.mjs';
 import { makeEvidencePacketSecurityAndCrossContractBindingPacket } from './make-evidence-packet-security-and-cross-contract-binding-packet.mjs';
+import { makeCopyHonestyAndSimulationDisclosureInvariantsPacket } from './make-copy-honesty-and-simulation-disclosure-invariants-packet.mjs';
+import { makeExportSummaryBoundaryAndPrior22ChainAuditPacket } from './make-export-summary-boundary-and-prior22-chain-audit-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -67,6 +69,10 @@ import {
   verifyMarsMultiScenarioCompositionAndCascadeInvariantsPacket,
   verifyMarsEvidencePacketSecurityAndCrossContractBindingPacket,
 } from './wave15-contracts.mjs';
+import {
+  verifyMarsCopyHonestyAndSimulationDisclosureInvariantsPacket,
+  verifyMarsExportSummaryBoundaryAndPrior22ChainAuditPacket,
+} from './wave16-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -149,6 +155,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
     bytes: 12308,
     sha256: '4f8a08e5c782bfe32f5104c40f26f6393ba6c37ea2590d68f66ed374767d663a',
   },
+  'multi-scenario-composition-and-cascade-invariants-packet.json': {
+    bytes: 11628,
+    sha256: '506bf160988b21cc33c5cdbefd7d819070d8ae7dd7327c356c661af35ac673d1',
+  },
+  'evidence-packet-security-and-cross-contract-binding-packet.json': {
+    bytes: 14958,
+    sha256: '67c8c6446097ebdb9a27b289e9a1ccde4e2998c6e65fe6ea3591676cbfd599f8',
+  },
 });
 
 function sha256Buffer(buf) {
@@ -166,13 +180,14 @@ export async function verifyAllContracts() {
   const schemaContractBuf = readFileSync(new URL('./meku.mars.sim-summary.v0.json', import.meta.url));
   const schemaContractSha256 = sha256Buffer(schemaContractBuf);
 
-  const prior20Entries = Object.entries(IMMUTABLE_PRIOR_CONTRACTS).map(([file, pin], idx) => ({
+  const allPriorEntries = Object.entries(IMMUTABLE_PRIOR_CONTRACTS).map(([file, pin], idx) => ({
     bytes: pin.bytes,
     contractIndex: idx + 1,
     file,
     rawSha256: pin.sha256,
   }));
-  const prior20ChainDigest = await sha256Hex(canonical(prior20Entries));
+  const prior20ChainDigest = await sha256Hex(canonical(allPriorEntries.slice(0, 20)));
+  const prior22ChainDigest = await sha256Hex(canonical(allPriorEntries.slice(0, 22)));
 
   const specs = [
     {
@@ -345,6 +360,24 @@ export async function verifyAllContracts() {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
           expectedPrior20ChainDigest: prior20ChainDigest,
+        }),
+    },
+    {
+      file: 'copy-honesty-and-simulation-disclosure-invariants-packet.json',
+      generate: makeCopyHonestyAndSimulationDisclosureInvariantsPacket,
+      verify: async doc =>
+        verifyMarsCopyHonestyAndSimulationDisclosureInvariantsPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'export-summary-boundary-and-prior22-chain-audit-packet.json',
+      generate: makeExportSummaryBoundaryAndPrior22ChainAuditPacket,
+      verify: async doc =>
+        verifyMarsExportSummaryBoundaryAndPrior22ChainAuditPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+          expectedPrior22ChainDigest: prior22ChainDigest,
         }),
     },
   ];

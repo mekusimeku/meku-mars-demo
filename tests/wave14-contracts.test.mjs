@@ -1048,7 +1048,7 @@ test('W14 unified verifier CLI (20+ contracts), CI workflow, UI wiring, and serv
     html,
     /<option\s+value="summary-validator-equivalence">mars\.summary-validator-rejection-and-canonical-equivalence-packet\.v1/,
   );
-  assert.match(html, /(?:20|22) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:20|22|24) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -1089,6 +1089,6 @@ test('W14 unified verifier CLI (20+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-summary-validator-rejection-and-canonical-equivalence-packet\.mjs \| diff - contract\/summary-validator-rejection-and-canonical-equivalence-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:20|22) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:20|22|24) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });

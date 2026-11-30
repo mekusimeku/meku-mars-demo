@@ -66,5 +66,9 @@ jobs:
         run: node contract/make-multi-scenario-composition-and-cascade-invariants-packet.mjs | diff - contract/multi-scenario-composition-and-cascade-invariants-packet.json
       - name: Wave 15 evidence-packet security & cross-contract binding packet is reproducible
         run: node contract/make-evidence-packet-security-and-cross-contract-binding-packet.mjs | diff - contract/evidence-packet-security-and-cross-contract-binding-packet.json
-      - name: Verify all 22 static JSON contracts
+      - name: Wave 16 copy-honesty & simulation disclosure invariants packet is reproducible
+        run: node contract/make-copy-honesty-and-simulation-disclosure-invariants-packet.mjs | diff - contract/copy-honesty-and-simulation-disclosure-invariants-packet.json
+      - name: Wave 16 export-summary boundary & prior-22 chain audit packet is reproducible
+        run: node contract/make-export-summary-boundary-and-prior22-chain-audit-packet.mjs | diff - contract/export-summary-boundary-and-prior22-chain-audit-packet.json
+      - name: Verify all 24 static JSON contracts
         run: node contract/verify-contracts.mjs

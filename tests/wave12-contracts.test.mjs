@@ -933,7 +933,7 @@ test('W12 unified verifier CLI (16+ contracts), CI workflow, UI wiring, and serv
     html,
     /<option\s+value="evidence-conflict-lifecycle">mars\.evidence-conflict-and-knowledge-lifecycle-packet\.v1/,
   );
-  assert.match(html, /(?:16|18|20|22) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:16|18|20|22|24) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 overflow protection intact on #export-format select & contract badges/links
@@ -970,6 +970,6 @@ test('W12 unified verifier CLI (16+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-evidence-conflict-and-knowledge-lifecycle-packet\.mjs \| diff - contract\/evidence-conflict-and-knowledge-lifecycle-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:16|18|20|22) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:16|18|20|22|24) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });
