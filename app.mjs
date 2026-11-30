@@ -7,10 +7,11 @@ import { buildMarsColonyResourceConservationPacket, buildMarsSeedRobustnessInvar
 import { buildMarsFailClosedGuardRejectionPacket, buildMarsCooperativeCostEfficiencyPacket } from './contract/wave11-contracts.mjs';
 import { buildMarsEventLedgerWindowAndSequencePacket, buildMarsEvidenceConflictAndKnowledgeLifecyclePacket } from './contract/wave12-contracts.mjs';
 import { buildMarsTaskApprovalAuthorityAndStateMachinePacket, buildMarsQueueSchedulingAndDelayHorizonPacket } from './contract/wave13-contracts.mjs';
+import { buildMarsHabitatIsolationAndProjectionRedactionPacket, buildMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket } from './contract/wave14-contracts.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
-let state=createState(1),selected='ARES',timer=null,lastSummaryJson='',summarySeq=0,benchmarkRawText='';
+let state=createState(1),selected='ARES',timer=null,lastSummaryJson='',summarySeq=0,benchmarkRawText='',schemaContractRawText='';
 const scenarioList=[['water','Greenhouse water shortage'],['conflict','Conflicting sensors'],['storm','Dust storm power loss'],['robot','Robot inspection request'],['refusal','Human refusal'],['blackout','Communication blackout'],['reconnect','Reconnect the network'],['share','Share tested repair'],['false-knowledge','False knowledge package'],['allocation','Competing water requests'],['duplicate','Replay a message']];
 const status=(text,error=false)=>{$('status').textContent=text;$('status').style.color=error?'#a33d26':'#566367';};
 function stop(){state.running=false;clearInterval(timer);timer=null;}
@@ -39,7 +40,7 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle'&&format!=='task-approval-authority'&&format!=='queue-scheduling-delay')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle'&&format!=='task-approval-authority'&&format!=='queue-scheduling-delay'&&format!=='habitat-isolation-redaction'&&format!=='summary-validator-equivalence')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     let exported,summaryLine;
     if(format==='adversarial'){
@@ -165,6 +166,32 @@ async function exportSummary(){
       exported=await buildMarsQueueSchedulingAndDelayHorizonPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
       if(seq!==summarySeq)return;
       summaryLine=`Exported ${exported.schemaVersion} · ${exported.granularityEquivalenceProofs.length} granularity proofs · ${exported.benchmarkDelayHorizonLaw.pairCount} paired runs · advisoryOnly: true · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='habitat-isolation-redaction'){
+      exported=await buildMarsHabitatIsolationAndProjectionRedactionPacket({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.crossHabitatIsolationMatrix.length} isolation proofs · ${exported.publicSummaryRedactionAudit.presentInInternalStateCount} internal fields stripped · advisoryOnly: true · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='summary-validator-equivalence'){
+      let raw=benchmarkRawText;
+      if(!raw){
+        const res=await fetch('./data/python-benchmark.json');
+        if(seq!==summarySeq)return;
+        if(!res.ok)throw Error(`Benchmark file HTTP ${res.status}`);
+        raw=await res.text();
+        if(seq!==summarySeq)return;
+        benchmarkRawText=raw;
+      }
+      let schemaRaw=schemaContractRawText;
+      if(!schemaRaw){
+        const sres=await fetch('./contract/meku.mars.sim-summary.v0.json');
+        if(seq!==summarySeq)return;
+        if(!sres.ok)throw Error(`Schema file HTTP ${sres.status}`);
+        schemaRaw=await sres.text();
+        if(seq!==summarySeq)return;
+        schemaContractRawText=schemaRaw;
+      }
+      exported=await buildMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket(raw,schemaRaw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.validatorRejectionMatrix.distinctValidatorBranchesCovered} validator branches · ${exported.benchmarkAccountingAndMonotonicity.pairCount} paired runs · advisoryOnly: true · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
     }else{
       const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
       if(seq!==summarySeq)return;

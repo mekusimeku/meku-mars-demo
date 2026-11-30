@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 18 static JSON contracts under contract/.
+// Read-only verifier CLI for all 20 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -23,6 +23,8 @@ import { makeEventLedgerWindowAndSequencePacket } from './make-event-ledger-wind
 import { makeEvidenceConflictAndKnowledgeLifecyclePacket } from './make-evidence-conflict-and-knowledge-lifecycle-packet.mjs';
 import { makeTaskApprovalAuthorityAndStateMachinePacket } from './make-task-approval-authority-and-state-machine-packet.mjs';
 import { makeQueueSchedulingAndDelayHorizonPacket } from './make-queue-scheduling-and-delay-horizon-packet.mjs';
+import { makeHabitatIsolationAndProjectionRedactionPacket } from './make-habitat-isolation-and-projection-redaction-packet.mjs';
+import { makeSummaryValidatorRejectionAndCanonicalEquivalencePacket } from './make-summary-validator-rejection-and-canonical-equivalence-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -54,6 +56,10 @@ import {
   verifyMarsTaskApprovalAuthorityAndStateMachinePacket,
   verifyMarsQueueSchedulingAndDelayHorizonPacket,
 } from './wave13-contracts.mjs';
+import {
+  verifyMarsHabitatIsolationAndProjectionRedactionPacket,
+  verifyMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket,
+} from './wave14-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -120,6 +126,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
     bytes: 14429,
     sha256: 'cbcc4b41a980794b373a1642601a56d85dd7477fd2d67ee727a83d6f11370d7a',
   },
+  'task-approval-authority-and-state-machine-packet.json': {
+    bytes: 11209,
+    sha256: '914262a1b6f9c8974fb766480e1d2ba414d1430846e871d125a433ff55d82ec0',
+  },
+  'queue-scheduling-and-delay-horizon-packet.json': {
+    bytes: 9485,
+    sha256: '733a014a92a7c9849d823363cda712524151117502f33b13741c059e1dd11b3c',
+  },
 });
 
 function sha256Buffer(buf) {
@@ -133,6 +147,9 @@ export async function verifyAllContracts() {
   const seed7Buf = readFileSync(new URL('./fixture-seed-7.json', import.meta.url));
   const seed7Sha256 = sha256Buffer(seed7Buf);
   const seed7Obj = JSON.parse(seed7Buf.toString('utf8'));
+
+  const schemaContractBuf = readFileSync(new URL('./meku.mars.sim-summary.v0.json', import.meta.url));
+  const schemaContractSha256 = sha256Buffer(schemaContractBuf);
 
   const specs = [
     {
@@ -269,6 +286,24 @@ export async function verifyAllContracts() {
         verifyMarsQueueSchedulingAndDelayHorizonPacket(doc, {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'habitat-isolation-and-projection-redaction-packet.json',
+      generate: makeHabitatIsolationAndProjectionRedactionPacket,
+      verify: async doc =>
+        verifyMarsHabitatIsolationAndProjectionRedactionPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'summary-validator-rejection-and-canonical-equivalence-packet.json',
+      generate: makeSummaryValidatorRejectionAndCanonicalEquivalencePacket,
+      verify: async doc =>
+        verifyMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+          expectedSchemaContractSha256: schemaContractSha256,
         }),
     },
   ];
