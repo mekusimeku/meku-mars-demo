@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 12 static JSON contracts under contract/.
+// Read-only verifier CLI for all 14 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -17,6 +17,8 @@ import { makeBlackoutReplayPacket } from './make-blackout-replay-packet.mjs';
 import { makeHumanIntentRecommendationPacket } from './make-human-intent-recommendation-packet.mjs';
 import { makeColonyResourceConservationPacket } from './make-colony-resource-conservation-packet.mjs';
 import { makeSeedRobustnessInvariantsPacket } from './make-seed-robustness-invariants-packet.mjs';
+import { makeFailClosedGuardRejectionPacket } from './make-fail-closed-guard-rejection-packet.mjs';
+import { makeCooperativeCostEfficiencyPacket } from './make-cooperative-cost-efficiency-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -36,6 +38,10 @@ import {
   verifyMarsColonyResourceConservationPacket,
   verifyMarsSeedRobustnessInvariantsPacket,
 } from './wave10-contracts.mjs';
+import {
+  verifyMarsFailClosedGuardRejectionPacket,
+  verifyMarsCooperativeCostEfficiencyPacket,
+} from './wave11-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -77,6 +83,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'human-intent-recommendation-packet.json': {
     bytes: 12126,
     sha256: 'b7e3c23fa63d2d4dfbee4b49a7d8a3b79069b3129fb6dec04187295c33537ebf',
+  },
+  'colony-resource-conservation-packet.json': {
+    bytes: 14923,
+    sha256: '786f8908c9d4d6e634ddc5b6ed136b0a0b01a11bc805dceee1f75cc640be1a96',
+  },
+  'seed-robustness-invariants-packet.json': {
+    bytes: 12988,
+    sha256: '6adb132ae2fe62e923fcc1207fbb1b080be37b7c6f562e158827d612ea1f2d11',
   },
 });
 
@@ -174,6 +188,23 @@ export async function verifyAllContracts() {
       generate: makeSeedRobustnessInvariantsPacket,
       verify: async doc =>
         verifyMarsSeedRobustnessInvariantsPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+        }),
+    },
+    {
+      file: 'fail-closed-guard-rejection-packet.json',
+      generate: makeFailClosedGuardRejectionPacket,
+      verify: async doc =>
+        verifyMarsFailClosedGuardRejectionPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'cooperative-cost-efficiency-packet.json',
+      generate: makeCooperativeCostEfficiencyPacket,
+      verify: async doc =>
+        verifyMarsCooperativeCostEfficiencyPacket(doc, {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
         }),

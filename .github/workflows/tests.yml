@@ -46,5 +46,9 @@ jobs:
         run: node contract/make-colony-resource-conservation-packet.mjs | diff - contract/colony-resource-conservation-packet.json
       - name: Wave 10 seed robustness invariants packet is reproducible
         run: node contract/make-seed-robustness-invariants-packet.mjs | diff - contract/seed-robustness-invariants-packet.json
-      - name: Verify all 12 static JSON contracts
+      - name: Wave 11 fail-closed guard rejection packet is reproducible
+        run: node contract/make-fail-closed-guard-rejection-packet.mjs | diff - contract/fail-closed-guard-rejection-packet.json
+      - name: Wave 11 cooperative cost-efficiency packet is reproducible
+        run: node contract/make-cooperative-cost-efficiency-packet.mjs | diff - contract/cooperative-cost-efficiency-packet.json
+      - name: Verify all 14 static JSON contracts
         run: node contract/verify-contracts.mjs
