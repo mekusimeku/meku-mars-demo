@@ -1,4 +1,4 @@
-// Read-only verifier CLI for all 24 static JSON contracts under contract/.
+// Read-only verifier CLI for all 26 static JSON contracts under contract/.
 // Checks pure LF line endings, < 16 KiB size caps, exact prior-wave byte/SHA-256 immutability,
 // byte-for-byte generator reproducibility, and fail-closed schema/digest verification.
 import { readFileSync } from 'node:fs';
@@ -30,6 +30,8 @@ import { makeMultiScenarioCompositionAndCascadeInvariantsPacket } from './make-m
 import { makeEvidencePacketSecurityAndCrossContractBindingPacket } from './make-evidence-packet-security-and-cross-contract-binding-packet.mjs';
 import { makeCopyHonestyAndSimulationDisclosureInvariantsPacket } from './make-copy-honesty-and-simulation-disclosure-invariants-packet.mjs';
 import { makeExportSummaryBoundaryAndPrior22ChainAuditPacket } from './make-export-summary-boundary-and-prior22-chain-audit-packet.mjs';
+import { makeStepAssociativityAndOxygenReserveMatrixPacket } from './make-step-associativity-and-oxygen-reserve-matrix-packet.mjs';
+import { makeMessageSeenReplayAndPrior24ChainAuditPacket } from './make-message-seen-replay-and-prior24-chain-audit-packet.mjs';
 import {
   MAX_PACKET_BYTES,
   verifyEvidencePacket,
@@ -73,6 +75,10 @@ import {
   verifyMarsCopyHonestyAndSimulationDisclosureInvariantsPacket,
   verifyMarsExportSummaryBoundaryAndPrior22ChainAuditPacket,
 } from './wave16-contracts.mjs';
+import {
+  verifyMarsStepAssociativityAndOxygenReserveMatrixPacket,
+  verifyMarsMessageSeenReplayAndPrior24ChainAuditPacket,
+} from './wave17-contracts.mjs';
 
 export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
   'fixture-seed-7.json': {
@@ -163,6 +169,14 @@ export const IMMUTABLE_PRIOR_CONTRACTS = Object.freeze({
     bytes: 14958,
     sha256: '67c8c6446097ebdb9a27b289e9a1ccde4e2998c6e65fe6ea3591676cbfd599f8',
   },
+  'copy-honesty-and-simulation-disclosure-invariants-packet.json': {
+    bytes: 15117,
+    sha256: 'd94107461568b446b543dc180e79971e15ece52cca0bf13fbc9977c71242ae0a',
+  },
+  'export-summary-boundary-and-prior22-chain-audit-packet.json': {
+    bytes: 14895,
+    sha256: '81157b4215ccae224b5511204a63b107296a903aee8aae1fba5fada7a9ba5b0a',
+  },
 });
 
 function sha256Buffer(buf) {
@@ -188,6 +202,7 @@ export async function verifyAllContracts() {
   }));
   const prior20ChainDigest = await sha256Hex(canonical(allPriorEntries.slice(0, 20)));
   const prior22ChainDigest = await sha256Hex(canonical(allPriorEntries.slice(0, 22)));
+  const prior24ChainDigest = await sha256Hex(canonical(allPriorEntries.slice(0, 24)));
 
   const specs = [
     {
@@ -378,6 +393,24 @@ export async function verifyAllContracts() {
           expectedSourceDigest: seed7Sha256,
           expectedBenchmarkSha256: pythonBenchSha256,
           expectedPrior22ChainDigest: prior22ChainDigest,
+        }),
+    },
+    {
+      file: 'step-associativity-and-oxygen-reserve-matrix-packet.json',
+      generate: makeStepAssociativityAndOxygenReserveMatrixPacket,
+      verify: async doc =>
+        verifyMarsStepAssociativityAndOxygenReserveMatrixPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+        }),
+    },
+    {
+      file: 'message-seen-replay-and-prior24-chain-audit-packet.json',
+      generate: makeMessageSeenReplayAndPrior24ChainAuditPacket,
+      verify: async doc =>
+        verifyMarsMessageSeenReplayAndPrior24ChainAuditPacket(doc, {
+          expectedSourceDigest: seed7Sha256,
+          expectedBenchmarkSha256: pythonBenchSha256,
+          expectedPrior24ChainDigest: prior24ChainDigest,
         }),
     },
   ];

@@ -1,0 +1,360 @@
+{
+  "advisoryOnly": true,
+  "consentGranted": true,
+  "contractDigest": "9fba6bbb6b1d7208be6f0bc9d19c974c2288da19a1cdc07e937a92ff95a7fa82",
+  "controlsHabitat": false,
+  "dataClass": "public-synthetic",
+  "defaultOff": true,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "grantsAuthority": false,
+  "habitatNodesCovered": [
+    "ARES",
+    "HESTIA",
+    "PROMETHEUS"
+  ],
+  "humanOverrideRequired": true,
+  "humanStopActive": false,
+  "liveExecution": false,
+  "liveTelemetry": false,
+  "localOnly": true,
+  "messageSeenReplayAndRejectionMatrix": {
+    "allRejectionsVerified": true,
+    "allShadowingCasesVerified": true,
+    "conflictReviewShadowingCases": [
+      {
+        "caseId": "shadow-01-accepted-diff-method-conflict-review",
+        "incomingMemoryStatus": "conflict-review",
+        "messageStatus": "delivered",
+        "methodMatchesPrior": false,
+        "postStateDigest": "1ce373a4b6ae6262022eded72e6c18f5625f68642c99926e3948baec84bd6e3c",
+        "priorMemoryStatus": "accepted",
+        "proofDigest": "5adc63b52479a84ff8d8c05613fb406eb08e9a4929180ec5b6e5b086710690ab",
+        "reason": "Conflicts with accepted local method; human review required",
+        "reviewAcceptAllowed": false,
+        "reviewRejectAllowed": false,
+        "seenCountAfter": 2
+      },
+      {
+        "caseId": "shadow-02-accepted-same-method-quarantined",
+        "incomingMemoryStatus": "quarantined",
+        "messageStatus": "delivered",
+        "methodMatchesPrior": true,
+        "postStateDigest": "2c76f1e07cc56849c19d02163ca4e3a149612ff080856664cab0abcc800f4450",
+        "priorMemoryStatus": "accepted",
+        "proofDigest": "23384f841d5adc5d84c59ba285faefc424a6ee340f30ae62b314209eb5fc40c6",
+        "reason": "Human verification review required",
+        "reviewAcceptAllowed": true,
+        "reviewRejectAllowed": true,
+        "seenCountAfter": 2
+      },
+      {
+        "caseId": "shadow-03-quarantined-diff-method-stays-quarantined",
+        "incomingMemoryStatus": "quarantined",
+        "messageStatus": "delivered",
+        "methodMatchesPrior": false,
+        "postStateDigest": "b9e0ff972d3d81d7974c64a608933745b72a208dee639c4698c6e1cb4d7ce21b",
+        "priorMemoryStatus": "quarantined",
+        "proofDigest": "3aa7f04140e6e9707827c2b17d47598fbde82970f24d532145f7aaaa767afe62",
+        "reason": "Human verification review required",
+        "reviewAcceptAllowed": true,
+        "reviewRejectAllowed": true,
+        "seenCountAfter": 2
+      }
+    ],
+    "matrixDigest": "189fd21eba56c62d384a7403a713810c07af4a214dea27f267933cab6ea71daf",
+    "rejectionCaseCount": 5,
+    "rejectionCases": [
+      {
+        "caseId": "rej-01-duplicate-msg-id",
+        "eventKind": "message rejected",
+        "memoryCountDelta": 0,
+        "memoryEntryStatus": "none",
+        "memoryMutated": false,
+        "messageStatus": "rejected",
+        "postStateDigest": "e7d68ca45d5e990ec327e29647fa2837c7d90fa9cfb00b27f0182dcc13cf1dbf",
+        "proofDigest": "d24e356fe86544b0d4ba363e445fc23d351a107e062fa41504126aa8e22d7c8f",
+        "reason": "Duplicate/replayed message ID",
+        "rejectedEntryUnreviewable": false,
+        "seenContainsMsgId": true,
+        "seenCountAfter": 1,
+        "seenCountBefore": 1,
+        "seenDuplicated": false,
+        "subsequentReplayBlocked": true
+      },
+      {
+        "caseId": "rej-02-mismatched-sender-origin",
+        "eventKind": "message rejected",
+        "memoryCountDelta": 0,
+        "memoryEntryStatus": "none",
+        "memoryMutated": false,
+        "messageStatus": "rejected",
+        "postStateDigest": "b8ffbf1c47dd30d823152a438957494f87c523b5b2e01c1a798a4700e5a0b1d1",
+        "proofDigest": "9daf31866c3279ada8abe5b0a155e4001e615f734487f9ad9724ed91dfe2af60",
+        "reason": "Unknown or mismatched sender label",
+        "rejectedEntryUnreviewable": false,
+        "seenContainsMsgId": true,
+        "seenCountAfter": 1,
+        "seenCountBefore": 0,
+        "seenDuplicated": false,
+        "subsequentReplayBlocked": true
+      },
+      {
+        "caseId": "rej-03-incompatible-compatibility",
+        "eventKind": "knowledge rejected",
+        "memoryCountDelta": 1,
+        "memoryEntryStatus": "rejected",
+        "memoryMutated": true,
+        "messageStatus": "rejected",
+        "postStateDigest": "54188596af21d765b0cb2457782f4443525470657300b2c756fe235064f0e818",
+        "proofDigest": "c44259fbe5329d367374889374248520ac32e62b15f103584cb42588ceac2a49",
+        "reason": "Knowledge unverified, unrelated or incompatible",
+        "rejectedEntryUnreviewable": true,
+        "seenContainsMsgId": true,
+        "seenCountAfter": 1,
+        "seenCountBefore": 0,
+        "seenDuplicated": false,
+        "subsequentReplayBlocked": true
+      },
+      {
+        "caseId": "rej-04-unverified-prediction",
+        "eventKind": "knowledge rejected",
+        "memoryCountDelta": 1,
+        "memoryEntryStatus": "rejected",
+        "memoryMutated": true,
+        "messageStatus": "rejected",
+        "postStateDigest": "758c0bcf1dc419ab260b980387852c3164e61ae230dc816ad68b2d518f448a20",
+        "proofDigest": "3a7d73d9715d8220da100ff13ebbc8cd2e12853633a063b28fcd022fbbdfee0a",
+        "reason": "Knowledge unverified, unrelated or incompatible",
+        "rejectedEntryUnreviewable": true,
+        "seenContainsMsgId": true,
+        "seenCountAfter": 1,
+        "seenCountBefore": 0,
+        "seenDuplicated": false,
+        "subsequentReplayBlocked": true
+      },
+      {
+        "caseId": "rej-05-off-topic-knowledge",
+        "eventKind": "knowledge rejected",
+        "memoryCountDelta": 1,
+        "memoryEntryStatus": "rejected",
+        "memoryMutated": true,
+        "messageStatus": "rejected",
+        "postStateDigest": "28ed9f99ebde25008fe4bbafb3bdd428d58b532d84ac10fee177fd60428a00c4",
+        "proofDigest": "c181f67e1806ba25efee07366a04aae17d690289bf9b1255d606ff1a12313f2c",
+        "reason": "Knowledge unverified, unrelated or incompatible",
+        "rejectedEntryUnreviewable": true,
+        "seenContainsMsgId": true,
+        "seenCountAfter": 1,
+        "seenCountBefore": 0,
+        "seenDuplicated": false,
+        "subsequentReplayBlocked": true
+      }
+    ],
+    "shadowingCaseCount": 3,
+    "zeroDuplicateSeenEntries": true,
+    "zeroUnintendedMemoryMutations": true
+  },
+  "modelVersion": "mars-genesis-browser-v1",
+  "nonCommercial": true,
+  "offlineDeterministic": true,
+  "piiFree": true,
+  "prior24ContractChain": {
+    "benchmarkPairCount": 60,
+    "benchmarkPath": "data/python-benchmark.json",
+    "benchmarkRawSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "bindingDigest": "33460bbb9674fde05c1280b943076c091ef1fae250a7f73d3253e4f3e7a3f274",
+    "combinedArtifactChainDigest": "ba3b860ee2b4d0819dd37839ed37deaf81d82cc3640e1463f77632aeec711c0d",
+    "prior24ChainDigest": "1afd68a9c0f5f2158ce724a63ceb7071bbf142ca70aeae29673b075c55505ec4",
+    "prior24TotalBytes": 256412,
+    "priorContractCount": 24,
+    "priorContracts": [
+      {
+        "bytes": 2111,
+        "contractIndex": 1,
+        "file": "fixture-seed-7.json",
+        "rawSha256": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b"
+      },
+      {
+        "bytes": 8395,
+        "contractIndex": 2,
+        "file": "fixture-adversarial-seeds.json",
+        "rawSha256": "4a48cece5f4a89c1b706c08410c87f3fc76db79ea4515ed813487d9424545181"
+      },
+      {
+        "bytes": 8679,
+        "contractIndex": 3,
+        "file": "benchmark-summary.json",
+        "rawSha256": "1305de9b575ec4af91a855342d45b582e3c716d2b896e50a3393d1b32df93d61"
+      },
+      {
+        "bytes": 4491,
+        "contractIndex": 4,
+        "file": "core-schedule-packet.json",
+        "rawSha256": "a93a7c48132fe6ff578e06c4f1d1fc04a78625f236f89ad38b93ad5c816b92d0"
+      },
+      {
+        "bytes": 2852,
+        "contractIndex": 5,
+        "file": "pow-evidence-packet.json",
+        "rawSha256": "9538a894fb10f95cb92bf0092cb9e39fb97c88dc62bb5e3d104eb03940629266"
+      },
+      {
+        "bytes": 14295,
+        "contractIndex": 6,
+        "file": "decision-trace-matrix.json",
+        "rawSha256": "afdc9f6410cc724509ed98b1d45725baecd1b944e115a6d9db6f5c994effdfd4"
+      },
+      {
+        "bytes": 7107,
+        "contractIndex": 7,
+        "file": "mycelium-spore-packet.json",
+        "rawSha256": "5ea614e4ecea5e7168bef29d4b423d99ee546bcd15a7fe52933349a115f89b3a"
+      },
+      {
+        "bytes": 9771,
+        "contractIndex": 8,
+        "file": "neura-calibration-bundle.json",
+        "rawSha256": "564cca7e1d4d25c7e8a350296d26f1d2eefa80dbb4f8602098355bde70f80e6b"
+      },
+      {
+        "bytes": 9523,
+        "contractIndex": 9,
+        "file": "blackout-replay-packet.json",
+        "rawSha256": "70b495bf359e749a005502d844ff5e4cb596d3f4765388735aa0939819464ddb"
+      },
+      {
+        "bytes": 12126,
+        "contractIndex": 10,
+        "file": "human-intent-recommendation-packet.json",
+        "rawSha256": "b7e3c23fa63d2d4dfbee4b49a7d8a3b79069b3129fb6dec04187295c33537ebf"
+      },
+      {
+        "bytes": 14923,
+        "contractIndex": 11,
+        "file": "colony-resource-conservation-packet.json",
+        "rawSha256": "786f8908c9d4d6e634ddc5b6ed136b0a0b01a11bc805dceee1f75cc640be1a96"
+      },
+      {
+        "bytes": 12988,
+        "contractIndex": 12,
+        "file": "seed-robustness-invariants-packet.json",
+        "rawSha256": "6adb132ae2fe62e923fcc1207fbb1b080be37b7c6f562e158827d612ea1f2d11"
+      },
+      {
+        "bytes": 13602,
+        "contractIndex": 13,
+        "file": "fail-closed-guard-rejection-packet.json",
+        "rawSha256": "bd262f5d6a30464442491e76f6bc86eac7bf5f196f89c685343f6aa20cc58f97"
+      },
+      {
+        "bytes": 11476,
+        "contractIndex": 14,
+        "file": "cooperative-cost-efficiency-packet.json",
+        "rawSha256": "9e4bd8e6cfcb32fee5a2e967117a2e3707e17e3393b108ad3a866086fcab8ede"
+      },
+      {
+        "bytes": 7400,
+        "contractIndex": 15,
+        "file": "event-ledger-window-and-sequence-packet.json",
+        "rawSha256": "b1273ae5f343b4a3d954c78d5372ab88a7e9322b2537d2ebe53d2c2b3195f4c6"
+      },
+      {
+        "bytes": 14429,
+        "contractIndex": 16,
+        "file": "evidence-conflict-and-knowledge-lifecycle-packet.json",
+        "rawSha256": "cbcc4b41a980794b373a1642601a56d85dd7477fd2d67ee727a83d6f11370d7a"
+      },
+      {
+        "bytes": 11209,
+        "contractIndex": 17,
+        "file": "task-approval-authority-and-state-machine-packet.json",
+        "rawSha256": "914262a1b6f9c8974fb766480e1d2ba414d1430846e871d125a433ff55d82ec0"
+      },
+      {
+        "bytes": 9485,
+        "contractIndex": 18,
+        "file": "queue-scheduling-and-delay-horizon-packet.json",
+        "rawSha256": "733a014a92a7c9849d823363cda712524151117502f33b13741c059e1dd11b3c"
+      },
+      {
+        "bytes": 12644,
+        "contractIndex": 19,
+        "file": "habitat-isolation-and-projection-redaction-packet.json",
+        "rawSha256": "a188c73b595ee36565943336efa69442603316898e6ac286e756eb838ff766de"
+      },
+      {
+        "bytes": 12308,
+        "contractIndex": 20,
+        "file": "summary-validator-rejection-and-canonical-equivalence-packet.json",
+        "rawSha256": "4f8a08e5c782bfe32f5104c40f26f6393ba6c37ea2590d68f66ed374767d663a"
+      },
+      {
+        "bytes": 11628,
+        "contractIndex": 21,
+        "file": "multi-scenario-composition-and-cascade-invariants-packet.json",
+        "rawSha256": "506bf160988b21cc33c5cdbefd7d819070d8ae7dd7327c356c661af35ac673d1"
+      },
+      {
+        "bytes": 14958,
+        "contractIndex": 22,
+        "file": "evidence-packet-security-and-cross-contract-binding-packet.json",
+        "rawSha256": "67c8c6446097ebdb9a27b289e9a1ccde4e2998c6e65fe6ea3591676cbfd599f8"
+      },
+      {
+        "bytes": 15117,
+        "contractIndex": 23,
+        "file": "copy-honesty-and-simulation-disclosure-invariants-packet.json",
+        "rawSha256": "d94107461568b446b543dc180e79971e15ece52cca0bf13fbc9977c71242ae0a"
+      },
+      {
+        "bytes": 14895,
+        "contractIndex": 24,
+        "file": "export-summary-boundary-and-prior22-chain-audit-packet.json",
+        "rawSha256": "81157b4215ccae224b5511204a63b107296a903aee8aae1fba5fada7a9ba5b0a"
+      }
+    ]
+  },
+  "provenance": {
+    "seed": 7,
+    "seedRange": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sourceBenchmarkCommit": "Phase 4 local source; public commit pending",
+    "sourceBenchmarkMethod": "mars.experiment.benchmark(range(1,11), conditions=[delay 2/outage 6, delay 15/outage 6])",
+    "sourceBenchmarkPath": "data/python-benchmark.json",
+    "sourceBenchmarkSha256": "56d5ad9e09fbb0b753402c8576ec6a26f0478b7f630898d2e8016e105207d138",
+    "sourceCommit": "312417ac0c3e2a6f2acfb31b260b95d8bded1cd0",
+    "sourceContract": "contract/fixture-seed-7.json",
+    "sourceDigest": "e13be42c16af0cb92016e7cc8a427e3c7e571ff251dfd4c91bb9f6a86ef1368b",
+    "sourceRepo": "mekusimeku/meku-mars-demo"
+  },
+  "readonlyContract": true,
+  "schemaVersion": "mars.message-seen-replay-and-prior24-chain-audit-packet.v1",
+  "seed": 7,
+  "simulated": true,
+  "statisticalProofClaimed": false,
+  "stopRequired": true,
+  "summary": {
+    "all24PriorContractsBound": true,
+    "all3ShadowingCasesVerified": true,
+    "all5MessageRejectionCasesVerified": true,
+    "benchmarkSha256Bound": true,
+    "conflictReviewUnreviewableVerified": true,
+    "mismatchedOriginRecordedInSeen": true,
+    "priorContractCount": 24,
+    "rejectionCaseCount": 5,
+    "shadowingCaseCount": 3,
+    "zeroDuplicateSeenEntries": true
+  },
+  "syntheticOnly": true,
+  "targetSystem": "meku-mars-message-seen-replay-prior24-chain-audit"
+}

@@ -1042,7 +1042,7 @@ test('W15 unified verifier CLI (22+ contracts), CI workflow, UI wiring, and serv
     html,
     /<option\s+value="evidence-security-binding">mars\.evidence-packet-security-and-cross-contract-binding-packet\.v1/,
   );
-  assert.match(html, /(?:22|24) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:22|24|26) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   // Mobile 390x844 0px overflow protection intact on #export-format select & contract badges/links
@@ -1082,6 +1082,6 @@ test('W15 unified verifier CLI (22+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-evidence-packet-security-and-cross-contract-binding-packet\.mjs \| diff - contract\/evidence-packet-security-and-cross-contract-binding-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:22|24) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:22|24|26) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });
