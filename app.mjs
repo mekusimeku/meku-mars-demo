@@ -10,6 +10,7 @@ import { buildMarsTaskApprovalAuthorityAndStateMachinePacket, buildMarsQueueSche
 import { buildMarsHabitatIsolationAndProjectionRedactionPacket, buildMarsSummaryValidatorRejectionAndCanonicalEquivalencePacket } from './contract/wave14-contracts.mjs';
 import { buildMarsMultiScenarioCompositionAndCascadeInvariantsPacket, buildMarsEvidencePacketSecurityAndCrossContractBindingPacket } from './contract/wave15-contracts.mjs';
 import { buildMarsCopyHonestyAndSimulationDisclosureInvariantsPacket, buildMarsExportSummaryBoundaryAndPrior22ChainAuditPacket } from './contract/wave16-contracts.mjs';
+import { buildMarsStepAssociativityAndOxygenReserveMatrixPacket, buildMarsMessageSeenReplayAndPrior24ChainAuditPacket } from './contract/wave17-contracts.mjs';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCE_COMMIT='674b037e3680eec2b7b85c577edb7f2822bce5c3';
@@ -42,7 +43,7 @@ async function exportSummary(){
   const format=formatEl?formatEl.value:'summary';
   const consentGranted=$('export-consent')?.checked===true;
   try{
-    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle'&&format!=='task-approval-authority'&&format!=='queue-scheduling-delay'&&format!=='habitat-isolation-redaction'&&format!=='summary-validator-equivalence'&&format!=='multi-scenario-cascade'&&format!=='evidence-security-binding'&&format!=='copy-honesty-disclosure'&&format!=='export-summary-prior22-chain')throw Error(`Unsupported export format: ${format||'empty'}.`);
+    if(format!=='summary'&&format!=='pow'&&format!=='core'&&format!=='adversarial'&&format!=='benchmark'&&format!=='decision-matrix'&&format!=='mycelium-spore'&&format!=='neura-calibration'&&format!=='blackout-replay'&&format!=='human-intent-recommendation'&&format!=='colony-conservation'&&format!=='seed-robustness'&&format!=='fail-closed-guards'&&format!=='cooperative-cost-efficiency'&&format!=='event-ledger-window'&&format!=='evidence-conflict-lifecycle'&&format!=='task-approval-authority'&&format!=='queue-scheduling-delay'&&format!=='habitat-isolation-redaction'&&format!=='summary-validator-equivalence'&&format!=='multi-scenario-cascade'&&format!=='evidence-security-binding'&&format!=='copy-honesty-disclosure'&&format!=='export-summary-prior22-chain'&&format!=='step-associativity-oxygen'&&format!=='message-replay-prior24-chain')throw Error(`Unsupported export format: ${format||'empty'}.`);
     if(!globalThis.crypto?.subtle)throw Error('Summary export requires Web Crypto (HTTPS or localhost).');
     let exported,summaryLine;
     if(format==='adversarial'){
@@ -228,6 +229,23 @@ async function exportSummary(){
       exported=await buildMarsExportSummaryBoundaryAndPrior22ChainAuditPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
       if(seq!==summarySeq)return;
       summaryLine=`Exported ${exported.schemaVersion} · ${exported.reserveFloorBoundaryAudit.domainCount} reserve domains · ${exported.regimeDominanceMatrix.cellCount} regime cells · ${exported.prior22ContractChain.priorContractCount} bound contracts · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='step-associativity-oxygen'){
+      exported=await buildMarsStepAssociativityAndOxygenReserveMatrixPacket({consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.stepAssociativityMatrix.caseCount} associativity proofs · ${exported.stepAssociativityMatrix.invalidStepCount} invalid-step guards · ${exported.all12ScenarioTransitionMatrix.scenarioCount} scenario deltas · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
+    }else if(format==='message-replay-prior24-chain'){
+      let raw=benchmarkRawText;
+      if(!raw){
+        const res=await fetch('./data/python-benchmark.json');
+        if(seq!==summarySeq)return;
+        if(!res.ok)throw Error(`Benchmark file HTTP ${res.status}`);
+        raw=await res.text();
+        if(seq!==summarySeq)return;
+        benchmarkRawText=raw;
+      }
+      exported=await buildMarsMessageSeenReplayAndPrior24ChainAuditPacket(raw,{consentGranted,humanStopActive:false,sourceCommit:SOURCE_COMMIT,generatedAt:new Date().toISOString(),seed:state.seed});
+      if(seq!==summarySeq)return;
+      summaryLine=`Exported ${exported.schemaVersion} · ${exported.messageSeenReplayAndRejectionMatrix.rejectionCaseCount} replay rejections · ${exported.messageSeenReplayAndRejectionMatrix.shadowingCaseCount} shadowing traces · ${exported.prior24ContractChain.priorContractCount} bound contracts · statisticalProofClaimed: false · sha256 ${exported.contractDigest.slice(0,12)}… (synthetic only, no live telemetry).`;
     }else{
       const doc=await publicSummary(state,{simulationId:`browser-seed-${state.seed}-step-${state.step}`,generatedAt:new Date().toISOString(),sourceCommit:SOURCE_COMMIT});
       if(seq!==summarySeq)return;

@@ -793,7 +793,7 @@ test('W8 unified verifier CLI, CI workflow, and UI links wire all 8 Wave 1-8 sta
   assert.match(html, /<a href="\.\/contract\/neura-calibration-bundle\.json" target="_blank" rel="noopener noreferrer">/);
   assert.match(html, /<option\s+value="mycelium-spore">mars\.mycelium-spore-packet\.v1/);
   assert.match(html, /<option\s+value="neura-calibration">mars\.neura-calibration-bundle\.v1/);
-  assert.match(html, /(?:8|10|12|14|16|18|20|22|24) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:8|10|12|14|16|18|20|22|24|26) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsMyceliumSporePacket\b/);

@@ -70,5 +70,9 @@ jobs:
         run: node contract/make-copy-honesty-and-simulation-disclosure-invariants-packet.mjs | diff - contract/copy-honesty-and-simulation-disclosure-invariants-packet.json
       - name: Wave 16 export-summary boundary & prior-22 chain audit packet is reproducible
         run: node contract/make-export-summary-boundary-and-prior22-chain-audit-packet.mjs | diff - contract/export-summary-boundary-and-prior22-chain-audit-packet.json
-      - name: Verify all 24 static JSON contracts
+      - name: Wave 17 step associativity & oxygen reserve matrix packet is reproducible
+        run: node contract/make-step-associativity-and-oxygen-reserve-matrix-packet.mjs | diff - contract/step-associativity-and-oxygen-reserve-matrix-packet.json
+      - name: Wave 17 message replay & prior-24 chain audit packet is reproducible
+        run: node contract/make-message-seen-replay-and-prior24-chain-audit-packet.mjs | diff - contract/message-seen-replay-and-prior24-chain-audit-packet.json
+      - name: Verify all 26 static JSON contracts
         run: node contract/verify-contracts.mjs

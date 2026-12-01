@@ -839,7 +839,7 @@ test('W10 unified verifier CLI (12+ contracts), CI workflow, UI wiring, and serv
   );
   assert.match(html, /<option\s+value="colony-conservation">mars\.colony-resource-conservation-packet\.v1/);
   assert.match(html, /<option\s+value="seed-robustness">mars\.seed-robustness-invariants-packet\.v1/);
-  assert.match(html, /(?:12|14|16|18|20|22|24) VERIFIED STATIC CONTRACTS/);
+  assert.match(html, /(?:12|14|16|18|20|22|24|26) VERIFIED STATIC CONTRACTS/);
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i);
 
   assert.match(appSrc, /\bbuildMarsColonyResourceConservationPacket\b/);
@@ -872,6 +872,6 @@ test('W10 unified verifier CLI (12+ contracts), CI workflow, UI wiring, and serv
     ciYml,
     /node contract\/make-seed-robustness-invariants-packet\.mjs \| diff - contract\/seed-robustness-invariants-packet\.json/,
   );
-  assert.match(ciYml, /Verify all (?:12|14|16|18|20|22|24) static JSON contracts/);
+  assert.match(ciYml, /Verify all (?:12|14|16|18|20|22|24|26) static JSON contracts/);
   assert.match(ciYml, /node contract\/verify-contracts\.mjs/);
 });
